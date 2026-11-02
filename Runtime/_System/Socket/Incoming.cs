@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -21,7 +22,7 @@ namespace FlappyTemplate
             // Debug.Log($"Received data: {msg}");
             try
             {
-                var payload = JObject.Parse(msg);
+                var payload = (JObject)Utils.Parse(msg);
                 var eventName = payload.Value<string>(nameof(PayloadDto.EventName));
                 var data = payload[nameof(PayloadDto.Data)];
                 if (string.IsNullOrEmpty(eventName) || data is null)
@@ -76,7 +77,7 @@ namespace FlappyTemplate
                         // callback id it went out with. Data is what the request came to - {} when it came to
                         // nothing, and an error's { Message } when it was refused, which arrives here as well as
                         // on ON_ERROR. See Emitter.Call.
-                        var answer = JObject.Parse(dataJson);
+                        var answer = (JObject)Utils.Parse(dataJson);
                         Emitter.Inst?.Answer(
                             answer.Value<string>("Id"),
                             answer["Data"] as JObject ?? new JObject()
@@ -85,8 +86,10 @@ namespace FlappyTemplate
                     }
                     case nameof(EGameEvent.ON_ERROR):
                     {
-                        stateManager.MainState.Error ??= new ErrorDto();
-                        stateManager.MainState.Error.ApplyPatch(dataJson);
+                        // A fresh one each time: an error is one event, not a patch on the last. Patched, a
+                        // Detail or a Type the new error did not carry was kept from the old one - and so was
+                        // its Message, which made any later error without one clear the freespins again.
+                        stateManager.MainState.Error = new ErrorDto().ApplyPatch(dataJson);
                         if (stateManager.MainState.Error.Message == "freespins_expired")
                         {
                             // Gone the same as a last one used, so it is announced the same way.
@@ -195,6 +198,8 @@ namespace FlappyTemplate
                     case nameof(EGameEvent.ON_BET_INFO_ID):
                     {
                         var betInfoById = Utils.TryDeserialize<TransactionPublic>(dataJson);
+                        if (betInfoById is null)
+                            return;
                         betInfoById._Custom =
                             betInfoById.Custom?.ToGeneric()
                             ?? new GenericDictionary<string, string>();
@@ -216,12 +221,12 @@ namespace FlappyTemplate
                         var id = betInfoIncreaseDto.Id.Split('-')[0];
                         if (!StateManager.Inst.MainState.BetInfos.TryGetValue(id, out var betInfo))
                             return;
-                        var bet = betInfo.Bets.FirstOrDefault(el =>
+                        var bet = betInfo.Bets?.FirstOrDefault(el =>
                             el.BetId == betInfoIncreaseDto.BetId
                         );
                         if (bet is null)
                             return;
-                        bet.Increases.Add(betInfoIncreaseDto.Amount);
+                        (bet.Increases ??= new List<string>()).Add(betInfoIncreaseDto.Amount);
                         stateManager.Events.OnBetInfoIncrease?.Invoke(betInfo);
                         break;
                     }
@@ -446,7 +451,7 @@ namespace FlappyTemplate
                             Debug.LogError("Failed to deserialize MultiInitDto");
                             break;
                         }
-                        var initPayload = JObject.Parse(dataJson);
+                        var initPayload = (JObject)Utils.Parse(dataJson);
                         stateManager.MainState.BalanceState = dto.BalanceDto;
                         stateManager.MainState.SystemState = dto.SystemDto;
                         Translator.Follow(dto.SystemDto.Language);
@@ -632,7 +637,7 @@ namespace FlappyTemplate
                             {
                                 Idle = stateManager.MultiState.MultiChipBalance.Idle,
                                 InGame = dto.Value,
-                                Total = stateManager.MultiState.MultiChipBalance.Idle + dto.Value,
+                                Total = Sum(stateManager.MultiState.MultiChipBalance.Idle, dto.Value),
                             };
                             stateManager.Events.OnMultiChipBalance?.Invoke(
                                 stateManager.MultiState.MultiChipBalance
@@ -650,7 +655,7 @@ namespace FlappyTemplate
                             {
                                 Idle = dto.Value,
                                 InGame = stateManager.MultiState.MultiChipBalance.InGame,
-                                Total = stateManager.MultiState.MultiChipBalance.InGame + dto.Value,
+                                Total = Sum(stateManager.MultiState.MultiChipBalance.InGame, dto.Value),
                             };
                             stateManager.Events.OnMultiChipBalance?.Invoke(
                                 stateManager.MultiState.MultiChipBalance
@@ -670,5 +675,13 @@ namespace FlappyTemplate
                 );
             }
         }
+
+        // Chip balances are decimal strings, so a total is worked out as numbers. Added as strings they were
+        // joined instead: an idle 0.5 and an in-game 0.3 came to a total of "0.50.3".
+        private static string Sum(string a, string b) =>
+            (Number(a) + Number(b)).ToString(CultureInfo.InvariantCulture);
+
+        private static decimal Number(string raw) =>
+            decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var value) ? value : 0m;
     }
 }

@@ -1432,7 +1432,7 @@ namespace FlappyTemplate
                 return flat;
 
             if (data.Outcome != null && data.Outcome.TryGetValue(key, out var token) && token != null)
-                return token.ToString();
+                return token.GetString_Nullable() ?? string.Empty;
 
             return string.Empty;
         }
@@ -1448,7 +1448,7 @@ namespace FlappyTemplate
                 return flat;
 
             if (data.Info != null && data.Info.TryGetValue(key, out var token) && token != null)
-                return token.ToString();
+                return token.GetString_Nullable() ?? string.Empty;
 
             return string.Empty;
         }

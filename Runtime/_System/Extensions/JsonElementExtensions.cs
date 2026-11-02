@@ -1,5 +1,7 @@
 #nullable enable
 
+using System;
+using System.Globalization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -48,7 +50,7 @@ namespace FlappyTemplate
 				JTokenType.Undefined => null,
 				JTokenType.String => jsonToken.Value<string>(),
 				JTokenType.Integer => jsonToken.Value<long>().ToString(),
-				JTokenType.Float => jsonToken.Value<double>().ToString(),
+				JTokenType.Float => Number(jsonToken),
 				_ => jsonToken.ToString(Formatting.None),
 			};
 		}
@@ -61,9 +63,25 @@ namespace FlappyTemplate
 				JTokenType.Undefined => null,
 				JTokenType.String => jsonToken.Value<string>(),
 				JTokenType.Integer => jsonToken.Value<long>().ToString(),
-				JTokenType.Float => jsonToken.Value<double>().ToString(),
+				JTokenType.Float => Number(jsonToken),
 				_ => jsonToken.ToString(Formatting.None),
 			};
+		}
+
+		// A fraction as plain invariant text: "0.000000123", never "1.23E-07" or "0,5". Amounts are kept as
+		// strings so a game can decimal.Parse them, and a small bitcoin amount written the double way could
+		// not be read back. A token already holding a decimal is printed as it is; a double goes through
+		// decimal when it fits, which also drops the binary noise a double carries in its last digits.
+		static string Number(JToken jsonToken)
+		{
+			if (jsonToken is JValue { Value: decimal exact })
+				return exact.ToString(CultureInfo.InvariantCulture);
+
+			var value = jsonToken.Value<double>();
+			if (!double.IsNaN(value) && !double.IsInfinity(value) && Math.Abs(value) < 7.9e28)
+				return ((decimal)value).ToString(CultureInfo.InvariantCulture);
+
+			return value.ToString("R", CultureInfo.InvariantCulture);
 		}
 	}
 }

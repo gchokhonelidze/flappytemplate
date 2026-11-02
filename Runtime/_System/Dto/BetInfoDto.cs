@@ -48,7 +48,7 @@ namespace FlappyTemplate
             JToken token;
             try
             {
-                token = JToken.Parse(json);
+                token = Utils.Parse(json);
             }
             catch (JsonException ex)
             {

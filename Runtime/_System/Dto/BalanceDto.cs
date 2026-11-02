@@ -38,7 +38,7 @@ namespace FlappyTemplate
                         Balance = kv.Value.GetString()!;
                         break;
                     case nameof(RateUsd):
-                        RateUsd = kv.Value.GetDouble().ToString();
+                        RateUsd = kv.Value.GetString_Nullable() ?? "0";
                         break;
                     case nameof(BetAmount):
                     {
