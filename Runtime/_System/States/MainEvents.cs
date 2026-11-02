@@ -32,6 +32,7 @@ namespace FlappyTemplate
 
 		public UnityEvent<Dictionary<string, JToken>> OnIndState = new();
 
+		// Every change, including the end: Left 0 means none are left, and MainState.FreespinInfo is null by then.
 		public UnityEvent<FreespinDto> OnFreespin = new();
 
 		public UnityEvent<BetInfoDto> OnBetInfo = new();

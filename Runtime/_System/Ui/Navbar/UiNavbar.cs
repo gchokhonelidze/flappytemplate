@@ -747,6 +747,16 @@ namespace FlappyTemplate
         // anything else, because a borrowed rect is not what the anchors are pointing at.
         void LateUpdate()
         {
+            // A StateManager that turned up after OnEnable - one in a scene loaded later, or one woken after
+            // the bar by a scene that changed its execution order. Until this lands, Home only appears when
+            // something else happens to refresh the bar, so it is tried again until it does.
+            if (!listening && followState && Application.isPlaying)
+            {
+                Listen(true);
+                if (listening)
+                    Refresh();
+            }
+
             if (!dock || !built)
                 return;
 

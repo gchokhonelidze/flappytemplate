@@ -87,6 +87,13 @@ namespace FlappyTemplate
                     {
                         stateManager.MainState.Error ??= new ErrorDto();
                         stateManager.MainState.Error.ApplyPatch(dataJson);
+                        if (stateManager.MainState.Error.Message == "freespins_expired")
+                        {
+                            // Gone the same as a last one used, so it is announced the same way.
+                            var currency = stateManager.MainState.FreespinInfo?.Currency ?? string.Empty;
+                            stateManager.MainState.FreespinInfo = null;
+                            stateManager.Events.OnFreespin?.Invoke(FreespinDto.Empty(currency));
+                        }
                         stateManager.Events.OnError?.Invoke(stateManager.MainState.Error);
                         Debug.LogError($"Received error: {stateManager.MainState.Error?.Message}");
                         break;
@@ -258,18 +265,12 @@ namespace FlappyTemplate
                     }
                     case nameof(EGameEvent.ON_FREESPIN):
                     {
-                        stateManager.MainState.FreespinInfo ??= new FreespinDto();
-                        stateManager.MainState.FreespinInfo.ApplyPatch(dataJson);
-                        if (stateManager.MainState.FreespinInfo.Left == 0)
-                        {
-                            stateManager.MainState.FreespinInfo = null;
-                        }
-                        else
-                        {
-                            stateManager.Events.OnFreespin?.Invoke(
-                                stateManager.MainState.FreespinInfo
-                            );
-                        }
+                        var freespin = stateManager.MainState.FreespinInfo ??= new FreespinDto();
+                        freespin.ApplyPatch(dataJson);
+                        stateManager.MainState.FreespinInfo = freespin.Left > 0 ? freespin : null;
+                        // Raised with Left 0 as well. The last one used, or a grant cancelled, used to clear the
+                        // state without a word, and a counter on screen went on showing the last number it had.
+                        stateManager.Events.OnFreespin?.Invoke(freespin);
                         break;
                     }
                     case nameof(EGameEvent.ON_HISTORY):

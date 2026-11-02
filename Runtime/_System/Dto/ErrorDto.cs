@@ -28,10 +28,6 @@ namespace FlappyTemplate
                         break;
                     case nameof(Message):
                         Message = kv.Value.GetString()!;
-                        if (Message == "freespins_expired")
-                        {
-                            StateManager.Inst.MainState.FreespinInfo = null;
-                        }
                         break;
                     case nameof(Detail):
                         Detail = kv.Value.GetString();

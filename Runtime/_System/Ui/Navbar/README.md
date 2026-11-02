@@ -240,7 +240,7 @@ Two things follow from that:
 
 | | |
 | --- | --- |
-| `OnSystem` | The return address arrives with the rest of the system state, after the scene has loaded rather than with it. This is what puts the Home button on screen at all. |
+| `OnSystem` | The return address arrives with the rest of the system state, after the scene has loaded rather than with it. This is what puts the Home button on screen at all. A bar enabled before there was a `StateManager` to listen to keeps trying each frame until there is one, and reads the address as soon as it does. |
 | A window opening or closing | Neither goes through the socket, so the bar listens to the windows it resolved. This is where the active colour comes from. |
 | `Translator.OnLocaleChanged` | The captions are written through `Translator.Label`, and one that is a word in English may be two in German — so a language change is a re-layout, not a repaint. |
 
