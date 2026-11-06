@@ -5,7 +5,8 @@
         "FlappyTemplateRuntimeAssembly",
         "UnityEngine.UI",
         "UnityEditor.UI",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

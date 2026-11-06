@@ -30,7 +30,7 @@ hairline round it, white text, quiet captions, faint white washes for cards and 
 A window made before that was the look keeps the look it was made with until it is
 [restyled](#restyling-a-window-that-already-exists).
 
-*Describes package 1.0.94. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the windows drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Window**, and **Statistics Window**, **Bet Info Window**, **Game
@@ -53,6 +53,47 @@ UiWindowBuilder.Create(canvas, "Settings")
     .Backdrop()
     .Open();
 ```
+
+## Size on screen
+
+A window does not grow with the screen. The canvas scales with the screen, and without a ceiling a 20 label is 28px on
+an 842px tall page and more on a bigger one, so the window's scale cancels the canvas's out. **One unit of a window
+draws at `18 / 26` of a CSS pixel on every screen**, whatever the canvas and the device's pixel ratio are doing.
+
+| Text | Units | On screen |
+| --- | --- | --- |
+| Window title | 26 | 18px |
+| Section heading | 22 | 15px |
+| Body text and values | 20 | 14px |
+| Captions and hashes | 17 | 12px |
+
+The width and height follow from the same number, so a window is the size its content needs and no larger: a 480 by 620
+window is 332 by 429 on any screen big enough for it.
+
+**On a smaller screen:**
+
+- **Too short:** the body scrolls, and the text stays the same size.
+- **Too narrow:** the whole window scales down until it fits, with 12px clear on each side. This is the only thing that
+  makes text smaller.
+
+| | |
+| --- | --- |
+| Fixed On Screen | On by default. Off leaves the scale to you, and setting `RestScale` or calling `SetScale` turns it off. |
+| Pixels Per Unit | How many screen pixels one unit draws at. |
+| Min Tap Pixels | On a touch screen, the smallest a control may be to press. 44 by default, and zero turns it off. |
+
+**On a touch screen every control takes presses over at least 44px each way**, however small it is drawn. Only the
+area that takes the press grows, so nothing looks or lays out differently. A scroll area still clips it. Where two
+controls are closer than that, the areas overlap in the gap and the one drawn later takes the press. Touch is what the
+browser says its input hardware is, so a touch laptop with a mouse counts as a mouse. Only `Selectable` controls are
+covered, so a row made clickable with a click handler of its own keeps the area it was drawn with.
+
+A window stretched by its anchors takes its width from the screen and is left alone. In a browser the pixels are CSS
+pixels, read off the canvas. Anywhere else, one is a device pixel.
+
+> **Text sizes are saved with a scene.** A style's sizes are saved in the scene, so a window made before 1.0.105 keeps
+> the sizes it was saved with: a 26 amount comes out at 18px. **GameObject → UI (Canvas) → FlappyBet → Restyle Windows**
+> brings its sizes back to the defaults.
 
 ## The window
 

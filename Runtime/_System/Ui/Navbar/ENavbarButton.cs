@@ -30,5 +30,12 @@ namespace FlappyTemplate
         /// <summary>Nothing of its own: an empty button that fires <see cref="UiNavbar.OnPressed"/> and the
         /// slot's own event, for whatever the game wants in the row.</summary>
         Custom,
+
+        // After Custom rather than beside the other built-in kinds: a scene stores a slot's kind as a number,
+        // so a value put in front of Custom would turn every game's own button into this one.
+
+        /// <summary>Opens the how-to-play dialog the page draws over the canvas. Hides itself once the server
+        /// has said this game has no slides - see <see cref="HowToPlay"/>.</summary>
+        HowToPlay,
     }
 }

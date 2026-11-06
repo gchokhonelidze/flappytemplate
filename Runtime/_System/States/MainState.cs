@@ -30,5 +30,6 @@ namespace FlappyTemplate
         public GenericDictionary<string, string> _Settings = new();
         public Dictionary<string, JToken> SharedData = new();
         public GenericDictionary<string, string> _SharedData = new();
+        public HowToPlayDto HowToPlay = new();
     }
 }

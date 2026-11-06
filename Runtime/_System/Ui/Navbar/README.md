@@ -2,8 +2,8 @@
 
 [← All documentation](../../../../)
 
-The row of buttons over the game: **home**, **statistics**, **fairness**, **hotkeys**, **sound**, and whatever
-the game adds beside them. Like the [windows](../Window/) next door it is one component on an empty RectTransform — the strip, the
+The row of buttons over the game: **home**, **statistics**, **fairness**, **hotkeys**, **sound**, **how to play**, and
+whatever the game adds beside them. Like the [windows](../Window/) next door it is one component on an empty RectTransform — the strip, the
 buttons and the glyphs in them are all built from code the first time they are needed, so there is no prefab
 to keep in step and no hierarchy to rebuild when a game decides its chrome looks different after all.
 
@@ -12,7 +12,7 @@ taking the whole page with it rather than the iframe the build is drawn in — a
 no such address. **Statistics**, **Fairness**, **Hotkeys** and **Sound** find their windows in the scene, or
 build them, and light up while the one they opened is on screen.
 
-*Describes package 1.0.94. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the bar and its glyphs drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Navbar**, or Add Component → UI → Ui Navbar. It belongs on an
@@ -23,7 +23,7 @@ backgrounds stacked. Or build one from code:
 var navbar = UiNavbar.Create(canvas);
 ```
 
-That is the whole of it. The five buttons are the default list, the bar pins itself to the top right corner,
+That is the whole of it. The six buttons are the default list, the bar pins itself to the top right corner,
 and it sizes itself to whatever is showing in it.
 
 ## The buttons
@@ -35,6 +35,7 @@ and it sizes itself to whatever is showing in it.
 | Fairness | Opens the [fairness window](../Window/), the same way. |
 | Hotkeys | Opens the [hotkeys window](../Hotkeys/): which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it. |
 | Sound | Opens the [sound window](../Window/): a switch and a volume for the effects, and the same pair for the music. It reads the player's own settings, so there is nothing to hand it either. Drawn with a quaver — see [Sound](../../Audio/). |
+| How to play | The **?** at the end of the row. Opens the [how-to-play dialog](../HowToPlay/), which the page draws over the canvas because its slides are html from the backend. **Hides itself once the server has said the game has no slides.** Create Windows off leaves it firing its event and nothing more. |
 | Custom | Nothing of its own: it fires the slot's event and the bar's. For a button of the game's own. |
 
 Each slot in the **Buttons** list carries its kind, a caption, an optional sprite, an **Enabled** tick and a
@@ -48,6 +49,10 @@ mine.OnPressed.AddListener(() => audio.Toggle());
 navbar.Buttons.Add(mine);
 navbar.Rebuild();          // the list changed, so the bar builds the button now in it
 ```
+
+A scene stores a slot's kind as a number, which is why `HowToPlay` comes after `Custom` on the enum: put in front
+of it, every game's own button would turn into this one. It also means a scene saved before 1.0.105 keeps the list
+it was saved with, so add a **How To Play** slot to it by hand.
 
 Every press also fires the bar's own `OnPressed`, which carries the kind — one listener for the lot, where a
 game wants to play a click or close something else first.
@@ -215,6 +220,9 @@ Two of them are painted over rather than cut out: the door of the house and the 
 in the *button's* colour. Worth knowing before a gradient is put on a button — against anything but a flat
 fill they would show as the wrong colour rather than disappear.
 
+The **?** is the one that is not all boxes: a disc from a rounded box with the character over it, in the button's
+colour, since a hook drawn from rounded rectangles reads as a hook.
+
 A **sprite on the slot** replaces the drawn glyph entirely. It is tinted with the icon colour and fitted to
 the same square, so a game with an icon set of its own keeps every other setting on this page.
 
@@ -241,10 +249,11 @@ Two things follow from that:
 | | |
 | --- | --- |
 | `OnSystem` | The return address arrives with the rest of the system state, after the scene has loaded rather than with it. This is what puts the Home button on screen at all. A bar enabled before there was a `StateManager` to listen to keeps trying each frame until there is one, and reads the address as soon as it does. |
+| `OnHowToPlay` | An empty list is what takes the **?** off the bar. |
 | A window opening or closing | Neither goes through the socket, so the bar listens to the windows it resolved. This is where the active colour comes from. |
 | `Translator.OnLocaleChanged` | The captions are written through `Translator.Label`, and one that is a word in English may be two in German — so a language change is a re-layout, not a repaint. |
 
-**Follow State** off drops all three. The bar then shows whatever it was last told, which is what a scene
+**Follow State** off drops the socket and the windows. The bar then shows whatever it was last told, which is what a scene
 built to look at the bar rather than to play in wants.
 
 ## Translations
@@ -252,8 +261,8 @@ built to look at the bar rather than to play in wants.
 The captions go through `Translator.Label`, the same as every other caption the package draws. A key is
 translated, the en_US wording of a key is translated, and a word of your own is printed as it was typed —
 which is why the defaults are `Home`, `Statistics` and `Fairness` and they still come out in the player's
-language. `Home` is `navbar.home`; the other four are `statistics.title`, `fairness.title`, `hotkeys.title`
-and `sound.title`, shared with the windows they open, since a button named one thing and a dialog named
+language. `Home` is `navbar.home`; the others are `statistics.title`, `fairness.title`, `hotkeys.title`,
+`sound.title` and `how_to_play.title`, shared with the windows they open, since a button named one thing and a dialog named
 another read as two features.
 
 See [Translations](../../Translations/) for adding a caption of your own.

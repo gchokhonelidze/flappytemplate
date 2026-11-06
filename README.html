@@ -190,7 +190,7 @@
   <p class="lede">Every readme in the package, in one place. Each card opens the browser copy of a component's
   documentation; a <code>README.md</code> twin sits beside every one of them in the same folder, with the same
   content for reading in an editor or on a repository page.</p>
-  <p class="stamp">Package 1.0.98. Update this file when a readme is added or removed — and the version badges
+  <p class="stamp">Package 1.0.105. Update this file when a readme is added or removed — and the version badges
   below when one is brought up to date. <strong>README.md</strong> beside it is the same content as Markdown,
   which is the copy a GitLab or GitHub page can render — this one is for reading locally, in a browser, with
   every component drawn.</p>
@@ -221,7 +221,7 @@
 <div class="cards">
 
   <a class="card" href="Runtime/_System/Ui/Window/README.html">
-    <div class="top"><span class="name">Window</span><span class="ver stale">1.0.94</span></div>
+    <div class="top"><span class="name">Window</span><span class="ver">1.0.105</span></div>
     <p class="what">A dialog that is one component rather than a prefab: panel, caption, close button, drag, an
     animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with
     one green accent; Restyle Windows brings one made before that over. Seven windows built on it —
@@ -230,11 +230,19 @@
   </a>
 
   <a class="card" href="Runtime/_System/Ui/Navbar/README.html">
-    <div class="top"><span class="name">Ui Navbar</span><span class="ver stale">1.0.94</span></div>
-    <p class="what">The row of buttons over the game: home, statistics, fairness, hotkeys, sound, and whatever the game
+    <div class="top"><span class="name">Ui Navbar</span><span class="ver">1.0.105</span></div>
+    <p class="what">The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game
     adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and
     hides itself while there is none. The rest find their windows, or build them.</p>
     <p class="where">Runtime/_System/Ui/Navbar/</p>
+  </a>
+
+  <a class="card" href="Runtime/_System/Ui/HowToPlay/README.html">
+    <div class="top"><span class="name">How to play</span><span class="ver">1.0.105</span></div>
+    <p class="what">The game's how-to-play slides as a dialog over the canvas, opened from the navbar's <strong>?</strong>.
+    The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a
+    sandbox with scripts off.</p>
+    <p class="where">Runtime/_System/Ui/HowToPlay/</p>
   </a>
 
   <a class="card" href="Runtime/_System/Ui/History/README.html">
@@ -271,7 +279,7 @@
   </a>
 
   <a class="card" href="Runtime/_System/Ui/PanelToast/README.html">
-    <div class="top"><span class="name">Toast</span><span class="ver">1.0.98</span></div>
+    <div class="top"><span class="name">Toast</span><span class="ver stale">1.0.98</span></div>
     <p class="what">A message that slides in over the top right corner and goes away again: a dark pill with a sign
     on its left — a yellow warning on a triangle, a green success with a tick, a red error with a bang — drawn from
     a Rounded Box and a generated triangle, so every colour is a field. One event from anywhere; the canvas prefab
@@ -360,7 +368,7 @@ the server has already given.</p>
   </a>
 
   <a class="card" href="Runtime/_System/Translations/README.html">
-    <div class="top"><span class="name">Translations</span><span class="ver stale">1.0.68</span></div>
+    <div class="top"><span class="name">Translations</span><span class="ver">1.0.105</span></div>
     <p class="what">Every word the player reads, in the language <code>MainState.Locale</code> names. No file to
     load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the
     package draws goes through it, and a wording of your own survives.</p>
@@ -372,7 +380,7 @@ the server has already given.</p>
 <h2 id="versions">Which are current</h2>
 
 <p>Every readme carries the package version it was last checked against. The badges above repeat it, and the ones
-marked in amber describe a version older than the current <strong>1.0.98</strong> — so they are the pages to
+marked in amber describe a version older than the current <strong>1.0.105</strong> — so they are the pages to
 distrust first if something on them does not match the code.</p>
 
 <div class="note">
@@ -384,14 +392,14 @@ distrust first if something on them does not match the code.</p>
 <table>
   <thead><tr><th>Describes</th><th>Pages</th></tr></thead>
   <tbody>
-    <tr><td><strong>1.0.98</strong> — current</td><td>Toast</td></tr>
+    <tr><td><strong>1.0.105</strong> — current</td><td>How to play, Ui Navbar, Translations, Window</td></tr>
+    <tr><td>1.0.98</td><td>Toast</td></tr>
     <tr><td>1.0.95</td><td>Ui History</td></tr>
-    <tr><td>1.0.94</td><td>Window, Ripple, Ui Navbar, Hotkeys, Sound</td></tr>
+    <tr><td>1.0.94</td><td>Ripple, Hotkeys, Sound</td></tr>
     <tr><td>1.0.93</td><td>Cursor, Selectable Text</td></tr>
     <tr><td>1.0.79</td><td>Transform Constraints</td></tr>
     <tr><td>1.0.78</td><td>Sprite Gradient</td></tr>
     <tr><td>1.0.73</td><td>Dice Roller</td></tr>
-    <tr><td>1.0.68</td><td>Translations</td></tr>
     <tr><td>1.0.65</td><td>Rounded Box</td></tr>
     <tr><td>1.0.59</td><td>Ui Grid</td></tr>
   </tbody>
@@ -404,6 +412,7 @@ source is the documentation for now, and the files below are the ones worth open
 
 <div class="undoc">
   <div><b>Socket/</b> — the connection itself. <code>Emitter</code> is everything the game sends, <code>Incoming</code> everything it receives and where each payload lands in the state. In a WebGL build <code>Socket.jslib</code> traces both directions to the browser console — on for <code>staging</code> and <code>localhost</code> hostnames only, and readable from C# as <code>Socket.Inst.CanLog</code>.</div>
+  <div><b>Fonts/</b> — the fallback fonts for the alphabets TMP's default font lacks. Covered under <a href="Runtime/_System/Translations/README.html#fonts">Translations</a>.</div>
   <div><b>States/</b> — <code>MainState</code> is what the server has told us, <code>MainEvents</code> is how to hear about it changing, and <code>StateManager</code> is the object holding both.</div>
   <div><b>Navigation/</b> — <code>Navigator</code>: leaving the game for the operator's page, and what an address has to look like to be followed.</div>
   <div><b>Performance/</b> — the frame rate limiter, the anti-aliasing policy and the FPS counter.</div>

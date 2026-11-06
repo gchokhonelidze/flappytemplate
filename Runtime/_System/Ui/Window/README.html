@@ -414,6 +414,7 @@
 <nav class="toc">
   <a class="home" href="../../../../README.html">&#8592; All documentation</a>
   <strong>Contents</strong>
+  <a href="#on-screen">Size on screen</a>
   <a href="#look">What it looks like</a>
   <a href="#window">The window</a>
   <a href="#style">Styling</a>
@@ -472,7 +473,7 @@
   panel with a hairline round it, white text, quiet captions, faint white washes for cards and buttons, and one
   accent — green. A window made before that was the look keeps the look it was made with until it is
   <a href="#restyle">restyled</a>.</p>
-  <p class="stamp">Describes package 1.0.94. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.105. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Window</strong>, which makes a canvas if the scene has
   none, drops the window under whatever was right-clicked, and builds the whole thing on the spot so it
   arrives looking like a window rather than as an empty rect waiting for play mode. <strong>Statistics
@@ -487,6 +488,51 @@
   already inside that Panel ends up beside the caption rather than under <code>Content</code>. Or one chain
   from code.</p>
 </header>
+
+<h2 id="on-screen">Size on screen</h2>
+
+<p>A window does not grow with the screen. The canvas scales with the screen, and without a ceiling a 20 label is 28px on
+an 842px tall page and more on a bigger one, so the window's scale cancels the canvas's out. <strong>One unit of a window
+draws at <code>18 / 26</code> of a CSS pixel on every screen</strong>, whatever the canvas and the device's pixel ratio are doing.</p>
+
+<table>
+  <tr><th>Text</th><th>Units</th><th>On screen</th></tr>
+  <tr><td>Window title</td><td>26</td><td>18px</td></tr>
+  <tr><td>Section heading</td><td>22</td><td>15px</td></tr>
+  <tr><td>Body text and values</td><td>20</td><td>14px</td></tr>
+  <tr><td>Captions and hashes</td><td>17</td><td>12px</td></tr>
+</table>
+
+<p>The width and height follow from the same number, so a window is the size its content needs and no larger: a 480 by 620
+window is 332 by 429 on any screen big enough for it.</p>
+
+<p><strong>On a smaller screen:</strong></p>
+
+<ul>
+  <li><strong>Too short:</strong> the body scrolls, and the text stays the same size.</li>
+  <li><strong>Too narrow:</strong> the whole window scales down until it fits, with 12px clear on each side. This is the only thing that makes text smaller.</li>
+</ul>
+
+<table>
+  <tr><td>Fixed On Screen</td><td>On by default. Off leaves the scale to you, and setting <code>RestScale</code> or calling <code>SetScale</code> turns it off.</td></tr>
+  <tr><td>Pixels Per Unit</td><td>How many screen pixels one unit draws at.</td></tr>
+  <tr><td>Min Tap Pixels</td><td>On a touch screen, the smallest a control may be to press. 44 by default, and zero turns it off.</td></tr>
+</table>
+
+<p><strong>On a touch screen every control takes presses over at least 44px each way</strong>, however small it is drawn. Only the
+area that takes the press grows, so nothing looks or lays out differently. A scroll area still clips it. Where two
+controls are closer than that, the areas overlap in the gap and the one drawn later takes the press. Touch is what the
+browser says its input hardware is, so a touch laptop with a mouse counts as a mouse. Only <code>Selectable</code> controls are
+covered, so a row made clickable with a click handler of its own keeps the area it was drawn with.</p>
+
+<p>A window stretched by its anchors takes its width from the screen and is left alone. In a browser the pixels are CSS
+pixels, read off the canvas. Anywhere else, one is a device pixel.</p>
+
+<div class="warn">
+  <p><strong>Text sizes are saved with a scene.</strong> A style's sizes are saved in the scene, so a window made before 1.0.105
+  keeps the sizes it was saved with: a 26 amount comes out at 18px. <strong>GameObject → UI (Canvas) → FlappyBet → Restyle Windows</strong>
+  brings its sizes back to the defaults.</p>
+</div>
 
 <h2 id="look">What it looks like</h2>
 

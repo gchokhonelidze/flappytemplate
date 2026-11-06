@@ -61,7 +61,7 @@ namespace FlappyTemplate
         public float ProfitCaptionSize = 20f;
 
         [Min(1f)]
-        public float ProfitAmountSize = 26f;
+        public float ProfitAmountSize = 20f;
 
         [Min(0f)]
         public float ProfitCoinSize = 44f;
@@ -87,7 +87,7 @@ namespace FlappyTemplate
 
         [Tooltip("The bet amount and the payout, which the design draws larger than everything around them.")]
         [Min(1f)]
-        public float AmountSize = 22f;
+        public float AmountSize = 20f;
 
         [Tooltip("The bet id and the seeds: long strings that wrap rather than fit.")]
         [Min(1f)]

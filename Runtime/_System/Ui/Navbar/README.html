@@ -208,6 +208,10 @@
   .g-nstem { width: 7.5%; height: 66%; left: 49%; top: 8%; border-radius: 4px; }
   .g-nflag { width: 7.5%; height: 34%; left: 58%; top: 4%; border-radius: 4px; transform: rotate(32deg); }
 
+  /* how to play: a disc with the character over it, in the button's colour */
+  .g-hdisc { width: 100%; height: 100%; left: 0; top: 0; border-radius: 50%; }
+  .glyph > .g-hmark { inset: 0; background: none; color: #90e49a; font: 700 72%/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: grid; place-items: center; font-style: normal; }
+  .big .g-hmark { font-size: 38px; }
   .glyphrow { display: flex; gap: 34px; align-items: center; flex-wrap: wrap; }
   .glyphrow figure { margin: 0; text-align: center; }
   .glyphrow figcaption { margin-top: 10px; color: #9a93b8; font-size: 12.5px; }
@@ -253,13 +257,13 @@
 
 <header class="title">
   <h1>Ui Navbar</h1>
-  <p class="lede">The row of buttons over the game: home, statistics, fairness, hotkeys, sound, and whatever the game adds
+  <p class="lede">The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds
   beside them. One component on an empty RectTransform — the strip, the buttons and the glyphs in them are all
   built from code, so there is no prefab to keep in step. It knows two things the game would otherwise have to
   be told: Home leaves for the address the server sent, taking the whole page with it rather than the iframe
   the build is drawn in, and hides itself while there is no such address; Statistics, Fairness, Hotkeys and Sound
   find their windows in the scene, or build them, and light up while the one they opened is on screen.</p>
-  <p class="stamp">Describes package 1.0.94. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.105. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Navbar</strong>, or Add Component → UI → Ui Navbar.</p>
 </header>
 
@@ -303,6 +307,7 @@ corner, and it sizes itself to whatever is showing in it.</p>
     <tr><td>Fairness</td><td>Opens the fairness window, the same way.</td></tr>
     <tr><td>Hotkeys</td><td>Opens the hotkeys window: which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it.</td></tr>
     <tr><td>Sound</td><td>Opens the <a href="../Window/README.html">sound window</a>: a switch and a volume for the effects, and the same pair for the music. It reads the player's own settings, so there is nothing to hand it either.</td></tr>
+    <tr><td>How to play</td><td>The <strong>?</strong> at the end of the row. Opens the <a href="../HowToPlay/README.html">how-to-play dialog</a>, which the page draws over the canvas because its slides are html from the backend. <strong>Hides itself once the server has said the game has no slides.</strong> Create Windows off leaves it firing its event and nothing more.</td></tr>
     <tr><td>Custom</td><td>Nothing of its own: it fires the slot's event and the bar's. For a button of the game's own.</td></tr>
   </tbody>
 </table>
@@ -356,6 +361,10 @@ lot, where a game wants to play a click or close something else first.</p>
     <figure>
       <div class="nbtn big"><span class="glyph"><i class="g-nhead"></i><i class="g-nstem"></i><i class="g-nflag"></i></span></div>
       <figcaption>Sound — a quaver, rather than the speaker cone a triangle would have been needed for</figcaption>
+    </figure>
+    <figure>
+      <div class="nbtn big"><span class="glyph"><i class="g-hdisc"></i><i class="g-hmark">?</i></span></div>
+      <figcaption>How to play — a disc with the character over it, in the button's colour</figcaption>
     </figure>
   </div>
 </div>
@@ -591,9 +600,9 @@ what a scene built to look at the bar rather than to play in wants.</p>
 <p>The captions go through <code>Translator.Label</code>, the same as every other caption the package draws. A
 key is translated, the en_US wording of a key is translated, and a word of your own is printed as it was typed
 — which is why the defaults are <code>Home</code>, <code>Statistics</code> and <code>Fairness</code> and they
-still come out in the player's language. <code>Home</code> is <code>navbar.home</code>; the other four are
-<code>statistics.title</code>, <code>fairness.title</code>, <code>hotkeys.title</code> and
-<code>sound.title</code>, shared with the
+still come out in the player's language. <code>Home</code> is <code>navbar.home</code>; the others are
+<code>statistics.title</code>, <code>fairness.title</code>, <code>hotkeys.title</code>,
+<code>sound.title</code> and <code>how_to_play.title</code>, shared with the
 windows they open, since a
 button named one thing and a dialog named another read as two features.</p>
 
@@ -608,6 +617,7 @@ button named one thing and a dialog named another read as two features.</p>
     <tr><td><code>Press(kind)</code></td><td>Does whatever the kind says, and fires the events. For driving the bar from a key.</td></tr>
     <tr><td><code>GoHome()</code></td><td>Leaves for the return address. False means there was nowhere to go.</td></tr>
     <tr><td><code>ShowStatistics()</code><br><code>ShowFairness()</code><br><code>ShowHotkeys()</code><br><code>ShowSound()</code></td><td>Open the window, or close it again.</td></tr>
+    <tr><td><code>ShowHowToPlay()</code></td><td>Opens the how-to-play dialog, asking the server for the slides first if it has not sent them.</td></tr>
     <tr><td><code>Statistics</code><br><code>Fairness</code><br><code>Hotkeys</code><br><code>Sound</code></td><td>The windows themselves — found or built on the first read.</td></tr>
     <tr><td><code>Destination</code><br><code>CanReturn</code></td><td>Where Home would go, and whether it would go anywhere.</td></tr>
     <tr><td><code>DockHost()</code></td><td>The rect the dock corner is measured on: the parent, or the nearest sized thing above it.</td></tr>

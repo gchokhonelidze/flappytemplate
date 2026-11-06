@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to play — FlappyBet Template</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f6f7f9;
+    --ink: #1c1f24;
+    --soft: #5b6472;
+    --line: #dfe3e8;
+    --accent: #3f6fd8;
+    --code-bg: #f2f4f7;
+    --note-bg: #eef4ff;
+    --note-line: #6f9bea;
+    --warn-bg: #fff6e5;
+    --warn-line: #e6a23c;
+    --stage: #e9ebef;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c;
+      --panel: #1d2025;
+      --ink: #e4e7ec;
+      --soft: #9aa3b0;
+      --line: #2c3038;
+      --accent: #7aa2f7;
+      --code-bg: #12141a;
+      --note-bg: #161d2b;
+      --note-line: #4a6ea8;
+      --warn-bg: #2c2415;
+      --warn-line: #b98330;
+      --stage: #0f1114;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 40px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 96px;
+  }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; gap: 16px; padding: 24px 18px 64px; }
+    nav.toc { position: static !important; max-height: none !important; }
+  }
+
+  nav.toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    font-size: 14px;
+    border-left: 2px solid var(--line);
+    padding-left: 16px;
+  }
+  nav.toc strong { display: block; margin-bottom: 10px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); }
+  nav.toc a { display: block; padding: 3px 0; color: var(--soft); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc a.sub { padding-left: 14px; font-size: 13px; }
+  nav.toc a.home {
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  header.title { margin-bottom: 28px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 24px; margin: 44px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+  p { margin: 12px 0; max-width: 74ch; }
+  a { color: var(--accent); }
+  .lede { color: var(--soft); }
+  .stamp { color: var(--soft); font-size: 13.5px; font-style: italic; }
+
+  code, pre { font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  code { background: var(--code-bg); padding: 0.12em 0.36em; border-radius: 4px; font-size: 0.86em; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--soft); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td:first-child { white-space: nowrap; }
+
+  .note, .warn {
+    border-left: 3px solid var(--note-line);
+    background: var(--note-bg);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+  }
+  .warn { border-left-color: var(--warn-line); background: var(--warn-bg); }
+  .note p, .warn p { margin: 0; max-width: none; }
+
+  .dlg { background: #020202; color: #fff; border-radius: 12px; padding: 12px; margin: 18px 0; max-width: 560px; font-size: 14px; }
+  .dlg .top { display: flex; align-items: center; gap: 8px; }
+  .dlg .bot { display: flex; flex-direction: column; gap: 8px; }
+  .dlg .bot > span { align-self: center; }
+  .dlg h3 { flex: 1; margin: 0; font-size: 18px; font-weight: 600; }
+  .dlg .x { width: 32px; height: 32px; border-radius: 8px; background: #1b1b1b; text-align: center; line-height: 32px; font-size: 20px; }
+  .dlg .body { min-height: 96px; padding: 12px 4px; line-height: 1.5; }
+  .dlg .pager { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .dlg .dot { width: 24px; height: 8px; border-radius: 4px; background: #444; }
+  .dlg .dot.on { background: #90e49a; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc">
+  <a class="home" href="../../../../README.html">&#8592; All documentation</a>
+  <strong>Contents</strong>
+  <a href="#how-the-data-arrives">How the data arrives</a>
+  <a href="#the-dialog">The dialog</a>
+  <a class="sub" href="#what-a-slide-shows">What a slide shows</a>
+  <a class="sub" href="#why-an-iframe">Why an iframe</a>
+  <a href="#while-it-is-open">While it is open</a>
+  <a href="#on-the-navbar">On the navbar</a>
+  <a href="#from-code">From code</a>
+  <a href="#words">Words</a>
+  <a href="#trying-it">Trying it</a>
+  <a href="#files">Files</a>
+</nav>
+
+<main>
+
+<header class="title">
+  <h1>How to play</h1>
+</header>
+
+<p>The game's how-to-play slides, shown as a dialog over the game. The slides are written in the admin panel, per game and per language, and their long form can be html. A canvas cannot lay out html, so C# holds the data and <strong>the page draws the dialog</strong>, through a JS bridge.</p>
+<p class="stamp">Describes package 1.0.105. Update this file with the code — and README.md beside it.</p>
+<p>The navbar's <strong>?</strong> button opens it, with nothing else to wire up. From code it is one line:</p>
+<pre><code>HowToPlay.Show();</code></pre>
+<div class="warn"><p><strong>Check it in a WebGL build, not in play mode.</strong> There is no page to draw on in the editor, so <code>Show</code> logs how many slides it has and nothing opens. To try it without a server, see <a href="#trying-it">Trying it</a>.</p></div>
+<h2 id="how-the-data-arrives">How the data arrives</h2>
+<table>
+  <tr><th>Direction</th><th>Event</th><th>Data</th></tr>
+  <tr><td>Server → game</td><td><code>ON_HOWTOPLAY</code></td><td><code>{ Slides: [...] }</code> for this game in the session's language, without the long form.</td></tr>
+  <tr><td>Game → server</td><td><code>HOWTOPLAY</code></td><td><code>{}</code> asks for the list above.</td></tr>
+  <tr><td>Game → server</td><td><code>HOWTOPLAY_CONTENT</code></td><td><code>{ Id }</code> asks for one slide's long form.</td></tr>
+  <tr><td>Server → game</td><td><code>ON_HOWTOPLAY_CONTENT</code></td><td><code>{ Id, Content }</code></td></tr>
+</table>
+<p>aggback puts <code>ON_HOWTOPLAY</code> in the init group <strong>only for a player whose <code>howtoplay</code> setting is not 1</strong>. So the list may never come unasked, and <code>HowToPlay.Show</code> handles both cases:</p>
+<ol><li>The list has arrived: the dialog opens at once.</li><li>Nothing has been heard: it sends <code>HOWTOPLAY</code> and opens when the answer lands.</li></ol>
+<p>The list lands in <code>MainState.HowToPlay</code>, sorted by <code>SlideNumber</code>, and <code>Events.OnHowToPlay</code> fires. A long form is asked for the first time the player presses <strong>View more</strong>, then written onto its slide, so it is not fetched twice.</p>
+<p><code>MainState.HowToPlay</code> is never null, because Unity builds a blank one at load. <code>Received</code> is what says the server has answered.</p>
+<h2 id="the-dialog">The dialog</h2>
+<div class="dlg" aria-hidden="true">
+  <div class="top"><h3>How to play</h3><div class="x">&times;</div></div>
+  <div class="body"><strong>Drop the ball</strong><br>Pick a stake and press Bet. This box is the sandboxed frame, and it scrolls on its own.</div>
+  <div class="bot"><div class="pager"><div class="x">&#8249;</div><div class="dot on"></div><div class="dot"></div><div class="x">&#8250;</div></div><span>View more</span></div>
+</div>
+<p><code>JSPlugins/HowToPlay.jslib</code> builds a native <code>&lt;dialog&gt;</code> and opens it with <code>showModal</code>, which puts it above the canvas and makes the rest of the page inert. It holds the title, the slide, the pager when there is more than one slide, and, on a row of its own below the pager, <strong>View more / View less</strong> when the slide has a long form. It always opens on the first slide.</p>
+<p>The player closes it with the cross, a press outside it, or Esc. Esc only works while focus is on the dialog: once the player has clicked inside a slide, the keyboard belongs to the slide's frame.</p>
+<h3 id="what-a-slide-shows">What a slide shows</h3>
+<p>The image, the title and the preview, then the long form if it is open.</p>
+<table>
+  <tr><th>Field</th><th>Treated as</th></tr>
+  <tr><td><code>Title</code></td><td>Plain text.</td></tr>
+  <tr><td><code>Preview</code></td><td>Plain text, unless it starts with a tag.</td></tr>
+  <tr><td><code>Content</code></td><td>Html if <code>IsHtml</code> is set or it starts with a tag. Otherwise plain text with its line breaks kept.</td></tr>
+</table>
+<p>The test for a leading tag is the one the web front's slide makes, so a slide reads the same on both. Unlike the web front, plain text here is <strong>not</strong> rendered as Markdown. <code>ExternalLink</code> is not shown, which the web front does not do either.</p>
+<h3 id="why-an-iframe">Why an iframe</h3>
+<div class="warn"><p><strong>Slide html runs in a sandbox with scripts off.</strong> Each slide is written into an <code>&lt;iframe&gt;</code> whose <code>sandbox</code> has no <code>allow-scripts</code> or <code>allow-same-origin</code>, the way the admin panel previews the same html. A script in a slide does not run and cannot reach the player's session or the game. Styles and images in the slide still work, and cannot leak into the page.</p></div>
+<p>Links open in a new tab, since the frame is not allowed to navigate the page: <code>allow-popups</code> and <code>allow-popups-to-escape-sandbox</code> are the only two tokens set. The frame scrolls on its own.</p>
+<h2 id="while-it-is-open">While it is open</h2>
+<p><strong>The game keeps running behind it.</strong> It is covered, not paused, the same as a dialog on the web front. If something should not run behind the dialog, listen to <code>HowToPlay.OnOpened</code> and <code>OnClosed</code>.</p>
+<p><strong>The keyboard is taken from the game.</strong> <code>WebGLInput.captureAllKeyboardInput</code> is switched off while the dialog is up, so a space bar pressed while reading does not reach the game. It is switched back on when the dialog closes, and the canvas is given focus again.</p>
+<h2 id="on-the-navbar">On the navbar</h2>
+<p><code>ENavbarButton.HowToPlay</code> is the <strong>?</strong> at the end of the default list. It stays on the bar until the server has said the game has no slides, and then hides itself. It cannot wait for the list before showing, because the list may only come when asked for.</p>
+<div class="warn"><p><strong>Scenes saved before 1.0.105 do not get the button by themselves.</strong> A bar's list is saved in the scene, so add a slot of kind <strong>How To Play</strong> at the end of it, with the caption <code>How to play</code>.</p></div>
+<p>See <a href="../Navbar/README.html">Ui Navbar</a>.</p>
+<h2 id="from-code">From code</h2>
+<table>
+  <tr><td><code>HowToPlay.Show()</code></td><td>Opens the dialog, asking for the slides first if they have not arrived.</td></tr>
+  <tr><td><code>HowToPlay.Close()</code></td><td>Closes it. Also drops a pending open that is still waiting for its answer.</td></tr>
+  <tr><td><code>HowToPlay.IsOpen</code></td><td>Whether it is on screen.</td></tr>
+  <tr><td><code>HowToPlay.IsKnownEmpty</code></td><td>The server has answered and this game has no slides.</td></tr>
+  <tr><td><code>HowToPlay.OnOpened</code><br><code>HowToPlay.OnClosed</code></td><td>Fired however the dialog was opened or closed.</td></tr>
+  <tr><td><code>Emitter.Inst.OnHowToPlay()</code></td><td>Sends <code>HOWTOPLAY</code> yourself.</td></tr>
+  <tr><td><code>Emitter.Inst.OnHowToPlayContent(id)</code></td><td>Sends <code>HOWTOPLAY_CONTENT</code> yourself.</td></tr>
+  <tr><td><code>StateManager.Inst.Events.OnHowToPlay</code><br><code>StateManager.Inst.Events.OnHowToPlayContent</code></td><td>The packets arriving.</td></tr>
+</table>
+<h2 id="words">Words</h2>
+<p>The title, View more, View less and the close button's label are <code>how_to_play.title</code>, <code>how_to_play.view_more</code>, <code>how_to_play.view_less</code> and <code>how_to_play.close</code>, in every locale. The dialog and the slide are laid out right to left for Arabic, Urdu and Persian. See <a href="../../Translations/README.html">Translations</a>.</p>
+<h2 id="trying-it">Trying it</h2>
+<p>Put <strong>Ui How To Play Example</strong> on anything in a scene with the FlappyManager prefab and make a WebGL build. It pushes two sample slides through <code>Incoming.OnData</code>, the road a real packet takes. H opens the dialog, and so does the navbar's <strong>?</strong>.</p>
+<h2 id="files">Files</h2>
+<table>
+  <tr><th>File</th><th></th></tr>
+  <tr><td><code>HowToPlay.cs</code></td><td>What the game calls: the state, the asking, and the keyboard.</td></tr>
+  <tr><td><code>HowToPlayBridge.cs</code></td><td>The named object the page's <code>SendMessage</code> is aimed at. Internal.</td></tr>
+  <tr><td><code>UiHowToPlayExample.cs</code></td><td>Two sample slides, without a server.</td></tr>
+  <tr><td><code>../../JSPlugins/HowToPlay.jslib</code></td><td>The dialog and the sandboxed frame.</td></tr>
+  <tr><td><code>../../Dto/HowToPlayDto.cs</code></td><td>The shapes on the wire.</td></tr>
+</table>
+
+</main>
+</div>
+</body>
+</html>

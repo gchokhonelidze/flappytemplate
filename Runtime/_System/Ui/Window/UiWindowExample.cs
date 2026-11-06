@@ -192,7 +192,7 @@ namespace FlappyTemplate
 
             var label = UiWindowParts.Label(betInfo.Outcome, "Roll");
             label.alignment = TextAlignmentOptions.Center;
-            label.fontSize = 22f;
+            label.fontSize = 20f;
             label.fontStyle = FontStyles.Bold;
             label.color = new Color(0.98f, 0.8f, 0.08f);
             label.text = data.Outcome != null && data.Outcome.Count > 0
@@ -211,7 +211,7 @@ namespace FlappyTemplate
 
             var label = UiWindowParts.Label(gameHistory.Outcome, "Roll");
             label.alignment = TextAlignmentOptions.Center;
-            label.fontSize = 34f;
+            label.fontSize = 22f;
             label.fontStyle = FontStyles.Bold;
             label.color = new Color(0.98f, 0.8f, 0.08f);
             label.text = data.Outcome != null && data.Outcome.Count > 0

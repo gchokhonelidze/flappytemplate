@@ -14,7 +14,7 @@ namespace FlappyTemplate
     // is no socket to send SystemDto.ReturnUrl over.
     //
     // The keys are the other half of it: 1 opens the statistics window through the bar, 2 the fairness
-    // window, and 3 asks the top bar to leave for its return address.
+    // window, 3 asks the top bar to leave for its return address, and 4 opens the how-to-play dialog.
     [AddComponentMenu("UI/Ui Navbar Example")]
     [RequireComponent(typeof(RectTransform))]
     public class UiNavbarExample : MonoBehaviour
@@ -49,6 +49,9 @@ namespace FlappyTemplate
 
             if (keyboard.digit3Key.wasPressedThisFrame)
                 corner.GoHome();
+
+            if (keyboard.digit4Key.wasPressedThisFrame)
+                corner.ShowHowToPlay();
         }
 
         /// <summary>Builds the three bars. Runs from Start, and from the context menu in the editor.</summary>

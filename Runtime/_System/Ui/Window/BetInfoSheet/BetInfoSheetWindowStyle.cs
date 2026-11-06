@@ -99,7 +99,7 @@ namespace FlappyTemplate
         public Color ResultTextColor = Color.white;
 
         [Min(1f)]
-        public float ResultTextSize = 24f;
+        public float ResultTextSize = 20f;
 
         public FontStyles ResultTextStyle = FontStyles.Normal;
 

@@ -85,6 +85,22 @@ namespace FlappyTemplate
         /// of its own turns it off, or the next system event would undo the player's choice.</summary>
         public static bool FollowServer = true;
 
+        /// <summary>Languages the server may name that are shown in English instead. Their translations stay in
+        /// the tables and asking for one by name still gets it, so this only decides what following the server does.
+        /// Remove a locale from this to turn its language back on.</summary>
+        // Japanese, Korean and Chinese for now, because their fonts are baked down to the characters in Translations.cs,
+        // so a new string or one of a game's own would draw as squares. Hindi and Bengali as well, because they need a
+        // shaping engine TMP does not have, and their letters would come out in the wrong order. English reads correctly
+        // until those are settled.
+        public static readonly HashSet<ELocale> EnglishOnly = new()
+        {
+            ELocale.ja_JP,
+            ELocale.ko_KR,
+            ELocale.zh_CN,
+            ELocale.hi_IN,
+            ELocale.bn_BD,
+        };
+
         /// <summary>Reads a language tag the way the platform writes them - "ka", "ka-GE", "ka_GE", in any case
         /// - into the <see cref="ELocale"/> that speaks it. A region the package does not have falls back to the
         /// language: "bn-IN" is <see cref="ELocale.bn_BD"/>, "pt-BR" is <see cref="ELocale.pt_PT"/>. False for
@@ -117,7 +133,7 @@ namespace FlappyTemplate
 
             if (TryParse(tag, out var locale))
             {
-                Locale = locale;
+                Locale = EnglishOnly.Contains(locale) ? FallbackLocale : locale;
                 return;
             }
 

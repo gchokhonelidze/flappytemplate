@@ -42,6 +42,13 @@ namespace FlappyTemplate
 
 		// Takes back a bet the round has not paid any of yet, by its transaction id. UNIVERSAL
 		// games only; anywhere else the server refuses it. See Emitter.OnBetRollback.
-		BET_ROLLBACK
+		BET_ROLLBACK,
+
+		// Asks for the game's how-to-play slides, answered with ON_HOWTOPLAY. The init only sends them to a
+		// player whose "howtoplay" setting is not 1, so a client that wants them has to be able to ask.
+		HOWTOPLAY,
+
+		// Asks for the long form of one slide by its id, answered with ON_HOWTOPLAY_CONTENT.
+		HOWTOPLAY_CONTENT
 	}
 }

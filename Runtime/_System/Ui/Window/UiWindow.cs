@@ -42,6 +42,17 @@ namespace FlappyTemplate
     public class UiWindow : MonoBehaviour, IPointerDownHandler
     {
         private const string CaptionName = "Caption";
+        // The title is 26 units and has to come out at 18px, which puts 22 headings at 15px and 20 text at 14px.
+        private const float DefaultPixelsPerUnit = 18f / 26f;
+
+        // Screen pixels kept clear either side of a window that has shrunk to fit a narrow screen.
+        private const float WidthMarginPixels = 12f;
+
+        private const float TapCheckSeconds = 0.25f;
+
+        // Shared because only one window at a time is walking it, and it is emptied again before the walk ends.
+        private static readonly List<Selectable> tapControls = new List<Selectable>();
+
         private const string TitleName = "Title";
         private const string ViewportName = "Viewport";
         private const string ClipName = "Clip";
@@ -102,6 +113,20 @@ namespace FlappyTemplate
         private float contentPaddingBottom = 20f;
 
         [Header("Size")]
+        [Tooltip("Draw the window at a fixed size on screen rather than growing with the canvas. It only gets smaller, when it would otherwise not fit the screen's width. Off leaves its scale to you.")]
+        [SerializeField]
+        private bool fixedOnScreen = true;
+
+        [Tooltip("How many screen pixels one unit of the window draws at, with Fixed On Screen on. CSS pixels in a browser. At the default a 26 title is 18px, a 22 heading 15px and 20 text 14px.")]
+        [Min(0.01f)]
+        [SerializeField]
+        private float pixelsPerUnit = DefaultPixelsPerUnit;
+
+        [Tooltip("On a touch screen, the smallest a control in this window may be to press, in screen pixels. Only the area that takes the press grows, so nothing looks or lays out differently. Zero turns this off.")]
+        [Min(0f)]
+        [SerializeField]
+        private float minTapPixels = 44f;
+
         [Tooltip("Ask the content how tall it wants to be whenever the window opens, and be that tall. Needs something under Content that reports a height - a layout group, a label, a Layout Element. Off, the window is whatever height it was given.")]
         [SerializeField]
         private bool fitContentHeight = false;
@@ -328,6 +353,7 @@ namespace FlappyTemplate
         // it. Every scale in the transition is measured against this rather than against one, or opening a
         // window would be the thing that threw the author's scale away.
         private Vector3 restScale = Vector3.one;
+        private float nextTapCheck;
 
         public RectTransform Rect => (RectTransform)transform;
 
@@ -405,6 +431,41 @@ namespace FlappyTemplate
             {
                 maxHeight = Mathf.Max(0f, value);
                 Reclamp();
+            }
+        }
+
+        /// <summary>Whether the window draws at a fixed size on screen rather than growing with the canvas. Giving
+        /// it a scale with <see cref="RestScale"/> turns this off.</summary>
+        public bool FixedOnScreen
+        {
+            get => fixedOnScreen;
+            set
+            {
+                fixedOnScreen = value;
+                ApplyScreenScale();
+            }
+        }
+
+        /// <summary>How many screen pixels one unit of the window draws at, with <see cref="FixedOnScreen"/> on.</summary>
+        public float PixelsPerUnit
+        {
+            get => pixelsPerUnit;
+            set
+            {
+                pixelsPerUnit = Mathf.Max(0.01f, value);
+                ApplyScreenScale();
+            }
+        }
+
+        /// <summary>On a touch screen, the smallest a control in this window may be to press, in screen pixels.
+        /// Zero turns this off.</summary>
+        public float MinTapPixels
+        {
+            get => minTapPixels;
+            set
+            {
+                minTapPixels = Mathf.Max(0f, value);
+                nextTapCheck = 0f;
             }
         }
 
@@ -811,11 +872,15 @@ namespace FlappyTemplate
         /// takes effect on a window that is already on screen.</summary>
         // Scaling the rect is a fair way to size a whole window down: the panel is generated geometry and the
         // text is SDF, so neither softens the way a sprite would.
+        //
+        // Setting it turns Fixed On Screen off. A scale asked for by name is what the caller wants, and the next
+        // frame's screen scale would otherwise quietly overwrite it.
         public Vector3 RestScale
         {
             get => restScale;
             set
             {
+                fixedOnScreen = false;
                 restScale = value;
 
                 if (transitionTween == null)
@@ -912,7 +977,14 @@ namespace FlappyTemplate
             // all, so a game with no dialog on screen pays nothing for it.
             WatchFocus();
 
-            if (!built || wantedHeight <= 0f || transitionTween != null)
+            if (!built || transitionTween != null)
+                return;
+
+            // Before the height check, since a new scale is a new answer to how much of the window fits.
+            ApplyScreenScale();
+            ApplyTapTargets();
+
+            if (wantedHeight <= 0f)
                 return;
 
             if (!Mathf.Approximately(Limit(), lastLimit))
@@ -1512,6 +1584,89 @@ namespace FlappyTemplate
             return wanted + contentPaddingTop + contentPaddingBottom;
         }
 
+        // The canvas scales with the screen, so without this a window has no ceiling: a 20 label is 28px on an 842px
+        // tall page and more on a bigger one. So the window's scale cancels the canvas's out, and one unit of the
+        // window draws at the same number of pixels on every screen.
+        //
+        // The one reason to go smaller is a screen too narrow for the window. A short screen does not count, since
+        // the body scrolls instead and the text can stay the size it is. A window stretched by its anchors has a
+        // width that comes from the screen already, and is left alone.
+        private void ApplyScreenScale()
+        {
+            if (!fixedOnScreen || !Application.isPlaying)
+                return;
+
+            var rect = Rect;
+            var parent = rect.parent as RectTransform;
+            var canvas = parent != null ? parent.GetComponentInParent<Canvas>() : null;
+
+            if (canvas == null || !Mathf.Approximately(rect.anchorMin.x, rect.anchorMax.x))
+                return;
+
+            var root = canvas.rootCanvas;
+            float rootScale = root.transform.lossyScale.x;
+
+            if (rootScale <= 0f || root.scaleFactor <= 0f)
+                return;
+
+            // What one unit of the parent comes to on screen: the canvas's own factor, carried down through anything
+            // scaled between it and the parent, and turned from device pixels into the ones a page is measured in.
+            float parentPixels = root.scaleFactor * (parent.lossyScale.x / rootScale) / UiWindowScreen.PixelRatio;
+
+            if (parentPixels <= 0f)
+                return;
+
+            float scale = pixelsPerUnit / parentPixels;
+
+            float room = parent.rect.width - WidthMarginPixels * 2f / parentPixels;
+            float width = rect.rect.width;
+
+            if (room > 0f && width > 0f)
+                scale = Mathf.Min(scale, room / width);
+
+            var wanted = new Vector3(scale, scale, 1f);
+
+            if (restScale == wanted)
+                return;
+
+            restScale = wanted;
+
+            if (transitionTween == null)
+                rect.localScale = wanted;
+        }
+
+        // A window drawn at a fixed size has small controls on a phone: the close button is 30px and most buttons 33px,
+        // when a finger wants about 44. So on a touch screen the area that takes the press grows, and what is drawn does
+        // not, which keeps every window the size its content needs. A mask still clips it, so a control scrolled out of
+        // sight stays out of reach.
+        //
+        // Where two controls are closer than that, their areas overlap and the one drawn later takes the press, so on
+        // tightly packed controls that one can reach a few pixels over its neighbour. Growing only as far as the size asked
+        // for keeps that as small as it can be, and a control already big enough does not grow at all.
+        //
+        // On a timer rather than once, because rows and buttons arrive with the data after the window has opened.
+        private void ApplyTapTargets()
+        {
+            if (minTapPixels <= 0f || !UiWindowScreen.IsTouch || Time.unscaledTime < nextTapCheck)
+                return;
+
+            nextTapCheck = Time.unscaledTime + TapCheckSeconds;
+
+            GetComponentsInChildren(false, tapControls);
+
+            foreach (var control in tapControls)
+            {
+                var graphic = control.GetComponent<Graphic>();
+                if (graphic == null)
+                    graphic = control.targetGraphic;
+
+                if (graphic != null && graphic.raycastTarget)
+                    UiWindowScreen.GrowTapArea(graphic, minTapPixels);
+            }
+
+            tapControls.Clear();
+        }
+
         // Height, in the window's own units, that the parent has room for. Divided by the scale because the
         // window is measured in its own space and drawn in its parent's - a window at half scale fits twice as
         // much of itself on screen, which is the same reasoning the drag clamp uses.
@@ -1721,8 +1876,12 @@ namespace FlappyTemplate
             // Between transitions the rect is at its resting scale, so whatever is on it now is what the
             // author last set - including a scale changed since the window was built. Mid-transition it is a
             // frame of the animation and says nothing, which is why this is not read unconditionally.
-            if (transitionTween == null)
+            if (fixedOnScreen)
+                ApplyScreenScale();
+            else if (transitionTween == null)
                 restScale = Rect.localScale;
+
+            nextTapCheck = 0f;
 
             KillTransition();
 

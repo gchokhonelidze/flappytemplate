@@ -64,6 +64,10 @@ namespace FlappyTemplate
 
 		public UnityEvent<Dictionary<string, JToken>> OnSharedData = new();
 
+		public UnityEvent<HowToPlayDto> OnHowToPlay = new();
+
+		public UnityEvent<HowToPlayContentDto> OnHowToPlayContent = new();
+
 		public UnityEvent OnMultiRoom = new();
 		public UnityEvent OnMultiLocation = new();
 		public UnityEvent OnMultiSeatsChanged = new();

@@ -63,7 +63,7 @@ namespace FlappyTemplate
         public TMP_FontAsset ValueFont;
 
         [Min(1f)]
-        public float ValueSize = 22f;
+        public float ValueSize = 20f;
 
         public FontStyles ValueStyle = FontStyles.Bold;
 

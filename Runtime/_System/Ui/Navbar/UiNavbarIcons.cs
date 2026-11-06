@@ -47,6 +47,9 @@ namespace FlappyTemplate
                 case ENavbarButton.Sound:
                     Sound(holder, span, ink);
                     break;
+                case ENavbarButton.HowToPlay:
+                    Help(holder, span, ink, hole);
+                    break;
                 default:
                     // Custom, which draws nothing at all: the game either drops a sprite on the slot or
                     // puts whatever it likes under the button itself.
@@ -70,6 +73,8 @@ namespace FlappyTemplate
                     return "Keys ";
                 case ENavbarButton.Sound:
                     return "Note ";
+                case ENavbarButton.HowToPlay:
+                    return "Help ";
                 default:
                     return string.Empty;
             }
@@ -216,6 +221,25 @@ namespace FlappyTemplate
             // have: at twenty-eight pixels the second is a smudge against the first.
             var flag = Part(holder, "Note Flag", new Vector2(stem, 0.34f * span), new Vector2(0.11f * span, 0.29f * span), -32f);
             Paint(flag, ink, stem * 0.5f);
+        }
+
+        // A question mark on a disc, in the button's colour like the tick on the shield. The one glyph here that
+        // is a character rather than boxes: a hook drawn from rounded rectangles reads as a hook, and the
+        // character is the thing the button is named for.
+        private static void Help(RectTransform holder, float span, Color ink, Color hole)
+        {
+            var disc = Part(holder, "Help Disc", new Vector2(span, span), Vector2.zero, 0f);
+            Paint(disc, ink, span * 0.5f);
+
+            var mark = UiWindowParts.Label(holder, "Help Mark");
+            UiWindowParts.Pin(mark.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(span, span), Vector2.zero);
+            mark.rectTransform.localRotation = Quaternion.identity;
+            mark.text = "?";
+            mark.fontSize = span * 0.72f;
+            mark.fontStyle = TMPro.FontStyles.Bold;
+            mark.color = hole;
+            mark.alignment = TMPro.TextAlignmentOptions.Center;
+            mark.raycastTarget = false;
         }
 
         // One box of the glyph, placed in the middle of the square and turned. Rotation is written every

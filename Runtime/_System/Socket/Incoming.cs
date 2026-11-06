@@ -369,6 +369,33 @@ namespace FlappyTemplate
                         stateManager.Events.OnSettings?.Invoke(stateManager.MainState.Settings);
                         break;
                     }
+                    case nameof(EGameEvent.ON_HOWTOPLAY):
+                    {
+                        var dto = Utils.TryDeserialize<HowToPlayDto>(dataJson);
+                        if (dto is null)
+                            break;
+
+                        // Slides are separate rows that only make a deck once sorted, and nothing promises
+                        // the listing arrives in that order.
+                        dto.Slides ??= new List<HowToPlaySlideDto>();
+                        dto.Slides = dto.Slides.OrderBy(slide => slide.SlideNumber).ToList();
+                        dto.Received = true;
+                        stateManager.MainState.HowToPlay = dto;
+                        stateManager.Events.OnHowToPlay?.Invoke(dto);
+                        break;
+                    }
+                    case nameof(EGameEvent.ON_HOWTOPLAY_CONTENT):
+                    {
+                        var dto = Utils.TryDeserialize<HowToPlayContentDto>(dataJson);
+                        if (dto is null)
+                            break;
+
+                        var slide = stateManager.MainState.HowToPlay.Slides.FirstOrDefault(s => s.Id == dto.Id);
+                        if (slide is not null)
+                            slide.Content = dto.Content;
+                        stateManager.Events.OnHowToPlayContent?.Invoke(dto);
+                        break;
+                    }
                     // case nameof(EGameEvent.ON_CHAT):
                     // {
                     // 	// TODO: Handle ON_CHAT payload.

@@ -52,5 +52,7 @@ namespace FlappyTemplate
 		ON_CHIP_BALANCE,
 		ON_CHIP_BALANCE_INGAME,
 		ON_CHIP_BALANCE_IDLE,
+		ON_HOWTOPLAY, //the game's how-to-play slides, without their long form
+		ON_HOWTOPLAY_CONTENT, //the long form of one slide
 	}
 }

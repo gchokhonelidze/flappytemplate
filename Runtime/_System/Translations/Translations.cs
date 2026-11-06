@@ -445,6 +445,41 @@ namespace FlappyTemplate
                 th_TH: "หน้าหลัก", ja_JP: "ホーム", ko_KR: "홈", zh_CN: "主页",
                 fil_PH: "Home", ur_PK: "ہوم", fa_IR: "خانه", ms_MY: "Laman utama",
                 ka_GE: "მთავარი", hy_AM: "Գլխավոր");
+
+            // How to play. The title is also the navbar button's caption, so the "?" and the dialog it opens
+            // are called the same thing.
+
+            Row("how_to_play.title",
+                en_US: "How to play", ru_RU: "Как играть", fr_FR: "Comment jouer", bn_BD: "কিভাবে খেলবেন",
+                de_DE: "Spielanleitung", es_ES: "Cómo jugar", id_ID: "Cara bermain", pt_PT: "Como jogar",
+                tr_TR: "Nasıl oynanır", vi_VN: "Cách chơi", ar_AE: "كيفية اللعب", hi_IN: "कैसे खेलें",
+                th_TH: "วิธีเล่น", ja_JP: "遊び方", ko_KR: "게임 방법", zh_CN: "玩法说明",
+                fil_PH: "Paano maglaro", ur_PK: "کھیلنے کا طریقہ", fa_IR: "نحوه بازی", ms_MY: "Cara bermain",
+                ka_GE: "როგორ ვითამაშოთ", hy_AM: "Ինչպես խաղալ");
+
+            Row("how_to_play.view_more",
+                en_US: "View more", ru_RU: "Подробнее", fr_FR: "Voir plus", bn_BD: "আরও দেখুন",
+                de_DE: "Mehr anzeigen", es_ES: "Ver más", id_ID: "Lihat selengkapnya", pt_PT: "Ver mais",
+                tr_TR: "Daha fazla göster", vi_VN: "Xem thêm", ar_AE: "عرض المزيد", hi_IN: "और देखें",
+                th_TH: "ดูเพิ่มเติม", ja_JP: "もっと見る", ko_KR: "더 보기", zh_CN: "查看更多",
+                fil_PH: "Tingnan pa", ur_PK: "مزید دیکھیں", fa_IR: "مشاهده بیشتر", ms_MY: "Lihat lagi",
+                ka_GE: "მეტის ნახვა", hy_AM: "Տեսնել ավելին");
+
+            Row("how_to_play.view_less",
+                en_US: "View less", ru_RU: "Свернуть", fr_FR: "Voir moins", bn_BD: "কম দেখুন",
+                de_DE: "Weniger anzeigen", es_ES: "Ver menos", id_ID: "Lihat lebih sedikit", pt_PT: "Ver menos",
+                tr_TR: "Daha az göster", vi_VN: "Thu gọn", ar_AE: "عرض أقل", hi_IN: "कम देखें",
+                th_TH: "ดูน้อยลง", ja_JP: "簡略表示", ko_KR: "간략히", zh_CN: "收起",
+                fil_PH: "Bawasan", ur_PK: "کم دیکھیں", fa_IR: "مشاهده کمتر", ms_MY: "Lihat kurang",
+                ka_GE: "ნაკლების ნახვა", hy_AM: "Տեսնել ավելի քիչ");
+
+            Row("how_to_play.close",
+                en_US: "Close", ru_RU: "Закрыть", fr_FR: "Fermer", bn_BD: "বন্ধ করুন",
+                de_DE: "Schließen", es_ES: "Cerrar", id_ID: "Tutup", pt_PT: "Fechar",
+                tr_TR: "Kapat", vi_VN: "Đóng", ar_AE: "إغلاق", hi_IN: "बंद करें",
+                th_TH: "ปิด", ja_JP: "閉じる", ko_KR: "닫기", zh_CN: "关闭",
+                fil_PH: "Isara", ur_PK: "بند کریں", fa_IR: "بستن", ms_MY: "Tutup",
+                ka_GE: "დახურვა", hy_AM: "Փակել");
         }
 
         /// <summary>Every key the package ships, in the order they are written above.</summary>

@@ -16,7 +16,7 @@ The package's own windows — **Statistics**, **Bet info**, **Fairness** and any
 through this, so they follow the locale with nothing wired up. See [Strings from a scene](#scene) for how, and
 why an existing scene translates without being opened.
 
-*Describes package 1.0.97. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser.*
 
 ---
@@ -227,9 +227,87 @@ The 22 `ELocale` names, all of them filled in for every key the package ships:
 `en_US` `ru_RU` `fr_FR` `bn_BD` `de_DE` `es_ES` `id_ID` `pt_PT` `tr_TR` `vi_VN` `ar_AE` `hi_IN` `th_TH` `ja_JP`
 `ko_KR` `zh_CN` `fil_PH` `ur_PK` `fa_IR` `ms_MY` `ka_GE` `hy_AM`
 
-> `ar_AE`, `ur_PK` and `fa_IR` are read right to left, and `bn_BD`, `hi_IN`, `th_TH`, `ka_GE`, `hy_AM` and the
-> CJK languages are outside a Latin font's character set. The translator hands back the text; making it legible
-> is the font asset's job — a TMP font with those ranges in it, and `isRightToLeftText` on for the three above.
+> `ar_AE`, `ur_PK` and `fa_IR` are read right to left. See [Fonts](#fonts) for which languages draw correctly.
+
+---
+
+## Fonts
+
+TextMesh Pro's default font, Liberation Sans, only has Latin, Cyrillic and Vietnamese letters. Anything else draws
+as a row of squares, however good the translation is. So the package carries Noto fallback fonts in
+`Runtime/_System/Fonts`, and `FontFallbacks` adds them to TMP's global fallback list as the game starts. There is
+nothing to set up, and TMP Settings is not touched.
+
+| Language | In Unity's windows |
+| --- | --- |
+| English, Russian, French, German, Spanish, Portuguese, Indonesian, Malay, Filipino, Turkish, Vietnamese | Correct, with the default font. |
+| Georgian, Armenian | Correct, with a fallback font. Checked in a build: Georgian. |
+| Japanese, Korean, Chinese | **Shown in English for now.** See below. |
+| Arabic, Persian, Urdu | Correct, with a fallback font and `ArabicText`. Checked in a build against the browser's rendering of the same words. |
+| Thai | Readable. Checked in a build, not by a native reader. |
+| Hindi, Bengali | **Shown in English for now.** TMP would put vowel signs on the wrong side of their consonant and break conjuncts apart, with dotted circles in Bengali. See below. |
+
+> **A font only supplies letters.** Arabic and the Indian scripts also need shaping: choosing each letter's joined
+> form, reordering, and building conjuncts. TMP has no shaping step, so Hindi and Bengali are not a font problem and no
+> font fixes them. The how-to-play dialog is not affected, because the browser draws it.
+
+### Arabic, Persian and Urdu
+
+`ArabicText` does the shaping these three need, and there is nothing to call. Every label reports when it has been
+drawn, and one holding Arabic script is given a converter (`textPreprocessor`) and switched to TMP's right to left mode
+in the same frame. So it covers everything a label can show: `Translations.cs`, a game's own `Translator.Add` strings,
+player names and text from the server. New translations need no extra work.
+
+- **`label.text` keeps the original string**, so comparing it or looking it up in the translator still works.
+- **Numbers and Latin follow the Unicode bidirectional algorithm**, so an amount reads the same as in a browser. `SHA512`
+  and `1,000.50` stay whole. Inside Arabic, `-5` draws as `5-`, `50%` as `%50` and `1,000.50 USD` as `USD 1,000.50`, which
+  is the standard result rather than a bug. Brackets are swapped to open the right way.
+- **Lines wrap properly**, with each line starting from the right.
+- **A converter the game gave a label is left alone**, so that label is the game's own to handle.
+
+| Limit | |
+| --- | --- |
+| Alignment | The text runs right to left, but a label keeps the alignment it was given, and windows are not mirrored. A left-aligned caption stays on the left. |
+| Vowel marks | Dropped, because placing them needs the font's positioning data, which TMP only applies to left to right text. Arabic is normally written without them. |
+| Kerning | Off for this font, for the same reason. |
+| Other alphabets | Letters outside these three languages, such as Pashto's, are not in the table. They draw in the right order, unjoined. |
+| The other `SetText` overloads | Format arguments, a char array or a `StringBuilder` skip TMP's converter step, so this text is not joined. Use `.text` or `SetText(string)`. |
+| Text fields | A long Arabic value in a `TMP_InputField` is cut off at its start. Typing Arabic into one has not been tested. |
+| Selecting and copying | Copying Arabic from a `UiSelectableText` gives the joined forms rather than the original letters. |
+
+### Languages shown in English
+
+When the server names Japanese, Korean, Chinese, Hindi or Bengali, the game shows English, which reads correctly until
+these are settled. Japanese, Korean and Chinese have fonts baked down to the characters in `Translations.cs`, so a new
+string or one of a game's own would draw as squares. Hindi and Bengali need the shaping TMP does not have.
+`Translator.EnglishOnly` is the list, and removing a locale from it turns that language back on:
+
+```csharp
+Translator.EnglishOnly.Remove(ELocale.ja_JP);
+```
+
+The translations and fonts stay in the package. Asking for one by name still gets it, through `Translator.Locale` or
+`Translator.T(ELocale.ja_JP, key)`, so this only decides what following the server does. Text a label gets from elsewhere,
+such as a player's name, is not translated, so it can still show squares or misplaced vowel signs. Slides in the how-to-play dialog come from the server in the player's language, and the browser draws them.
+
+### Build size
+
+Measured on this project's WebGL build, Brotli: **14.89 MB without the fallbacks, 15.70 MB with them, so 0.81 MB
+more**. Shipping the three CJK fonts whole would add about 14 MB, which is why they are not shipped.
+
+| Fonts | How | In the build |
+| --- | --- | --- |
+| Georgian, Armenian, Arabic, Devanagari, Bengali, Thai | Dynamic. The font file ships, and any text works. | The font file. |
+| Japanese, Korean, Chinese | Baked. One 1024 atlas with only the characters in `Translations.cs`. | The atlas. The font file stays out. |
+
+The three baked atlases also take about 3 MB of memory while the game runs.
+
+> **After changing `Translations.cs`, run Tools → FlappyBet → Rebuild Font Fallbacks**, or a new Japanese, Korean or
+> Chinese character draws as a square. A game's own strings in those languages (`Translator.Add`) are not in the
+> atlases, so a game with its own CJK text needs a font asset of its own. Rebuilding also lives in the package, so it
+> only works where the package is editable.
+
+The fonts are under the SIL Open Font License, in `Runtime/_System/Fonts/OFL.txt`.
 
 ---
 

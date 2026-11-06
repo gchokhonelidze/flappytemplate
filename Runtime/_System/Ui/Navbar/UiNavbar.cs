@@ -37,6 +37,10 @@ namespace FlappyTemplate
     //   game is in the list, and sound reads the player's own four settings, which is the same thing the game
     //   plays through. See Ui/Hotkeys and Audio.
     //
+    // - **How to play**, the "?" at the end of the row, opens the dialog the page draws over the canvas, since
+    //   its slides are html from the backend. It hides itself once the server has said the game has no slides.
+    //   Until then it stays: the init does not always send them, and a press is what asks. See Ui/HowToPlay.
+    //
     // - **Custom** does nothing of its own: it fires the slot's event and the bar's, for a button of the
     //   game's own. Adding a *built-in* one later is four cases - a value on ENavbarButton, a glyph in
     //   UiNavbarIcons.Draw with its name in Prefix beside it, and a case in Press. One that opens a window of
@@ -74,6 +78,7 @@ namespace FlappyTemplate
             new NavbarButton(ENavbarButton.Fairness, "Fairness"),
             new NavbarButton(ENavbarButton.Hotkeys, "Hotkeys"),
             new NavbarButton(ENavbarButton.Sound, "Sound"),
+            new NavbarButton(ENavbarButton.HowToPlay, "How to play"),
         };
 
         [Header("Layout")]
@@ -370,6 +375,9 @@ namespace FlappyTemplate
             // may be two in German - so a language change is a re-layout rather than a repaint.
             Translator.OnLocaleChanged += Layout;
 
+            HowToPlay.OnOpened += Refresh;
+            HowToPlay.OnClosed += Refresh;
+
             Refresh();
         }
 
@@ -377,6 +385,9 @@ namespace FlappyTemplate
         {
             Listen(false);
             Translator.OnLocaleChanged -= Layout;
+
+            HowToPlay.OnOpened -= Refresh;
+            HowToPlay.OnClosed -= Refresh;
         }
 
 #if UNITY_EDITOR
@@ -508,6 +519,11 @@ namespace FlappyTemplate
                 case ENavbarButton.Sound:
                     ShowSound();
                     break;
+                case ENavbarButton.HowToPlay:
+                    // Off is a game that opens its own dialogs, the same as for the windows.
+                    if (createWindows)
+                        ShowHowToPlay();
+                    break;
                 default:
                     // Custom. The slot's own event has already gone out.
                     break;
@@ -548,6 +564,10 @@ namespace FlappyTemplate
 
         /// <summary>Opens the sound window, or closes it again.</summary>
         public void ShowSound() => Toggle(Sound != null ? Sound.Window : null);
+
+        /// <summary>Opens the how-to-play dialog, asking the server for the slides first if it has not sent
+        /// them. There is no second press to close it, since the dialog covers the bar until it is closed.</summary>
+        public void ShowHowToPlay() => HowToPlay.Show();
 
         private void Toggle(UiWindow window)
         {
@@ -688,6 +708,9 @@ namespace FlappyTemplate
         {
             if (slot == null || !slot.Enabled)
                 return false;
+
+            if (slot.Kind == ENavbarButton.HowToPlay)
+                return !HowToPlay.IsKnownEmpty;
 
             if (slot.Kind != ENavbarButton.Home || !hideHomeWithoutUrl)
                 return true;
@@ -1016,6 +1039,8 @@ namespace FlappyTemplate
                     return hotkeysWindow != null && hotkeysWindow.Window != null && hotkeysWindow.Window.IsOpen;
                 case ENavbarButton.Sound:
                     return soundWindow != null && soundWindow.Window != null && soundWindow.Window.IsOpen;
+                case ENavbarButton.HowToPlay:
+                    return HowToPlay.IsOpen;
                 default:
                     return false;
             }
@@ -1032,14 +1057,19 @@ namespace FlappyTemplate
             if (on && !listening)
             {
                 manager.Events.OnSystem.AddListener(HandleSystem);
+                manager.Events.OnHowToPlay.AddListener(HandleHowToPlay);
                 listening = true;
             }
             else if (!on && listening)
             {
                 manager.Events.OnSystem.RemoveListener(HandleSystem);
+                manager.Events.OnHowToPlay.RemoveListener(HandleHowToPlay);
                 listening = false;
             }
         }
+
+        // An empty list from the server is what takes the "?" off the bar.
+        private void HandleHowToPlay(HowToPlayDto value) => Refresh();
 
         // The return address arrives with the rest of the system state, after the scene has loaded rather
         // than with it, so this is what puts the Home button on screen at all.

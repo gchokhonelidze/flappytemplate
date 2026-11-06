@@ -82,6 +82,19 @@ namespace FlappyTemplate
 			Socket.Inst.Send(nameof(EPlayerEvent.BET_INFO), new { Id });
 		}
 
+		// The game's how-to-play slides. The answer is ON_HOWTOPLAY, in MainState.HowToPlay.
+		public void OnHowToPlay()
+		{
+			Socket.Inst.Send(nameof(EPlayerEvent.HOWTOPLAY), new { });
+		}
+
+		// The long form of one slide. The answer is ON_HOWTOPLAY_CONTENT, written onto that slide in
+		// MainState.HowToPlay.
+		public void OnHowToPlayContent(long Id)
+		{
+			Socket.Inst.Send(nameof(EPlayerEvent.HOWTOPLAY_CONTENT), new { Id });
+		}
+
 		public void OnStatReset()
 		{
 			Socket.Inst.Send(nameof(EPlayerEvent.STAT_RESET), new { });

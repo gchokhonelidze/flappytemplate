@@ -19,6 +19,17 @@ var DeviceInfoLib = {
 			return 1;
 		}
 	},
+
+	// Device pixels per CSS pixel, read off the canvas itself. Not window.devicePixelRatio: the template caps what
+	// Unity renders at, so on a phone past that cap the page's ratio and the canvas's are two different numbers, and
+	// it is the canvas's that turns Unity's sizes into what the player sees.
+	CanvasPixelRatioJS: function () {
+		var canvas = (typeof Module !== "undefined" && Module["canvas"]) || document.querySelector("canvas");
+		if (canvas && canvas.clientWidth > 0 && canvas.width > 0) {
+			return canvas.width / canvas.clientWidth;
+		}
+		return window.devicePixelRatio || 1;
+	},
 };
 
 mergeInto(LibraryManager.library, DeviceInfoLib);

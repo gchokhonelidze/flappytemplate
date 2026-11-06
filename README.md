@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.98. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.105. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -35,8 +35,9 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Window](Runtime/_System/Ui/Window/)** | 1.0.94 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
-| **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.94 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
+| **[Window](Runtime/_System/Ui/Window/)** | 1.0.105 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
+| **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.105 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
+| **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.105 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
 | **[Ui History](Runtime/_System/Ui/History/)** | 1.0.95 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
 | **[Selectable Text](Runtime/_System/Ui/SelectableText/)** | 1.0.93 | A label the player can select and copy from, and not type into — one component on any TextMeshPro label. Drag, double-click, Ctrl+C, a copy icon; a long press on a phone. Copies through the page in a browser, so it works in an iframe and on Safari. |
 | **[Cursor](Runtime/_System/Ui/Cursor/)** | 1.0.93 | The hand over anything clickable, which UGUI never shows on its own. Works out the cursor from what is under the mouse — a Button, a text field, a disabled control — and sets it as CSS on the page's canvas. Nothing to add to a scene; a hint per object covers the rest. |
@@ -71,7 +72,7 @@ server has already given.
 | | Describes | What it is |
 | --- | --- | --- |
 | **[Sound](Runtime/_System/Audio/)** | 1.0.94 | Playing a clip with the player's own switches and volumes already applied — one line, no manager in the scene, no mixer. A named bank fills itself from the inspector, music is one clip faded rather than cut, and the four settings behind it are the same ones the web front keeps. |
-| **[Translations](Runtime/_System/Translations/)** | 1.0.68 | Every word the player reads, in the language `MainState.Locale` names. No file to load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the package draws goes through it, and a wording of your own survives. |
+| **[Translations](Runtime/_System/Translations/)** | 1.0.105 | Every word the player reads, in the language `MainState.Locale` names. No file to load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the package draws goes through it, and a wording of your own survives. |
 
 ## Which are current
 
@@ -80,14 +81,14 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| **1.0.98** — current | Toast |
+| **1.0.105** — current | How to play, Ui Navbar, Translations, Window |
+| 1.0.98 | Toast |
 | 1.0.95 | Ui History |
-| 1.0.94 | Window, Ripple, Ui Navbar, Hotkeys, Sound |
+| 1.0.94 | Ripple, Hotkeys, Sound |
 | 1.0.93 | Cursor, Selectable Text |
 | 1.0.79 | Transform Constraints |
 | 1.0.78 | Sprite Gradient |
 | 1.0.73 | Dice Roller |
-| 1.0.68 | Translations |
 | 1.0.65 | Rounded Box |
 | 1.0.59 | Ui Grid |
 
@@ -104,6 +105,7 @@ source is the documentation for now, and the files named are the ones worth open
 | --- | --- |
 | [`Socket/`](Runtime/_System/Socket/) | The connection itself. `Emitter` is everything the game sends, `Incoming` everything it receives and where each payload lands in the state. In a WebGL build `Socket.jslib` traces both directions to the browser console — on for `staging` and `localhost` hostnames only, and readable from C# as `Socket.Inst.CanLog`. |
 | [`States/`](Runtime/_System/States/) | `MainState` is what the server has told us, `MainEvents` is how to hear about it changing, and `StateManager` is the object holding both. |
+| [`Fonts/`](Runtime/_System/Fonts/) | The fallback fonts for the alphabets TMP's default font lacks. Covered under [Translations](Runtime/_System/Translations/). |
 | [`Navigation/`](Runtime/_System/Navigation/) | `Navigator`: leaving the game for the operator's page, and what an address has to look like to be followed. |
 | [`Performance/`](Runtime/_System/Performance/) | The frame rate limiter, the anti-aliasing policy and the FPS counter. |
 | [`Ui/Particles/`](Runtime/_System/Ui/Particles/) | `UiParticleRenderer`: particles that draw on a canvas and sort with it. |
