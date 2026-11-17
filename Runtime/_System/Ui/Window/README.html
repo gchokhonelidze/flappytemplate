@@ -473,7 +473,7 @@
   panel with a hairline round it, white text, quiet captions, faint white washes for cards and buttons, and one
   accent — green. A window made before that was the look keeps the look it was made with until it is
   <a href="#restyle">restyled</a>.</p>
-  <p class="stamp">Describes package 1.0.105. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.106. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Window</strong>, which makes a canvas if the scene has
   none, drops the window under whatever was right-clicked, and builds the whole thing on the spot so it
   arrives looking like a window rather than as an empty rect waiting for play mode. <strong>Statistics
@@ -1277,14 +1277,14 @@ the whole window.</p>
   <tr><td>Server seed</td><td><code>ServerSeed</code>, or <strong>Hidden</strong> while it is still in play.</td></tr>
   <tr><td>Client seed</td><td><code>ClientSalt</code>, or <strong>N/A</strong>. On a <code>SHARED</code> or <code>MULTI</code> transaction it is captioned as the block hash, as in the bet info window.</td></tr>
   <tr><td>SHA512 hash</td><td><code>ServerSeedSha512</code>, or <strong>N/A</strong>.</td></tr>
-  <tr><td>Round Bets</td><td>The player who made the bet — avatar (<code>CImg</code>) and name — with what they staked and what came back, green when it paid back whole or better. Where the server sent the places the bet was spread over (<code>MainState.BetInfos</code>, from <code>ON_BET_INFO</code>), the row has a <strong>chevron</strong> and a press opens one line a place underneath: where, at what multiplier, the stake and what it paid. The sheet listens for <code>OnBetInfo</code> and <code>OnBetInfoPayout</code> too, so places that land after the transaction still show.</td></tr>
+  <tr><td>Round Bets</td><td>The player who made the bet — avatar (<code>CImg</code>) and name — with what they staked and what came back, green when it paid back whole or better. Where the server sent the places the bet was spread over (<code>MainState.BetInfos</code>, from <code>ON_BET_INFO</code>, or <code>MainState.PreviousBetInfos</code> for a bet of the round before — a shared game empties the first where the next countdown begins), the row has a <strong>chevron</strong> and a press opens one line a place underneath: where, at what multiplier, the stake and what it paid. The sheet listens for <code>OnBetInfo</code> and <code>OnBetInfoPayout</code> too, so places that land after the transaction still show.</td></tr>
 </table>
 
 <h3 id="sheetusd">The coin and dollars</h3>
 
 <p>The coin on the left is the switch: a coin while the amounts are in the bet's own currency, <strong>$</strong>
 while they are converted. Everything on the sheet follows it — the totals and every row. The rate is the
-transaction's own <code>RateUsd</code> from <code>MainState.BetInfos</code> where there is one, else the player's
+transaction's own <code>RateUsd</code> from <code>MainState.BetInfos</code> or <code>PreviousBetInfos</code> where there is one, else the player's
 balance rate <strong>when the balance is in the same currency</strong> — a rate for one coin applied to another
 would be a confident wrong number. With neither there is nothing to convert at, so the switch is not shown and
 the amounts stay in their own currency.</p>

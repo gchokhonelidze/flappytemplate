@@ -250,6 +250,20 @@ namespace FlappyTemplate
                         stateManager.Events.OnBetRollback?.Invoke(rollbackDto);
                         break;
                     }
+                    case nameof(EGameEvent.ON_BET_TOTALS):
+                    {
+                        // The whole picture each time, so it takes the place of the last one rather than being
+                        // patched onto it. Arrives on its own while bets come in and as a chunk of a tick's
+                        // ON_GROUP, which lands in this same switch. A server older than the event never sends it,
+                        // and BetTotals.Received stays false.
+                        var totals = Utils.TryDeserialize<BetTotalsDto>(dataJson);
+                        if (totals is null)
+                            return;
+                        totals.Received = true;
+                        stateManager.MainState.BetTotals = totals;
+                        stateManager.Events.OnBetTotals?.Invoke(totals);
+                        break;
+                    }
                     case nameof(EGameEvent.ON_SEED):
                     {
                         var seedDto = Utils.TryDeserialize<SeedDto>(dataJson);

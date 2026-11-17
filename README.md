@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.105. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.106. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -35,7 +35,7 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Window](Runtime/_System/Ui/Window/)** | 1.0.105 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
+| **[Window](Runtime/_System/Ui/Window/)** | 1.0.106 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
 | **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.105 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
 | **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.105 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
 | **[Ui History](Runtime/_System/Ui/History/)** | 1.0.95 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
@@ -81,7 +81,8 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| **1.0.105** — current | How to play, Ui Navbar, Translations, Window |
+| **1.0.106** — current | Window |
+| 1.0.105 | How to play, Ui Navbar, Translations |
 | 1.0.98 | Toast |
 | 1.0.95 | Ui History |
 | 1.0.94 | Ripple, Hotkeys, Sound |

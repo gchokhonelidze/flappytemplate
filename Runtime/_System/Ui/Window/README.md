@@ -30,7 +30,7 @@ hairline round it, white text, quiet captions, faint white washes for cards and 
 A window made before that was the look keeps the look it was made with until it is
 [restyled](#restyling-a-window-that-already-exists).
 
-*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.106. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the windows drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Window**, and **Statistics Window**, **Bet Info Window**, **Game
@@ -652,13 +652,13 @@ set, and the bet info window only when it is not.
 | Server seed | `ServerSeed`, or **Hidden** while it is still in play. |
 | Client seed | `ClientSalt`, or **N/A**. On a `SHARED` or `MULTI` transaction it is captioned as the block hash, as in the bet info window. |
 | SHA512 hash | `ServerSeedSha512`, or **N/A**. |
-| Round Bets | The player who made the bet — avatar (`CImg`) and name — with what they staked and what came back, green when it paid back whole or better. Where the server sent the places the bet was spread over (`MainState.BetInfos`, from `ON_BET_INFO`), the row has a **chevron** and a press opens one line a place underneath: where, at what multiplier, the stake and what it paid. The sheet listens for `OnBetInfo` and `OnBetInfoPayout` too, so places that land after the transaction still show. |
+| Round Bets | The player who made the bet — avatar (`CImg`) and name — with what they staked and what came back, green when it paid back whole or better. Where the server sent the places the bet was spread over (`MainState.BetInfos`, from `ON_BET_INFO`, or `MainState.PreviousBetInfos` for a bet of the round before — a shared game empties the first where the next countdown begins), the row has a **chevron** and a press opens one line a place underneath: where, at what multiplier, the stake and what it paid. The sheet listens for `OnBetInfo` and `OnBetInfoPayout` too, so places that land after the transaction still show. |
 
 ### The coin and dollars
 
 The coin on the left is the switch: a coin while the amounts are in the bet's own currency, **$** while they
 are converted. Everything on the sheet follows it — the totals and every row. The rate is the transaction's own
-`RateUsd` from `MainState.BetInfos` where there is one, else the player's balance rate **when the balance is in
+`RateUsd` from `MainState.BetInfos` or `PreviousBetInfos` where there is one, else the player's balance rate **when the balance is in
 the same currency** — a rate for one coin applied to another would be a confident wrong number. With neither
 there is nothing to convert at, so the switch is not shown and the amounts stay in their own currency.
 

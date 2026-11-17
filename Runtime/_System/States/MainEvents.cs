@@ -44,6 +44,11 @@ namespace FlappyTemplate
 		// A bet the player took back, already gone from MainState.BetInfos. UNIVERSAL games only.
 		public UnityEvent<BetRollbackDto> OnBetRollback = new();
 
+		// The SHARED round's totals, each time the server sends them - and once where the next countdown begins,
+		// with a blank one (Received false, every count 0): MainState.BetInfos has just been emptied too, so that is
+		// the moment to wipe a bet table as well as its counts. Raised before OnSystemRunning(false). SHARED games only.
+		public UnityEvent<BetTotalsDto> OnBetTotals = new();
+
 		public UnityEvent<TransactionPublic> OnBetInfoById = new();
 
 		public UnityEvent<HistoryDto> OnHistory = new();

@@ -1525,20 +1525,30 @@ namespace FlappyTemplate
         private static bool Won(decimal wagered, decimal won) =>
             wagered > 0m ? won >= wagered : won > 0m;
 
-        // The places a shared transaction was spread over, if the socket has them. The id is matched the way
-        // ON_BET_INFO_INCREASE matches it - by what comes before the first dash.
+        // The places a shared transaction was spread over, if the socket has them: among the bets of the round in
+        // progress, or of the one before it. BetInfos is emptied where the next countdown begins, a few seconds
+        // after a round ends, which is just when a player opens the bet they have made - so the round before is
+        // looked in as well. The id is matched the way ON_BET_INFO_INCREASE matches it - by what comes before the
+        // first dash.
         private static BetInfoDto InfoFor(TransactionPublic data)
         {
             var manager = StateManager.Inst;
-            if (manager == null || manager.MainState == null || manager.MainState.BetInfos == null || string.IsNullOrEmpty(data.Id))
+            if (manager == null || manager.MainState == null || string.IsNullOrEmpty(data.Id))
                 return null;
 
-            var infos = manager.MainState.BetInfos;
-            if (infos.TryGetValue(data.Id, out var info))
+            return InfoIn(manager.MainState.BetInfos, data.Id) ?? InfoIn(manager.MainState.PreviousBetInfos, data.Id);
+        }
+
+        private static BetInfoDto InfoIn(Dictionary<string, BetInfoDto> infos, string id)
+        {
+            if (infos == null)
+                return null;
+
+            if (infos.TryGetValue(id, out var info))
                 return info;
 
-            int dash = data.Id.IndexOf('-');
-            return dash > 0 && infos.TryGetValue(data.Id.Substring(0, dash), out info) ? info : null;
+            int dash = id.IndexOf('-');
+            return dash > 0 && infos.TryGetValue(id.Substring(0, dash), out info) ? info : null;
         }
 
         // Dollars per unit of the bet's currency. A shared transaction carries its own rate; any other bet is

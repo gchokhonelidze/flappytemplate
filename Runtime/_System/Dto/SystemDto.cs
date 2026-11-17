@@ -137,6 +137,13 @@ namespace FlappyTemplate
                         if (Running != _running)
                         {
                             Running = _running;
+                            // A SHARED round's bets end where the next countdown begins, which is this packet:
+                            // { Running: false, Left: 16500, ... }. Nothing emptied BetInfos before, so a table
+                            // drawn from it held every round since the game was opened. The web front empties its
+                            // rows and its totals at this same moment. Done ahead of OnSystemRunning, so a listener
+                            // to that already reads the new round.
+                            if (!Running && GameType == EGameType.SHARED)
+                                StartSharedRound();
                             StateManager.Inst.Events.OnSystemRunning?.Invoke(Running);
                         }
                         break;
@@ -211,6 +218,20 @@ namespace FlappyTemplate
                 }
             }
             return this;
+        }
+
+        // Empties what belongs to the round that has ended: its bet rows, kept one round longer as
+        // PreviousBetInfos, and its totals. OnBetTotals is raised with the blank totals whether or not the server
+        // sent any, so it also says the rows are gone. BetInfos is emptied rather than replaced, so a game holding
+        // on to the dictionary still holds the right one.
+        private static void StartSharedRound()
+        {
+            var manager = StateManager.Inst;
+            var state = manager.MainState;
+            state.PreviousBetInfos = new Dictionary<string, BetInfoDto>(state.BetInfos);
+            state.BetInfos.Clear();
+            state.BetTotals = new BetTotalsDto();
+            manager.Events.OnBetTotals?.Invoke(state.BetTotals);
         }
     }
 }
