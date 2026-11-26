@@ -180,10 +180,12 @@ namespace FlappyTemplate
             Listen(true);
 
             // The tab labels and the row titles are written in Layout, through Translator.Label, so a language
-            // change is a re-layout. Only while the window is open: a closed one catches up on the way back in.
+            // change is a re-layout. Only while the window is open: a closed one catches up on the way back in,
+            // which is why this is Relabel rather than Refresh - Refresh writes the figures and none of the
+            // labels, and left the rows in the old language under a title in the new one.
             Translator.OnLocaleChanged += Relabel;
 
-            Refresh();
+            Relabel();
         }
 
         void OnDisable()

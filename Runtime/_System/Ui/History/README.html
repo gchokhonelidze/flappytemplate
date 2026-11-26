@@ -202,7 +202,7 @@
   <p class="lede">On a <strong>shared</strong> game it shows the rounds the room played instead of the player's
   own bets, and a chip opens the game history dialog. Which of the two it is comes from the server; a round is
   drawn through the same element as a bet, so nothing about your chip has to know.</p>
-  <p class="stamp">Describes package 1.0.95. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.118. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → History</strong>, or Add Component → UI → Ui History.</p>
 </header>
 
@@ -360,6 +360,12 @@ are the whole interaction, and <code>ScrollToNewest()</code> is there for the re
 duration puts it there with no animation; <strong>Animate Arrivals</strong> off does the same for every arrival.
 A prefab that wants to arrive its own way overrides <code>Appear</code>.</p>
 
+<p><strong>Slide In</strong> moves the strip instead: the new element comes in from its edge and the rest make room for
+it as it does, in <strong>Appear Duration</strong> on <strong>Slide Ease</strong>. One the strip has no room for any more
+fades as it goes off the end, and an arrival in the middle of a slide carries it on from where it is. It is for a strip
+with the newest first, packed against its start and not scrolling; any other does without. Set Appear Scale to 1 and
+Appear Fade off for the slide alone.</p>
+
 <p>Elements are kept with the bet they show rather than reassigned by position, so a strip that shifts along
 only writes the one chip that is new — a prefab holding state of its own keeps it as it slides. The shift itself
 is not animated: the elements are placed by a grid, and a tween fighting a layout is a tween that loses.</p>
@@ -503,7 +509,7 @@ inspector rather than from a prefab script.</p>
 
 <table>
   <tr><th>Group</th><th>Fields</th></tr>
-  <tr><td><strong>Style</strong></td><td>Strip: gap. Arrival: duration, scale, fade, ease, unscaled, follow duration. Scrolling: sensitivity, inertia, deceleration</td></tr>
+  <tr><td><strong>Style</strong></td><td>Strip: gap. Arrival: duration, scale, fade, ease, slide in, slide ease, unscaled, follow duration. Scrolling: sensitivity, inertia, deceleration</td></tr>
   <tr><td><strong>Element</strong></td><td>Element Prefab</td></tr>
   <tr><td><strong>Strip</strong></td><td>Flow, Order, Align, Overflow, Capacity, Clip, Follow Newest</td></tr>
   <tr><td><strong>Behaviour</strong></td><td>Feed, Follow State, Dedupe, Sort By Time, Animate Arrivals, Bet Info, Bet Info Sheet, Game History, Preview, Sample Count</td></tr>

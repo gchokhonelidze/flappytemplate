@@ -30,7 +30,7 @@ hairline round it, white text, quiet captions, faint white washes for cards and 
 A window made before that was the look keeps the look it was made with until it is
 [restyled](#restyling-a-window-that-already-exists).
 
-*Describes package 1.0.106. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.120. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the windows drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Window**, and **Statistics Window**, **Bet Info Window**, **Game
@@ -106,7 +106,7 @@ pixels, read off the canvas. Anywhere else, one is a device pixel.
 | Start Closed | Hide at Awake and wait for `Open`. Off leaves the window exactly as the scene saved it. |
 | Destroy On Close | For a window built for one message — it takes itself down with it. |
 | Caption Height | The whole header block: the drag strip, the close button and the title. Content starts under it. |
-| Content Padding Left / Top / Right / Bottom | Inset of the content area. Top is measured from the bottom of the caption, not the top of the panel. Four floats rather than a `RectOffset`: that type is a handle onto a native object and cannot be built in a field initialiser. |
+| Content Padding Left / Top / Right / Bottom | Inset of the content area. Top is measured from the bottom of the caption, not the top of the panel, and is 14 in a new window: one saved in a scene before 1.0.116 has its own, 0. Four floats rather than a `RectOffset`: that type is a handle onto a native object and cannot be built in a field initialiser. |
 | Fit Content Height | Ask the content how tall it wants to be on every open, and be that tall. Needs something under `Content` that reports a height — see below. |
 | Max Height | The tallest the window may be, in its own units, even with more room than that. Zero means no ceiling of its own — as tall as the parent it is drawn in (the screen, for a full-screen canvas) less Screen Margin, which holds whatever Max Height says. |
 | Screen Margin | Room left above and below a window that has grown as far as the screen lets it. |
@@ -993,7 +993,7 @@ rather than animating the knob across on the way in.
 It is played from `Toggle(channel)` rather than from the press, so a key bound to `Toggle` shows it too; a
 channel changed from somewhere else slides the switch without one. A slider waves round its handle the moment it
 is taken hold of. The switch's wave is held to the card's padding, whatever
-`Wave Spread` says: the body clips at its padding, and a wave that ran further would be cut off square there.
+`Wave Spread` says.
 
 | Style | Default | |
 | --- | --- | --- |

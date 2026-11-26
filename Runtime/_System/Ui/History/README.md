@@ -18,7 +18,7 @@ elements sit in the middle of the strip.
 What is left is the strip: which way it runs, which end the newest bet lands on, what happens when it fills up,
 and the gap between one element and the next.
 
-*Describes package 1.0.95. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.118. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the strips drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → History**, or Add Component → UI → Ui History.
@@ -132,6 +132,11 @@ A new element grows and fades in, from **Appear Scale** over **Appear Duration**
 unscaled time so a game that paused itself still animates its strip. Zero duration puts it there with no
 animation; **Animate Arrivals** off does the same for every arrival. A prefab that wants to arrive its own way
 overrides `Appear`.
+
+**Slide In** moves the strip instead: the new element comes in from its edge and the rest make room for it as it does, in
+**Appear Duration** on **Slide Ease**. One the strip has no room for any more fades as it goes off the end, and an arrival
+in the middle of a slide carries it on from where it is. It is for a strip with the newest first, packed against its start
+and not scrolling; any other does without. Set Appear Scale to 1 and Appear Fade off for the slide alone.
 
 Elements are kept with the bet they show rather than reassigned by position, so a strip that shifts along only
 writes the one chip that is new — a prefab holding state of its own keeps it as it slides. The shift itself is
@@ -281,7 +286,7 @@ than from a prefab script.
 
 | Group | Fields |
 |---|---|
-| **Style** | Strip: gap. Arrival: duration, scale, fade, ease, unscaled, follow duration. Scrolling: sensitivity, inertia, deceleration |
+| **Style** | Strip: gap. Arrival: duration, scale, fade, ease, slide in, slide ease, unscaled, follow duration. Scrolling: sensitivity, inertia, deceleration |
 | **Element** | Element Prefab |
 | **Strip** | Flow, Order, Align, Overflow, Capacity, Clip, Follow Newest |
 | **Behaviour** | Feed, Follow State, Dedupe, Sort By Time, Animate Arrivals, Bet Info, Bet Info Sheet, Game History, Preview, Sample Count |

@@ -12,7 +12,7 @@ taking the whole page with it rather than the iframe the build is drawn in — a
 no such address. **Statistics**, **Fairness**, **Hotkeys** and **Sound** find their windows in the scene, or
 build them, and light up while the one they opened is on screen.
 
-*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.121. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the bar and its glyphs drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Navbar**, or Add Component → UI → Ui Navbar. It belongs on an
@@ -33,7 +33,7 @@ and it sizes itself to whatever is showing in it.
 | Home | Leaves the game for `SystemDto.ReturnUrl`. **Hides itself while there is no such address**, which is the usual case for a demo or a direct link — see [Leaving the game](#leaving-the-game). |
 | Statistics | Opens the [statistics window](../Window/), and closes it again on a second press. |
 | Fairness | Opens the [fairness window](../Window/), the same way. |
-| Hotkeys | Opens the [hotkeys window](../Hotkeys/): which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it. |
+| Hotkeys | Opens the [hotkeys window](../Hotkeys/): which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it. **Left out on a touch screen**, where there are no keys to press. |
 | Sound | Opens the [sound window](../Window/): a switch and a volume for the effects, and the same pair for the music. It reads the player's own settings, so there is nothing to hand it either. Drawn with a quaver — see [Sound](../../Audio/). |
 | How to play | The **?** at the end of the row. Opens the [how-to-play dialog](../HowToPlay/), which the page draws over the canvas because its slides are html from the backend. **Hides itself once the server has said the game has no slides.** Create Windows off leaves it firing its event and nothing more. |
 | Custom | Nothing of its own: it fires the slot's event and the bar's. For a button of the game's own. |
@@ -186,6 +186,7 @@ its button was given.
 | Icon Scale | The glyph's square as a fraction of the smaller side of the button. |
 | Icon Thickness | Stroke width of the glyphs drawn from boxes. |
 | Show Labels | A caption under each glyph. Off is the usual case for small buttons over the game. |
+| Labels Beside | The caption beside the glyph rather than under it, at the left of a button that is wider than it is tall: a menu's rows. |
 | Label Font / Size / Color / Style | |
 | Label Gap / Label Height | The band the caption is drawn in, off the bottom of the button. The glyph gets what is left — so a bar with labels wants a higher Icon Scale than one without. |
 | Waves | A wave round a button as it is pressed. On by default. |

@@ -16,7 +16,7 @@ The package's own windows — **Statistics**, **Bet info**, **Fairness** and any
 through this, so they follow the locale with nothing wired up. See [Strings from a scene](#scene) for how, and
 why an existing scene translates without being opened.
 
-*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.121. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser.*
 
 ---
@@ -132,6 +132,7 @@ Lower case, `area.thing`. The package ships these:
 | `hotkeys` | `title`, `on`, `off`, `none` |
 | `sound` | `title`, `effects`, `music` |
 | `navbar` | `home` — its other captions are the `title` keys above, since a button named one thing and the dialog it opens named another read as two features |
+| `slot` | `bet_amount`, `min`, `max`, `play`, `key_level_down`, `key_level_up`, `all_in`, `yes`, `no`, `free_spins`, `fs_assigned`, `fs_until`, `skip`, `fs_over`, `fs_total`, `ok`, `fs_gone`, `fs_battle`, `auto`, `auto_start`, `stop`, `loss`, `win`, `reset`, `every`, `streak`, `stop_if`, `balance_under`, `balance_over`, `bet_over`, `bets`, `auto_stopped`, `no_funds`, `balance`, `bet_levels`, `simple`, `advanced`, `rounds`, `menu` |
 
 A word that reads the same in two windows is one key under `common`, so a better wording for it is a one-line
 change rather than a hunt.

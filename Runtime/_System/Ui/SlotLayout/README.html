@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slot Layout — FlappyBet Template</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f6f7f9;
+    --ink: #1c1f24;
+    --soft: #5b6472;
+    --line: #dfe3e8;
+    --accent: #3f6fd8;
+    --code-bg: #f2f4f7;
+    --note-bg: #eef4ff;
+    --note-line: #6f9bea;
+    --warn-bg: #fff6e5;
+    --warn-line: #e6a23c;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c;
+      --panel: #1d2025;
+      --ink: #e4e7ec;
+      --soft: #9aa3b0;
+      --line: #2c3038;
+      --accent: #7aa2f7;
+      --code-bg: #12141a;
+      --note-bg: #161d2b;
+      --note-line: #4a6ea8;
+      --warn-bg: #2c2415;
+      --warn-line: #b98330;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 40px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 96px;
+  }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; gap: 16px; padding: 24px 18px 64px; }
+    nav.toc { position: static !important; max-height: none !important; }
+  }
+
+  nav.toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    font-size: 14px;
+    border-left: 2px solid var(--line);
+    padding-left: 16px;
+  }
+  nav.toc strong { display: block; margin-bottom: 10px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); }
+  nav.toc a { display: block; padding: 3px 0; color: var(--soft); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc a.sub { padding-left: 14px; font-size: 13px; }
+  nav.toc a.home {
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  header.title { margin-bottom: 28px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 24px; margin: 44px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 12px 0; max-width: 74ch; }
+  ul { max-width: 74ch; }
+  a { color: var(--accent); }
+  .lede { color: var(--soft); }
+  .stamp { color: var(--soft); font-size: 13.5px; font-style: italic; }
+
+  code, pre { font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  code { background: var(--code-bg); padding: 0.12em 0.36em; border-radius: 4px; font-size: 0.86em; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--soft); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td:first-child { white-space: nowrap; }
+
+  .note, .warn {
+    border-left: 3px solid var(--note-line);
+    background: var(--note-bg);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+  }
+  .warn { border-left-color: var(--warn-line); background: var(--warn-bg); }
+  .note p, .warn p { margin: 0; max-width: none; }
+  .note p + p, .warn p + p { margin-top: 10px; }
+
+  /* ---- the three arrangements, drawn ---- */
+  .shapes { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-end; margin: 20px 0; }
+  .shapes figure { margin: 0; }
+  .shapes figcaption { font-size: 13px; color: var(--soft); margin-top: 8px; }
+  .scr { background: #14182a; border-radius: 10px; overflow: hidden; position: relative; border: 1px solid var(--line); font: 600 10px/1 system-ui, sans-serif; color: #eceef1; }
+  .scr div { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 5px; }
+  .scr .bar { background: #101318; border-radius: 0; }
+  .scr .pan { background: #1c2128; border: 1px solid #2c333d; color: #98a0ab; }
+  .scr .play { background: #35c26b; color: #fff; border-radius: 9px; font-size: 18px; }
+  .scr .nav { background: #39414d; border-radius: 12px; }
+  .scr .board { border: 1px dashed #55607a; color: #8a95b0; }
+  .scr .txt { color: #98a0ab; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc">
+    <a class="home" href="../../../../README.html">&#8592; All documentation</a>
+    <strong>Contents</strong>
+    <a href="#the-arrangements">The arrangements</a>
+    <a href="#skins">Skins</a>
+    <a href="#the-bet">The bet</a>
+    <a class="sub" href="#all-in">All in?</a>
+    <a href="#the-round">The round</a>
+    <a class="sub" href="#games-with-actions-of-their-own">Games with actions of their own</a>
+    <a href="#outcomes">Outcomes</a>
+    <a href="#free-spins">Free spins</a>
+    <a href="#auto">Auto</a>
+    <a class="sub" href="#what-a-game-shows-of-it">What a game shows of it</a>
+    <a href="#settings">Settings</a>
+    <a href="#keys">Keys</a>
+    <a class="sub" href="#keys-of-the-game-s-own">Keys of the game's own</a>
+    <a href="#from-code">From code</a>
+    <a href="#worth-knowing">Worth knowing</a>
+    <a href="#files">Files</a>
+</nav>
+
+<main>
+<header class="title"><h1>Slot Layout</h1></header>
+
+<p>The page of a slot game, the same in every one: the outcomes along the top, and one bar at the bottom with everything else — the menu, the balance, the bet, a big round Play, and Auto. The rest of the page is the game's. It arranges itself for a desktop, a phone held upright and a phone on its side.</p>
+
+<p><strong>A game changes what it looks like and never where anything is.</strong> A player who has played one game knows where everything is in the next. Colours, sprites, icons and the font are in a skin; positions and sizes are in the component, and there is no field for them.</p>
+
+<pre><code>layout.OnPlay.AddListener(amount =&gt;
+{
+    layout.BeginRound();
+    Emitter.Inst.OnBet(new[] { new BetDto { Id = "default", Amount = amount } }, null);
+});
+
+layout.OnFreeSpin.AddListener(() =&gt;
+{
+    layout.BeginRound();
+    Emitter.Inst.OnFreespin();
+});
+
+layout.EndRound(win);     // the reels have stopped</code></pre>
+
+<p><strong>GameObject → UI (Canvas) → FlappyBet → Slot Game</strong> puts everything a slot game's scene needs in it, and nothing it already has: <code>FlappyManager</code>, <code>FlappyCanvas</code>, <code>FlappySlot</code> — the canvas with this page on it — and an EventSystem. <strong>Slot Layout</strong> beside it is the page alone, for a canvas of the game's own, and <code>UiSlotLayout.Create</code> is the same from code. A working game to take apart is in the package's samples: <strong>Package Manager → FlappyBet Template → Samples → Slot Demo</strong>. It plays with no token and no connection.</p>
+
+<p>Put the game in <code>Stage</code>, the backdrop in <code>Background</code>, and a skin on the layout.</p>
+
+<p class="stamp">Describes package 1.0.122. Update this file with the code — and README.md beside it.</p>
+
+<h2 id="the-arrangements">The arrangements</h2>
+
+<p>Picked from the screen in page pixels, so the same screen is arranged the same way in every game.</p>
+
+<div class="shapes">
+  <figure><div class="scr" style="width:440px;height:248px">
+    <div class="txt" style="left:10px;top:0;height:20px">outcomes</div>
+    <div class="board" style="left:70px;top:24px;width:300px;height:178px">stage</div>
+    <div class="bar" style="left:60px;top:208px;width:320px;height:34px"></div>
+    <div class="txt" style="left:70px;top:208px;height:34px;font-size:15px;color:#eceef1">&#9776;</div>
+    <div class="txt" style="left:98px;top:208px;height:34px">balance</div>
+    <div class="txt" style="left:176px;top:208px;height:34px;color:#6fe39a">win</div>
+    <div class="pan" style="left:226px;top:211px;width:148px;height:28px"></div>
+    <div class="txt" style="left:236px;top:208px;height:34px">bet</div>
+    <div class="txt" style="left:270px;top:208px;height:34px">&#9650;<br>&#9660;</div>
+    <div class="play" style="left:292px;top:202px;width:44px;height:44px;border-radius:22px">&#9654;</div>
+    <div class="txt" style="left:344px;top:208px;height:34px">auto</div>
+  </div><figcaption><strong>Row</strong> — a desktop, a tablet, a phone on its side</figcaption></figure>
+  <figure><div class="scr" style="width:150px;height:324px">
+    <div class="txt" style="left:6px;top:0;height:18px">outcomes</div>
+    <div class="board" style="left:5px;top:20px;width:140px;height:210px">stage</div>
+    <div class="bar" style="left:0;top:236px;width:150px;height:88px"></div>
+    <div class="txt" style="left:0;top:238px;width:150px;height:12px;color:#6fe39a">win</div>
+    <div class="txt" style="left:18px;top:252px;height:40px;font-size:15px;color:#eceef1">&#9776;</div>
+    <div class="play" style="left:55px;top:252px;width:40px;height:40px;border-radius:20px">&#9654;</div>
+    <div class="txt" style="left:113px;top:252px;height:40px">auto</div>
+    <div class="txt" style="left:6px;top:298px;height:22px">balance</div>
+    <div class="pan" style="left:78px;top:297px;width:67px;height:24px">bet &#9650;</div>
+  </div><figcaption><strong>Stack</strong> — a phone upright</figcaption></figure>
+</div>
+
+<table>
+
+  <tr><th>Shape</th><th>When</th></tr>
+
+  <tr><td><strong>Stack</strong></td><td>Taller than wide, and under 760 page pixels of width.</td></tr>
+
+  <tr><td><strong>Side</strong></td><td>Wider than tall, and under 480 page pixels of height: a phone on its side. Arranged as Row is.</td></tr>
+
+  <tr><td><strong>Row</strong></td><td>Everything else. A tablet held upright is wide enough for it.</td></tr>
+
+</table>
+
+<p><strong>The bar is in the middle of the page</strong>, not across it: the same width on every wide screen, with the backdrop either side. On an upright phone it is the whole width. Play is taller than the bar and stands out over its top.</p>
+
+<p>A unit is a page pixel on a phone and grows on a page bigger than 800 × 600. That is worked out from the page and not from the canvas, so a game with another <strong>Canvas Scaler</strong> comes out the same size. The bar never takes more than a fifth of a wide screen's height, or a third of an upright phone's: past that everything in it is drawn down together.</p>
+
+<p><strong>The menu</strong> is the <a href="../Navbar/README.html">navbar</a>, folded into the button at the start of the bar. It opens up from the bar, a picture and a word to a row; a press on a row, anywhere else, its button again, or Escape closes it, and so does a window. <code>MenuOpen</code> is the same from code. A button of the game's own in the navbar is a row like the rest.</p>
+
+<p><strong>Hotkeys are not shown on a touch screen</strong>: the navbar leaves its button out there, in every game and not only in this layout — see <a href="../Hotkeys/README.html">Hotkeys</a>. In the editor a phone-shaped Game view counts as a phone.</p>
+
+<h2 id="skins">Skins</h2>
+
+<p><strong>Create → FlappyBet → Slot Skin</strong>, then drop it on the layout. Editing a skin repaints every layout wearing it as you type; <code>layout.Skin = other</code> changes the whole page at once.</p>
+
+<p>Each part has a <strong>face</strong>:</p>
+
+<table>
+
+  <tr><th>Field</th><th>What it does</th></tr>
+
+  <tr><td>Sprite</td><td>The game's own art: wood, stone, metal. Needs <strong>9-slice borders</strong>, since a part is a different size on every screen. Empty draws the part from the colours.</td></tr>
+
+  <tr><td>Sprite Tint</td><td>Over the sprite. White leaves it as painted.</td></tr>
+
+  <tr><td>Sprite Scale</td><td>How thick the 9-slice borders are drawn. More is thinner.</td></tr>
+
+  <tr><td>Fill, Border, Border Size, Radius</td><td>The drawn part, when there is no sprite.</td></tr>
+
+  <tr><td>Ink</td><td>The lettering and the drawn glyphs on it.</td></tr>
+
+</table>
+
+<table>
+
+  <tr><th>Face</th><th>Dresses</th></tr>
+
+  <tr><td>Top Bar, Bottom Bar</td><td>Behind the outcomes, and the bar.</td></tr>
+
+  <tr><td>Chip, Chip Win</td><td>The outcomes, and one that paid its stake back or more.</td></tr>
+
+  <tr><td>Panel</td><td>What the bet, Play and Auto are in. The arrows and Auto are lettering on it, in its ink.</td></tr>
+
+  <tr><td>Play</td><td>Play. Round where it is drawn; a sprite keeps its own shape.</td></tr>
+
+  <tr><td>Free Spin</td><td>The free spins' badge, and Play while they are being played.</td></tr>
+
+  <tr><td>Auto On</td><td>Auto while it is running.</td></tr>
+
+  <tr><td>Stop</td><td>Play while auto is running.</td></tr>
+
+  <tr><td>Hotkey Mark, Hotkey Hit</td><td>The key caps on the buttons, and one whose key is being hit. By colours only.</td></tr>
+
+  <tr><td>Nav Bar</td><td>The menu, by colours only. <strong>Nav Icons</strong> are pictures in place of its glyphs.</td></tr>
+
+</table>
+
+<p>Lower, Raise, Play Icon, Stop Icon, Menu, Close and Coin are sprites of the game's own; each is drawn when left empty. Sprites may be given a transparent margin, but the press area is the whole part.</p>
+
+<p><strong>The page's windows are not skinned</strong>: the bet, auto, All in? and the free spins' two are the same <a href="../Window/README.html"><code>UiWindow</code></a> that the sound, fairness and statistics windows are, at those windows' widths, in their text sizes and colours, and read from their styles. Whichever window a player opens looks like the last, in every game. They keep to the screen the way those do: drawn smaller where it is too narrow for them, scrolling where it is too short.</p>
+
+<h2 id="the-bet">The bet</h2>
+
+<p><code>layout.Bet</code> is a <code>SlotBet</code>. It fills itself in from <code>ON_SYSTEM</code> — <code>MinBet</code>, <code>MaxBet</code>, <code>BetLevels</code>, <code>DecimalPoints</code> — and from the currency in <code>ON_BALANCE</code>.</p>
+
+<p><strong>It starts at the first bet level</strong>, the first one that may be bet: those under the minimum are passed over. <code>DefaultBet</code> is not used. It starts again there when the coin changes, and when the minimum is raised over it.</p>
+
+<table>
+
+  <tr><th>On the bar</th><th>What it does</th></tr>
+
+  <tr><td>The arrows</td><td>The next level up or down. From an amount that is not a level, the nearest one that way.</td></tr>
+
+  <tr><td>The amount</td><td>Opens the bet window.</td></tr>
+
+</table>
+
+<table>
+
+  <tr><th>In the window</th><th>What it does</th></tr>
+
+  <tr><td>The amount</td><td>Can be typed. A comma is read as a point, and it is kept inside the limits.</td></tr>
+
+  <tr><td>½ and ×2</td><td>Half and double, kept inside the limits.</td></tr>
+
+  <tr><td>Min</td><td>The minimum, rounded <strong>up</strong> onto the coin's steps: never a stake of nothing.</td></tr>
+
+  <tr><td>Max</td><td>Asks <strong>All in?</strong> first.</td></tr>
+
+  <tr><td>Bet levels</td><td>The server's <code>BetLevels</code>, all of them. Levels that may not be bet are left out. With none from the server: ten, a hundred, a thousand and ten thousand times the minimum.</td></tr>
+
+  <tr><td>The game's own settings</td><td>See <a href="#settings">Settings</a>.</td></tr>
+
+</table>
+
+<p>Whatever is pressed is the stake at once; <strong>OK</strong>, Escape, the × or a press outside only close it.</p>
+
+<p>Set <code>Bet.Count</code> in a game whose bet is several stakes — balls, lines. The server's maximum is for the whole bet, so it is shared between them, and Play says <code>10 × 0.5</code>.</p>
+
+<h3 id="all-in">All in?</h3>
+
+<p>Max asks before it sets the stake to the maximum, or to as much of it as the balance covers. <strong>Yes sets the stake and bets nothing</strong> — Play is still to be pressed.</p>
+
+<p>One button has a ring round it, Yes to begin with, in this and every dialog of the page. The <strong>arrows</strong> and <strong>Tab</strong> move the ring, as the mouse does, <strong>Enter</strong> presses the button it is on, and <strong>Escape</strong>, the window's × or a press outside is No. The page's own keys wait meanwhile; <code>layout.Asking</code> is there for a game with keys of its own. These work whether or not the player has hotkeys switched on.</p>
+<p><strong>The menu, the bet window and the auto window are gone through with Tab</strong> — for a player who has hotkeys switched on. Tab puts a ring round the first button or box, and moves it on; Shift+Tab moves it back. <strong>Enter presses the button it is round.</strong> A box it comes to is ready to be typed in, its number selected, and Tab leaves it for the next, keeping what was typed. A press of the mouse puts the ring away. With no ring, Enter is Start in the auto window and closes the bet window; Escape closes either, and the menu, whether hotkeys are on or not.</p>
+
+<h2 id="the-round">The round</h2>
+
+<p>A server answers a bet with the outcome, the win and the balance with the win in it, all at once and long before a reel has stopped. So:</p>
+
+<table>
+
+  <tr><th>Call</th><th>What it does</th></tr>
+
+  <tr><td><code>BeginRound()</code></td><td>Nothing can be pressed, the stake comes off the balance, and what the server sends waits.</td></tr>
+
+  <tr><td><code>EndRound(win)</code></td><td>The outcomes, the balance and the win are shown, and Play is back.</td></tr>
+
+  <tr><td><code>CancelRound()</code></td><td>Everything goes back to what the server last said.</td></tr>
+
+</table>
+
+<p>An error that comes before the server has taken the bet is the bet being refused, and cancels the round by itself. An error after that is about something else, and the round goes on.</p>
+
+<h3 id="games-with-actions-of-their-own">Games with actions of their own</h3>
+
+<p>In some games the bet is only the start: the player opens boxes, takes cards or cashes out before there is a win. The page knows nothing of that and needs nothing for it. <code>BeginRound</code> when the bet goes out, <code>EndRound</code> when the win is in, however long and however many messages there are between them; the bet, the settings and Play wait meanwhile, and the game's own controls go in the <code>Stage</code>.</p>
+
+<p>Two things are the page's, from the server's <code>Running</code> — which a single game has from the bet to the win:</p>
+
+<ul>
+  <li><strong>An error in the middle</strong> — a box that may not be opened — leaves the round going.</li>
+  <li><strong>A page opened in the middle</strong> of one, by a reload, is in a round from the start: <code>OnRoundResumed</code> is raised, and nothing can be bet and no free spins are offered until it is over. The game puts its board back from the state. When the server says it is no longer running the page comes out of it by itself; <code>EndRound</code> gives it the win to show.</li>
+</ul>
+
+<p><strong>Auto only places bets.</strong> It cannot do what comes between a bet and its win: only the game knows what that is. A game like this either looks at <code>layout.Auto.Running</code> and does it for the player, or turns <strong>Allow Auto</strong> off.</p>
+
+<h2 id="outcomes">Outcomes</h2>
+
+<p>The newest is at the left: it slides in from there, the rest move along to let it, and the last one fades off the end. Any that come while it is sliding join in. A press on one opens the bet, in whatever <code>History.BetInfoSheet</code> is.</p>
+
+<p><strong>What the chip says is what the sheet says.</strong> The pill at the top of the sheet is the chip that was pressed, drawn bigger: the same words, in the same face of the skin. What a bet paid, as a multiple of its stake, unless the game says how its outcomes are written — once, for both:</p>
+
+<pre><code>layout.OutcomeText = bet =&gt; UiHistory.Read(bet, "roll");</code></pre>
+
+<p>A chip or a window of the game's own asks <code>layout.OutcomeOf(bet)</code>, of a <code>HistoryDto</code> or of a <code>TransactionPublic</code>, so that it says it too. <strong>Write Result</strong> off leaves the pill to the game.</p>
+
+<h2 id="free-spins">Free spins</h2>
+
+<p>The casino gives a player free spins, and the server says so with <code>ON_FREESPIN</code>: when they open the game, when they are given more, and after every bet. <strong>Holding some does not make anything play them.</strong> A <code>BET</code> is an ordinary bet however many there are, and only <code>FREESPIN</code> spends one. So playing them is a mode of the page's, and skipping is only its being off.</p>
+
+<table>
+
+  <tr><th>When</th><th>What the player sees</th></tr>
+
+  <tr><td>Some are given</td><td>A dialog: how many, at what stake, until when — <strong>Play</strong> or <strong>Skip</strong>. Never in the middle of a round: it waits for the reels. Asked once a grant, so a reconnect does not ask again.</td></tr>
+
+  <tr><td>Skipped</td><td>A small badge on the edge of Play with how many there are, for as long as there are any. A press on it asks again — play, or skip. Not during a round.</td></tr>
+
+  <tr><td>Being played</td><td>Play in the <strong>Free Spin</strong> face, the badge counting down, and the spin's own stake in the place of the bet, which cannot be changed. Nothing comes off the balance.</td></tr>
+
+  <tr><td>More are given meanwhile</td><td>A toast. They are simply added.</td></tr>
+
+  <tr><td>A battle's are given</td><td>A toast, and they are played without asking, as the web front does.</td></tr>
+
+  <tr><td>The last one ends</td><td>A dialog with the total won. Until it is answered nothing can be played: Play bets the balance from there, and a player still pressing it would be betting without having meant to.</td></tr>
+
+  <tr><td>They are taken back, or run out</td><td>A toast, and the page is back to betting.</td></tr>
+
+</table>
+
+<p>A game does one thing for it, the <code>OnFreeSpin</code> above: begin a round as for a bet, and send <code>FREESPIN</code>, which carries nothing. The server chooses the bet place and the settings, so a game with settings of its own draws what comes back in the outcome rather than what the player had chosen. A game that has no free spins turns <strong>Offer Free Spins</strong> off.</p>
+
+<p>The stake is shown in the currency it came with. One given during the session is told of in dollars, and in the player's own coin from the next message on.</p>
+
+<h2 id="auto">Auto</h2>
+
+<p><strong>Auto</strong>, beside Play, opens a window with two modes. <strong>Simple</strong> is how many rounds, and nothing else. <strong>Advanced</strong> is what to do after a loss and after a win, and when to stop. <strong>Start auto</strong> raises <code>OnPlay</code> once a round, the way a press on Play does, and the next time when the game has called <code>EndRound</code>. A game does nothing for it. While it runs the bet waits, Play is <strong>Stop</strong> with the number of rounds to come under it, and Space presses that. Stopping lets the round in progress end.</p>
+
+<pre><code>             Auto            x                      Auto               x
+[  Simple  |   Advanced  ]        [   Simple    |     Advanced    ]
+Number of rounds                  Loss                  Stop (o  )
+[ 10 ] [ 25 ] [ 50 ] [ 75 ]       [ Reset | +% | −% ]      [  4 % ]
+[ 100 ] [ 500 ] [ 1000 ]          [ Every | Streak  ]      [  3   ]
+[       Start auto        ]       Win                   Stop (o  )
+                                  ...
+                                  Stop if                    (  o)
+                                  Balance under       Balance over
+                                  Bet over          Number of bets
+                                  [           Start auto          ]</code></pre>
+
+<p>Each mode keeps its own choices, and only the one that is open when it is started counts.</p>
+
+<table>
+
+  <tr><th>Option</th><th>What it does</th></tr>
+
+  <tr><td>Loss, Win</td><td>A round that paid its stake or more is a win, and any other is a loss. Read from the server's own history where it has come, so a game that gives <code>EndRound</code> no win is still told apart.</td></tr>
+
+  <tr><td>Stop</td><td>Stops after one.</td></tr>
+
+  <tr><td>Reset</td><td>The stake auto was started with.</td></tr>
+
+  <tr><td>+%, −%</td><td>The stake, raised or lowered by that much. <strong>Never over the maximum nor under the minimum.</strong> A percentage smaller than the coin's steps adds up: 4% of 0.10 is 0.11 the third time.</td></tr>
+
+  <tr><td>Every, Streak</td><td>How many of them it takes: every third loss, or three in a row.</td></tr>
+
+  <tr><td>Balance under, over</td><td>Stops when the balance has gone past it.</td></tr>
+
+  <tr><td>Bet over</td><td>Stops rather than place a bet over it. The whole bet's, where it is several stakes.</td></tr>
+
+  <tr><td>Number of bets</td><td>Stops after so many.</td></tr>
+
+</table>
+
+<p>Empty, or 0, is no limit; what an empty one means is written in it faintly until it is typed in. The switch over the limits turns all of them off and keeps the numbers. What the player chose is kept for as long as the page is open.</p>
+
+<p>It also stops, with a toast saying why, <strong>when the balance does not cover the next bet</strong>, and with none on any error from the server, on a cancelled round, and when the coin changes. When it has stopped the stake is back at what the player had set.</p>
+
+<p><strong>Free spins are skipped.</strong> Auto bets the balance: starting it turns them off, and some given meanwhile are told of in a toast instead of asked about. The badge on Play is there to play them when it has stopped. A battle's are skipped the same way.</p>
+
+<h3 id="what-a-game-shows-of-it">What a game shows of it</h3>
+
+<table>
+
+  <tr><th>Field</th><th></th></tr>
+
+  <tr><td>Allow Auto</td><td>Whether there is an Auto at all. Off, the bar closes up round Play. <code>AllowAuto</code> is the same from code; turned off while auto is running it stops it.</td></tr>
+
+  <tr><td>Auto Options</td><td>A tick for each mode and each option above, the numbers the simple one offers, and <strong>Delay</strong>, the seconds between a round and the next bet.</td></tr>
+
+</table>
+
+<p>What is not ticked is not in the window, which is only as big as what is, and does nothing. With one mode there are no tabs for two. With nothing ticked at all Auto starts as it is pressed and goes on until it is stopped. <code>AutoOptions</code> is the same from code.</p>
+
+<pre><code>layout.AutoOptions.Advanced = false;     // rounds, and nothing else
+layout.AutoOptions.Rounds = new[] { 5, 10, 25, 50 };
+layout.AutoOptions.OnLoss = false;       // only wins, and the limits
+layout.AutoOptions.BetOver = false;
+layout.AllowAuto = false;                // none at all</code></pre>
+
+<h2 id="settings">Settings</h2>
+
+<pre><code>layout.AddStepper(new SlotStepper
+{
+    Label = "Lines",
+    Value = () =&gt; lines.ToString(),
+    Less = () =&gt; lines--,
+    More = () =&gt; lines++,
+    CanLess = () =&gt; lines &gt; 1,
+    CanMore = () =&gt; lines &lt; 20,
+});</code></pre>
+
+<p>They are in the bet window, under the levels. <code>Value</code> is asked for, so nothing has to be told when it changes. <code>Label</code> goes through the translator.</p>
+
+<h2 id="keys">Keys</h2>
+
+<p>The same in every game, under the player's own <code>keyboard</code> setting — see <a href="../Hotkeys/README.html">Hotkeys</a>. Off with <strong>Bind Hotkeys</strong>.</p>
+
+<table>
+
+  <tr><th>Key</th><th></th></tr>
+
+  <tr><td>Space</td><td>Play, and Stop while auto is running</td></tr>
+
+  <tr><td>↑ ↓</td><td>The bet level up, down</td></tr>
+
+  <tr><td>B</td><td>The bet window</td></tr>
+
+  <tr><td>W</td><td>Auto. Not bound with <strong>Allow Auto</strong> off</td></tr>
+
+  <tr><td>M</td><td>The menu</td></tr>
+
+  <tr><td>F</td><td>Asks about the free spins. Not bound with <strong>Offer Free Spins</strong> off</td></tr>
+
+</table>
+
+<p><strong>The buttons have marks</strong>, a small key cap on its top right corner, which lights when its key is hit. A key whose button cannot be pressed just then does nothing and does not light. The marks are there while the player has hotkeys switched on and never on a touch screen; <strong>Show Hotkey Marks</strong> off leaves them out altogether.</p>
+
+<h3 id="keys-of-the-game-s-own">Keys of the game's own</h3>
+
+<pre><code>layout.AddHotkey(KeyCode.B, "Cash out", cashoutButton);   // the key, its row in the hotkeys window, and a mark
+
+layout.AddStepper(new SlotStepper
+{
+    Label = "Lines",
+    LessKey = KeyCode.Z,                                   // a setting's less and more, also with the window shut
+    MoreKey = KeyCode.X,
+    ...
+});
+
+Hotkeys.Bind(KeyCode.T, "Turbo", ToggleTurbo);             // a key with an action rather than a button,
+layout.AddHotkeyMark(turboPanel, KeyCode.T);               // and a mark for it</code></pre>
+
+<p>They wait with the page's own while the player is being asked something, and come and go with the page. A key of the page's own given to <code>AddHotkey</code> is the game's until <code>RemoveHotkey</code> gives it back, and the mark moves with it. In a game without this page it is <a href="../Hotkeys/README.html"><code>UiHotkeyMark.On</code></a> that does the same.</p>
+
+<h2 id="from-code">From code</h2>
+
+<table>
+
+  <tr><td><code>Create(parent, name, skin)</code></td><td>Builds the page under a parent and fills it.</td></tr>
+
+  <tr><td><code>Skin</code></td><td>What it looks like.</td></tr>
+
+  <tr><td><code>Shape</code>, <code>OnShapeChanged</code></td><td>The arrangement, and when it changes: where a game refits its board.</td></tr>
+
+  <tr><td><code>Background</code></td><td>The whole page, behind everything: the backdrop goes in here.</td></tr>
+
+  <tr><td><code>Stage</code></td><td>The rect between the outcomes and the bar, which only the top of Play reaches into. The game goes in here, or a camera is fitted to it.</td></tr>
+
+  <tr><td><code>Bet</code></td><td>The stake and its limits.</td></tr>
+
+  <tr><td><code>History</code></td><td>The outcomes, drawn with a <code>UiSlotChip</code>. Set <code>ElementPrefab</code> for a chip of the game's own; one taller than the bar is drawn down into it.</td></tr>
+
+  <tr><td><code>OutcomeText</code>, <code>OutcomeOf(bet)</code></td><td>How outcomes are written, on the chips and in the bet's sheet.</td></tr>
+
+  <tr><td><code>Navbar</code></td><td>The navbar. Add a button of the game's own to its list and call its <code>Rebuild</code>.</td></tr>
+
+  <tr><td><code>MenuOpen</code></td><td>Whether the menu is open.</td></tr>
+
+  <tr><td><code>OnPlay</code></td><td>Play was pressed. Carries the <strong>whole</strong> stake, as a BET sends it.</td></tr>
+
+  <tr><td><code>OnBetChanged</code></td><td>The stake changed. Carries <strong>one</strong> stake.</td></tr>
+
+  <tr><td><code>SetBalance(dto)</code></td><td>For a game with <strong>Follow State</strong> off. The limits go to <code>Bet</code>, the outcomes to <code>History</code>.</td></tr>
+
+  <tr><td><code>BeginRound</code>, <code>EndRound</code>, <code>CancelRound</code>, <code>InRound</code></td><td>The round.</td></tr>
+
+  <tr><td><code>OnRoundResumed</code></td><td>The page was opened in the middle of a round.</td></tr>
+
+  <tr><td><code>ShowWin(win)</code></td><td>The last win, between the balance and the bet, without ending a round.</td></tr>
+
+  <tr><td><code>Playable</code></td><td>Off while the game has a reason of its own to wait.</td></tr>
+
+  <tr><td><code>OnFreeSpin</code></td><td>Play was pressed and a free spin is to be spent.</td></tr>
+
+  <tr><td><code>FreeSpins</code></td><td>How many are left, at what stake, until when, and what they have won.</td></tr>
+
+  <tr><td><code>PlayFreeSpins</code></td><td>Whether Play spends them.</td></tr>
+
+  <tr><td><code>PlayCaption</code></td><td>The line under the triangle. Null leaves it to the layout. While auto is running it is the bets to come.</td></tr>
+
+  <tr><td><code>AllowAuto</code>, <code>AutoOptions</code></td><td>Whether there is an Auto, and what its window shows.</td></tr>
+
+  <tr><td><code>Auto</code></td><td>What the player has chosen; <code>Running</code>, <code>Made</code> and <code>Left</code>.</td></tr>
+
+  <tr><td><code>StartAuto()</code>, <code>StopAuto()</code></td><td>The same as the window's Start and the page's Stop.</td></tr>
+
+  <tr><td><code>OnAutoChanged</code></td><td>It started, or stopped.</td></tr>
+
+  <tr><td><code>Asking</code></td><td>One of the page's windows is up.</td></tr>
+
+  <tr><td><code>AddStepper</code>, <code>ClearSteppers</code></td><td>The settings.</td></tr>
+
+  <tr><td><code>AddHotkey</code>, <code>RemoveHotkey</code>, <code>AddHotkeyMark</code></td><td>Keys of the game's own, and marks for them.</td></tr>
+
+  <tr><td><code>ShowHotkeyMarks</code></td><td>Whether the buttons say which keys press them.</td></tr>
+
+</table>
+
+<h2 id="worth-knowing">Worth knowing</h2>
+
+<ul>
+  <li><strong>The rects are driven.</strong> The inspector greys them out and says by what. Moving one by hand is undone at the next layout, on purpose.</li>
+  <li><strong>A part the page has twice is removed</strong> as the page wakes: one made in a scene that was open while the package was updated, and the prefab's own.</li>
+  <li><strong>The menu takes no room</strong>: it is over the game, and only while it is open.</li>
+  <li><strong>The layout feeds the outcomes strip</strong>, with its own <em>Follow State</em> off, so that an outcome can wait for the reels.</li>
+  <li><strong>There is no turbo control yet.</strong></li>
+  <li><strong>The free spins of a game's own</strong> — three scatters — are the game's business, not this: they are part of a bet.</li>
+  <li><strong>A skin's sprite without borders is stretched whole.</strong> Set them in the Sprite Editor.</li>
+  <li>The wave of a button's <a href="../Ripple/README.html">ripple</a> is drawn just outside it; <em>Waves</em> on the skin takes it off.</li>
+</ul>
+
+<h2 id="files">Files</h2>
+
+<table>
+
+  <tr><th>File</th><th></th></tr>
+
+  <tr><td><code>UiSlotLayout.cs</code></td><td>The component: the positions, the round, the server.</td></tr>
+
+  <tr><td><code>ESlotShape.cs</code></td><td>The shapes of screen.</td></tr>
+
+  <tr><td><code>UiSlotSkin.cs</code></td><td>The skin asset, and the face each part wears.</td></tr>
+
+  <tr><td><code>SlotBet.cs</code></td><td>The stake and its rules. Draws nothing.</td></tr>
+
+  <tr><td><code>SlotBlocks.cs</code></td><td>The balance, the win, the bet, Play, Auto and the free spins' badge.</td></tr>
+
+  <tr><td><code>SlotBetWindow.cs</code></td><td>The bet window.</td></tr>
+  <tr><td><code>SlotKeyRing.cs</code></td><td>Tab and Enter in the menu and the windows.</td></tr>
+
+  <tr><td><code>SlotStepper.cs</code></td><td>One of a game's own settings.</td></tr>
+
+  <tr><td><code>SlotDialog.cs</code></td><td>The dialog: All in?, and the free spins' two.</td></tr>
+
+  <tr><td><code>SlotFreeSpins.cs</code></td><td>The player's free spins, and whether they are being played. Draws nothing.</td></tr>
+
+  <tr><td><code>SlotAuto.cs</code></td><td>Auto's options, its rules and what the player has chosen. Draws nothing.</td></tr>
+
+  <tr><td><code>SlotAutoWindow.cs</code></td><td>The window they are chosen in.</td></tr>
+
+  <tr><td><code>SlotWindowLook.cs</code></td><td>What the page's windows are made of, from the other windows' styles.</td></tr>
+
+  <tr><td><code>SlotCoin.cs</code></td><td>The coin beside an amount.</td></tr>
+
+  <tr><td><code>UiSlotChip.cs</code></td><td>The outcome chip it comes with.</td></tr>
+
+  <tr><td><code>UiSlotParts.cs</code></td><td>What the blocks are made of.</td></tr>
+
+  <tr><td><code>UiSlotLayoutExample.cs</code></td><td>The least a game does with it, with no server.</td></tr>
+
+  <tr><td><code>Editor/SlotLayout/UiSlotLayoutMenu.cs</code></td><td>The two menu entries.</td></tr>
+
+  <tr><td><code>Runtime/Prefabs/FlappySlot.prefab</code></td><td>The page on a canvas.</td></tr>
+
+  <tr><td><code>Samples~/Slot Demo/</code></td><td>The sample: a game, three skins and a fake server.</td></tr>
+
+</table>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f74dd4fba1fe02f44b70c41c6e3f9fda, type: 3}
+  m_Name: Wood
+  m_EditorClassIdentifier: FlappyTemplateRuntimeAssembly::FlappyTemplate.UiSlotSkin
+  TopBar:
+    Sprite: {fileID: 21300000, guid: ed060805f9807da4899e8259ed06aae8, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 2
+    Fill: {r: 0.0627451, g: 0.07450981, b: 0.09411765, a: 1}
+    Border: {r: 0, g: 0, b: 0, a: 0}
+    BorderSize: 0
+    Radius: 0
+    Ink: {r: 1, g: 0.95, b: 0.85, a: 1}
+  BottomBar:
+    Sprite: {fileID: 21300000, guid: ed060805f9807da4899e8259ed06aae8, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 2
+    Fill: {r: 0.0627451, g: 0.07450981, b: 0.09411765, a: 1}
+    Border: {r: 0, g: 0, b: 0, a: 0}
+    BorderSize: 0
+    Radius: 0
+    Ink: {r: 1, g: 0.95, b: 0.85, a: 1}
+  Chip:
+    Sprite: {fileID: 21300000, guid: ecb52957c73259e4296cb371c23019d6, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 2.4
+    Fill: {r: 0.10980392, g: 0.12941177, b: 0.15686275, a: 1}
+    Border: {r: 0.17254902, g: 0.2, b: 0.23921569, a: 1}
+    BorderSize: 1
+    Radius: 15
+    Ink: {r: 0.9, g: 0.76, b: 0.56, a: 1}
+  ChipWin:
+    Sprite: {fileID: 21300000, guid: 549215b82f8a91a4eba62c1ac6c4f248, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 2.4
+    Fill: {r: 0.07058824, g: 0.16078432, b: 0.105882354, a: 1}
+    Border: {r: 0.17254902, g: 0.41960785, b: 0.27058825, a: 1}
+    BorderSize: 1
+    Radius: 15
+    Ink: {r: 1, g: 0.95, b: 0.85, a: 1}
+  Panel:
+    Sprite: {fileID: 21300000, guid: 869bf702d22912144a63b4039170337c, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1.6
+    Fill: {r: 0.10980392, g: 0.12941177, b: 0.15686275, a: 1}
+    Border: {r: 0.17254902, g: 0.2, b: 0.23921569, a: 1}
+    BorderSize: 1
+    Radius: 12
+    Ink: {r: 1, g: 0.95, b: 0.85, a: 1}
+  Choice:
+    Sprite: {fileID: 21300000, guid: f64ca5805af067a4f972389fbda38685, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 2
+    Fill: {r: 0.16470589, g: 0.1882353, b: 0.22745098, a: 1}
+    Border: {r: 0, g: 0, b: 0, a: 0}
+    BorderSize: 0
+    Radius: 8
+    Ink: {r: 0.25, g: 0.14, b: 0.05, a: 1}
+  ChoiceActive:
+    Sprite: {fileID: 21300000, guid: 10537b67bb86672479860ced2fe25623, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 2
+    Fill: {r: 0.20784314, g: 0.7607843, b: 0.41960785, a: 1}
+    Border: {r: 0, g: 0, b: 0, a: 0}
+    BorderSize: 0
+    Radius: 8
+    Ink: {r: 0.25, g: 0.14, b: 0.05, a: 1}
+  Play:
+    Sprite: {fileID: 21300000, guid: 549215b82f8a91a4eba62c1ac6c4f248, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1.2
+    Fill: {r: 0.20784314, g: 0.7607843, b: 0.41960785, a: 1}
+    Border: {r: 0.43529412, g: 0.8901961, b: 0.6039216, a: 1}
+    BorderSize: 3
+    Radius: 18
+    Ink: {r: 1, g: 0.95, b: 0.85, a: 1}
+  FreeSpin:
+    Sprite: {fileID: 21300000, guid: 10537b67bb86672479860ced2fe25623, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1.4
+    Fill: {r: 0.8784314, g: 0.6392157, b: 0.18039216, a: 1}
+    Border: {r: 0.9647059, g: 0.8117647, b: 0.49019608, a: 1}
+    BorderSize: 3
+    Radius: 18
+    Ink: {r: 0.25, g: 0.14, b: 0.05, a: 1}
+  Stop:
+    Sprite: {fileID: 21300000, guid: 1b71f0f485a29024aaad70f08c8766b3, type: 3}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1.2
+    Fill: {r: 0.84705883, g: 0.3137255, b: 0.24705882, a: 1}
+    Border: {r: 0.9411765, g: 0.5764706, b: 0.5411765, a: 1}
+    BorderSize: 3
+    Radius: 18
+    Ink: {r: 1, g: 0.95, b: 0.85, a: 1}
+  HotkeyMark:
+    Sprite: {fileID: 0}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1
+    Fill: {r: 0.16470589, g: 0.09411765, b: 0.047058824, a: 1}
+    Border: {r: 0.5411765, g: 0.36078432, b: 0.19607843, a: 1}
+    BorderSize: 0.5
+    Radius: 3.5
+    Ink: {r: 1, g: 0.9019608, b: 0.7529412, a: 1}
+  HotkeyHit:
+    Sprite: {fileID: 0}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1
+    Fill: {r: 1, g: 0.84313726, b: 0.36862746, a: 1}
+    Border: {r: 1, g: 0.9137255, b: 0.6392157, a: 1}
+    BorderSize: 0.5
+    Radius: 3.5
+    Ink: {r: 0.16862746, g: 0.10980392, b: 0.007843138, a: 1}
+  DisabledAlpha: 0.45
+  Waves: 1
+  Font: {fileID: 0}
+  Caption: {r: 0.9, g: 0.76, b: 0.56, a: 1}
+  Currency: {r: 0.9, g: 0.76, b: 0.56, a: 1}
+  Balance: {r: 1, g: 0.95, b: 0.85, a: 1}
+  Win: {r: 1, g: 0.86, b: 0.4, a: 1}
+  Lower: {fileID: 0}
+  Raise: {fileID: 0}
+  PlayIcon: {fileID: 0}
+  StopIcon: {fileID: 0}
+  Menu: {fileID: 0}
+  Close: {fileID: 0}
+  Coin: {fileID: 0}
+  NavBar:
+    Sprite: {fileID: 0}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1
+    Fill: {r: 0.23, g: 0.14, b: 0.08, a: 0.95}
+    Border: {r: 0, g: 0, b: 0, a: 0}
+    BorderSize: 0
+    Radius: 26
+    Ink: {r: 1, g: 0.93, b: 0.82, a: 1}
+  NavButton:
+    Sprite: {fileID: 0}
+    SpriteTint: {r: 1, g: 1, b: 1, a: 1}
+    SpriteScale: 1
+    Fill: {r: 0.62, g: 0.42, b: 0.24, a: 1}
+    Border: {r: 0, g: 0, b: 0, a: 0}
+    BorderSize: 0
+    Radius: 20
+    Ink: {r: 0.25, g: 0.14, b: 0.05, a: 1}
+  NavActive: {r: 0.86, g: 0.64, b: 0.22, a: 1}
+  NavIcons: []

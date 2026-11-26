@@ -177,6 +177,12 @@ namespace FlappyTemplate
         private bool shared;
         private Tweener follow;
 
+        // How far the strip is still drawn back from where it belongs, while it slides a new element in, and how many have come
+        // since it was last arranged.
+        private Tweener slider;
+        private float slide;
+        private int arrivals;
+
         // How big one element is, measured off the prefab once per arrangement: along the flow it is the track,
         // across it, it is the difference between an element that keeps its own height and one stretched to the
         // strip.
@@ -454,11 +460,13 @@ namespace FlappyTemplate
         {
             Listen(false);
             Stop();
+            StopSlide();
         }
 
         void OnDestroy()
         {
             Stop();
+            StopSlide();
         }
 
         /// <summary>Makes whatever is missing. Safe to call as often as you like.</summary>
@@ -592,6 +600,8 @@ namespace FlappyTemplate
             Trim();
 
             arrival = animateArrivals ? data : null;
+            if (animateArrivals)
+                arrivals++;
             Touch();
         }
 
@@ -707,6 +717,7 @@ namespace FlappyTemplate
             Sort();
             Trim();
             arrival = null;
+            StopSlide();
             Touch();
         }
 
@@ -715,6 +726,7 @@ namespace FlappyTemplate
             items.Clear();
             rounds.Clear();
             arrival = null;
+            StopSlide();
 
             if (built)
                 Touch();
@@ -1065,6 +1077,10 @@ namespace FlappyTemplate
             stepAlong = Step(horizontal);
             stepCross = Step(!horizontal);
 
+            if (arrival != null && Slides)
+                StartSlide();
+            arrivals = 0;
+
             Choose();
 
             // Elements are kept with the bet they are showing rather than reassigned by position, so a strip
@@ -1108,6 +1124,7 @@ namespace FlappyTemplate
             Name(horizontal);
             Shape(horizontal, scrolling);
             Scroll(horizontal, scrolling);
+            ApplySlide();
 
             if (arrival != null)
             {
@@ -1168,7 +1185,10 @@ namespace FlappyTemplate
         {
             display.Clear();
 
+            // And, while it slides, the ones on their way off the end.
             int room = Room();
+            if (room < int.MaxValue && slide > 0f)
+                room += Mathf.CeilToInt(slide / Pitch);
             int take = Mathf.Min(items.Count, room);
 
             for (int i = items.Count - take; i < items.Count; i++)
@@ -1416,6 +1436,83 @@ namespace FlappyTemplate
                 follow.Kill();
 
             follow = null;
+        }
+
+        // ------------------------------------------------------------------ sliding along
+
+        // From one element to the next.
+        private float Pitch => Mathf.Max(1f, stepAlong + style.Gap);
+
+        private bool Slides =>
+            style.SlideIn
+            && style.AppearDuration > 0f
+            && stepAlong > 0f
+            && order == EHistoryOrder.NewestFirst
+            && align == EHistoryAlign.Start
+            && overflow != EHistoryOverflow.Scroll
+            && Application.isPlaying;
+
+        // Back by as many elements as have arrived, which is exactly where everything already on screen is, and from there to
+        // where it belongs. One that is still sliding goes on from wherever it has got to.
+        private void StartSlide()
+        {
+            int room = Room();
+            slide += Mathf.Max(1, arrivals) * Pitch;
+            if (room < int.MaxValue)
+                slide = Mathf.Min(slide, room * Pitch);
+
+            if (slider != null && slider.IsActive())
+                slider.Kill();
+
+            slider = DOTween
+                .To(() => slide, value =>
+                {
+                    slide = value;
+                    ApplySlide();
+                }, 0f, style.AppearDuration)
+                .SetEase(style.SlideEase)
+                .SetUpdate(style.UnscaledTime)
+                .OnComplete(() =>
+                {
+                    slider = null;
+                    slide = 0f;
+
+                    // The ones it had no room for.
+                    Touch();
+                });
+        }
+
+        private void StopSlide()
+        {
+            if (slider != null && slider.IsActive())
+                slider.Kill();
+
+            slider = null;
+            slide = 0f;
+            arrivals = 0;
+
+            if (content != null && overflow != EHistoryOverflow.Scroll)
+                content.anchoredPosition = Vector2.zero;
+        }
+
+        private void ApplySlide()
+        {
+            if (content == null || overflow == EHistoryOverflow.Scroll)
+                return;
+
+            content.anchoredPosition = flow == EHistoryFlow.Horizontal ? new Vector2(-slide, 0f) : new Vector2(0f, slide);
+
+            int room = Room();
+            for (int i = 0; i < live.Count; i++)
+            {
+                if (live[i] == null)
+                    continue;
+
+                if (i >= room)
+                    live[i].Leave(Mathf.Clamp01(slide / Pitch - (i - room)));
+                else
+                    live[i].Stay();
+            }
         }
 
         // ------------------------------------------------------------------ the game's own payload

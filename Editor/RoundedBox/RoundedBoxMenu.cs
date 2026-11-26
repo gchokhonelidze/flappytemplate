@@ -280,7 +280,7 @@ namespace FlappyTemplate.Editor
             return canvasObject;
         }
 
-        private static void EnsureEventSystem(StageHandle stage)
+        internal static void EnsureEventSystem(StageHandle stage)
         {
             if (stage.FindComponentOfType<EventSystem>() != null)
                 return;

@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.106. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.122. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -14,13 +14,32 @@ content for reading in a browser.*
 > source, and strip `<style>` and `class` out of any HTML embedded in Markdown. So the two copies are not
 > redundant — they are for two different places to be standing.
 
+## Getting started
+
+1. **Install the package**: Package Manager → **+** → Install package from git URL. It brings the Input System, URP,
+   uGUI and Newtonsoft with it.
+2. **Import DOTween** (free, from the Asset Store or dotween.demigiant.com). It is not in Unity's registry, so the package
+   cannot bring it: until it is there the console shows errors about `DG`, `Tween` and `Ease`, and nothing compiles.
+3. **Import TMP's essentials**: Window → TextMeshPro → Import TMP Essential Resources.
+4. In the Player settings, **Active Input Handling** is Input System Package.
+5. In a new scene: **GameObject → UI (Canvas) → FlappyBet → Slot Game**. For a game that is not a slot, drag
+   `Runtime/Prefabs/FlappyManager` and `FlappyCanvas` in instead.
+6. On **FlappyManager → Socket**, put a token to test with in the editor.
+7. Make a skin, put the game in the layout's `Stage`, and play a round — see
+   [Slot Layout](Runtime/_System/Ui/SlotLayout/).
+
+To look at a working game first: Package Manager → FlappyBet Template → **Samples → Slot Demo → Import**, and open its
+`SlotScene`. It needs steps 1 to 3 and nothing else.
+
 ## Where to start
 
-Three roads in, depending on what you are here for:
+Four roads in, depending on what you are here for:
 
 - **Putting a dialog or a bar on screen.** Start with [Window](Runtime/_System/Ui/Window/) — it is the
   component the seven built-in dialogs are made from — then [Navbar](Runtime/_System/Ui/Navbar/), the row
   of buttons that opens four of them.
+- **Making a slot game.** [Slot Layout](Runtime/_System/Ui/SlotLayout/) is the whole page round it, already wired to
+  the server.
 - **Drawing something of your own.** [Rounded Box](Runtime/_System/Ui/RoundedBox/) is the panel
   everything here is built out of, and [Ui Grid](Runtime/_System/Ui/Grid/) is what arranges it.
 - **Wiring the game to the server.** There is no readme for the socket yet — see
@@ -35,15 +54,16 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Window](Runtime/_System/Ui/Window/)** | 1.0.106 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
-| **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.105 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
+| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.122 | The page of a slot game, the same in every one: the outcomes along the top, and one bar in the middle of the bottom with the menu, the balance, the last win, the bet with its levels, a round Play and Auto. Free spins, autoplay in a simple and an advanced mode, hotkeys. Arranges itself for a desktop, a phone upright and a phone on its side. A game brings a skin — colours or sprites for every part — and moves nothing. |
+| **[Window](Runtime/_System/Ui/Window/)** | 1.0.120 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
+| **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.121 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
 | **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.105 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
-| **[Ui History](Runtime/_System/Ui/History/)** | 1.0.95 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
+| **[Ui History](Runtime/_System/Ui/History/)** | 1.0.118 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
 | **[Selectable Text](Runtime/_System/Ui/SelectableText/)** | 1.0.93 | A label the player can select and copy from, and not type into — one component on any TextMeshPro label. Drag, double-click, Ctrl+C, a copy icon; a long press on a phone. Copies through the page in a browser, so it works in an iframe and on Safari. |
 | **[Cursor](Runtime/_System/Ui/Cursor/)** | 1.0.93 | The hand over anything clickable, which UGUI never shows on its own. Works out the cursor from what is under the mouse — a Button, a text field, a disabled control — and sets it as CSS on the page's canvas. Nothing to add to a scene; a hint per object covers the rest. |
-| **[Ripple](Runtime/_System/Ui/Ripple/)** | 1.0.94 | A wave round a control when it is pressed: a ring off the control's own outline that runs outwards and fades, while the control dips and springs back. One component, or one line; drawn behind the control and kept out of any layout. On every window's close button, every navbar button and the sound window's switches. |
+| **[Ripple](Runtime/_System/Ui/Ripple/)** | 1.0.120 | A wave round a control when it is pressed: a ring off the control's own outline that runs outwards and fades, while the control dips and springs back. One component, or one line; drawn behind the control and kept out of any layout. On every window's close button, every navbar button and the sound window's switches. |
 | **[Toast](Runtime/_System/Ui/PanelToast/)** | 1.0.98 | A message that slides in over the top right corner and goes away again: a dark pill with a sign on its left — a yellow warning on a triangle, a green success with a tick, a red error with a bang — drawn from a Rounded Box and a generated triangle, so every colour is a field. One event from anywhere; the canvas prefab already carries it. |
-| **[Hotkeys](Runtime/_System/Ui/Hotkeys/)** | 1.0.94 | Keys bound to things the game does, and the dialog that tells the player about them. One line binds a key; the window reads the registry, so there is no list to keep in step. Gated on the player's own `keyboard` setting, which the socket remembers. |
+| **[Hotkeys](Runtime/_System/Ui/Hotkeys/)** | 1.0.115 | Keys bound to things the game does, and the dialog that tells the player about them. One line binds a key; the window reads the registry, so there is no list to keep in step. Gated on the player's own `keyboard` setting, which the socket remembers. |
 
 ## Drawing and layout
 
@@ -72,7 +92,7 @@ server has already given.
 | | Describes | What it is |
 | --- | --- | --- |
 | **[Sound](Runtime/_System/Audio/)** | 1.0.94 | Playing a clip with the player's own switches and volumes already applied — one line, no manager in the scene, no mixer. A named bank fills itself from the inspector, music is one clip faded rather than cut, and the four settings behind it are the same ones the web front keeps. |
-| **[Translations](Runtime/_System/Translations/)** | 1.0.105 | Every word the player reads, in the language `MainState.Locale` names. No file to load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the package draws goes through it, and a wording of your own survives. |
+| **[Translations](Runtime/_System/Translations/)** | 1.0.121 | Every word the player reads, in the language `MainState.Locale` names. No file to load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the package draws goes through it, and a wording of your own survives. |
 
 ## Which are current
 
@@ -81,11 +101,14 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| **1.0.106** — current | Window |
-| 1.0.105 | How to play, Ui Navbar, Translations |
+| **1.0.122** — current | Slot Layout |
+| 1.0.121 | Ui Navbar, Translations |
+| 1.0.120 | Window, Ripple |
+| 1.0.118 | Ui History |
+| 1.0.115 | Hotkeys |
+| 1.0.105 | How to play |
 | 1.0.98 | Toast |
-| 1.0.95 | Ui History |
-| 1.0.94 | Ripple, Hotkeys, Sound |
+| 1.0.94 | Sound |
 | 1.0.93 | Cursor, Selectable Text |
 | 1.0.79 | Transform Constraints |
 | 1.0.78 | Sprite Gradient |

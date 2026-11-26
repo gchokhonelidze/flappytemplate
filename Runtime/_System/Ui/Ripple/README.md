@@ -14,7 +14,7 @@ UiRipple.On(slider.gameObject, handle).Play();   // round the handle, once, now
 **Add Component → UI → Ripple** on anything that can be pressed, or `UiRipple.On` from code. That is the whole of
 the usual case: Play On Press is on, and the wave goes out whenever the object takes a left-button press.
 
-*Describes package 1.0.94. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.120. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the rings drawn.*
 
 ## What it draws
@@ -22,20 +22,23 @@ content laid out for a browser, with the rings drawn.*
 | | |
 | --- | --- |
 | **The ring** | The control's own shape grown outwards. The corner radius is read off the control's [`RoundedBox`](../RoundedBox/), so a pill stays a pill and a circle a circle; a plain `Image` has square corners and gets a square ring. It sets off at **Thickness** and thins to a quarter of that as it travels **Spread** past the edge, easing out — fast off the edge, slowing as it fades — over **Duration**. |
-| **The glow** | A soft fill inside the ring, **Glow** of the ring's own alpha, fading faster than the ring does. Nought leaves a bare ring. |
+| **The glow** | A soft band between the control and the ring, **Glow** of the ring's own alpha, fading faster than the ring does. Nought leaves a bare ring. |
 | **More rings** | **Rings** per wave, one to three, each setting off **Stagger** seconds after the one before. |
 | **The dip** | The control shrinks by **Punch** of its size and springs back, over the first half of the wave — over by the time the ring is properly on its way, so the control is back where the eye left it. |
 
-**The ring is drawn behind the control, not across it.** It is a sibling placed just before the target in the
-hierarchy, so it comes out from under the control's edge. It carries a `LayoutElement` with **Ignore Layout** on,
+**Nothing cuts it off, and none of it is across the control.** It is the last of the control's siblings, so it is over
+whatever is beside the control rather than under it — and ring and glow are hollow, beginning at the control's outline.
+A mask does not cut it either, as long as the control is all inside that mask, and near the edge of the screen it runs
+only as far as there is room on the nearest side. It carries a `LayoutElement` with **Ignore Layout** on,
 the same way a window's close button does, so a [grid](../Grid/) or a layout group does not take it for one more
 cell and shuffle everything beside the control on every press.
 
 ```
 Card
 ├ Caption
-├ Ripple      a ring: a RoundedBox just before the control · Ignore Layout · one per ring, made on the first press
-└ Switch      the control, with the Ui Ripple on it
+├ Switch      the control, with the Ui Ripple on it
+├ …           whatever else is in there
+└ Ripple      a ring: a RoundedBox after them all, with its Glow in it · Ignore Layout · one per ring, made on the first press
 ```
 
 ## Fields
@@ -45,10 +48,10 @@ Card
 | Target | empty | What the wave runs round. Empty is the object the ripple is on. |
 | Play On Press | on | Start a wave whenever this object is pressed. Off leaves it to `Play` — see [Answering what it did](#answering-what-it-did). |
 | Color | white, 55% | The ring and the glow inside it. Its alpha is where the wave starts; it fades from there to nothing. |
-| Spread | 14 | How far past the control's edge the wave runs before it is gone. |
+| Spread | 14 | How far past the control's edge the wave runs before it is gone. Less beside the edge of the screen. |
 | Duration | 0.6 | Seconds from the press to the last ring fading out. |
 | Thickness | 3 | Width of the ring as it sets off. It thins as it travels. |
-| Glow | 0.35 | The fill inside the ring, as a share of the ring's own alpha. |
+| Glow | 0.35 | The band inside the ring, as a share of the ring's own alpha. |
 | Rings | 2 | Rings per wave, one to three. |
 | Stagger | 0.12 | Seconds between one ring of a wave and the next. |
 | Punch | 0.06 | How far the control dips, as a share of its size. Nought keeps it still. |
@@ -107,12 +110,10 @@ Each wave keeps its own colour, so a green one on its way out is not repainted g
 
 ## Worth knowing
 
-- **A ring is clipped by whatever clips the control.** It is a sibling of the control, so a `RectMask2D` or a
-  `Mask` above the control cuts the ring off at the same edge — a square edge, however round the ring. Inside a
-  window's body that edge is the **Content Padding**: the body's `Clip` masks there. That is why the sound
-  window holds its switch's spread to the card's padding, which is all the room there is before the clip; the
-  close button sits outside the body and has no such limit. Keep **Spread** within the room around the control,
-  or put the control somewhere nothing clips it.
+- **A ring is clipped only with its control.** One that is scrolled partly out of a `RectMask2D` or a `Mask` keeps its
+  wave inside it, so that it does not run out over a window's caption; one that is all in sight is not clipped at all.
+- **A canvas drawn later is still over it.** The ring is in the control's own canvas, among the control's own siblings:
+  what is drawn after the whole of their parent covers it. Keep **Spread** within the room there is round the parent.
 - **Rings are only made in play mode.** They are scene objects, so a switch flipped from an editor script would
   otherwise leave rings saved into the scene. None of them is serialized, and they go with the scene.
 - **It runs on unscaled time**, so a wave still plays over a paused game — the same as a window opening.

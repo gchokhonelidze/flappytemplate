@@ -54,6 +54,9 @@ namespace FlappyTemplate
         [Tooltip("A caption under each glyph. Off is the usual case for a bar of small buttons over the game.")]
         public bool ShowLabels = false;
 
+        [Tooltip("Beside the glyph rather than under it, at the left of a button that is wider than it is tall: a menu's rows.")]
+        public bool LabelsBeside = false;
+
         public TMP_FontAsset LabelFont;
 
         [Min(1f)]

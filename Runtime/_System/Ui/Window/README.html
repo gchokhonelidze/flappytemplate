@@ -473,7 +473,7 @@
   panel with a hairline round it, white text, quiet captions, faint white washes for cards and buttons, and one
   accent — green. A window made before that was the look keeps the look it was made with until it is
   <a href="#restyle">restyled</a>.</p>
-  <p class="stamp">Describes package 1.0.106. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.120. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Window</strong>, which makes a canvas if the scene has
   none, drops the window under whatever was right-clicked, and builds the whole thing on the spot so it
   arrives looking like a window rather than as an empty rect waiting for play mode. <strong>Statistics
@@ -720,7 +720,7 @@ fairness.Show();</code></pre>
   <tr><td>Start Closed</td><td>Hide at Awake and wait for <code>Open</code>. Off leaves the window exactly as the scene saved it.</td></tr>
   <tr><td>Destroy On Close</td><td>For a window built for one message — it takes itself down with it.</td></tr>
   <tr><td>Caption Height</td><td>The whole header block: the drag strip, the close button and the title. Content starts under it.</td></tr>
-  <tr><td>Content Padding Left / Top / Right / Bottom</td><td>Inset of the content area. Top is measured from the bottom of the caption, not the top of the panel. Four floats rather than a <code>RectOffset</code>: that type is a handle onto a native object and cannot be built in a field initialiser.</td></tr>
+  <tr><td>Content Padding Left / Top / Right / Bottom</td><td>Inset of the content area. Top is measured from the bottom of the caption, not the top of the panel, and is 14 in a new window: one saved in a scene before 1.0.116 has its own, 0. Four floats rather than a <code>RectOffset</code>: that type is a handle onto a native object and cannot be built in a field initialiser.</td></tr>
   <tr><td>Fit Content Height</td><td>Ask the content how tall it wants to be on every open, and be that tall. Needs something under <code>Content</code> that reports a height — see <a href="#size">How tall it may be</a>.</td></tr>
   <tr><td>Max Height</td><td>The tallest the window may be, in its own units, even with more room than that. Zero means no ceiling of its own — as tall as the parent it is drawn in (the screen, for a full-screen canvas) less Screen Margin, which holds whatever Max Height says.</td></tr>
   <tr><td>Screen Margin</td><td>Room left above and below a window that has grown as far as the screen lets it.</td></tr>
@@ -1782,8 +1782,7 @@ in.</p>
 green going on and white-grey going off. It is played from <code>Toggle(channel)</code> rather than from the press,
 so a key bound to <code>Toggle</code> shows it too; a channel changed from somewhere else slides the switch without
 one. A slider waves round its handle the moment it is taken hold of. The switch's wave is held to the card's
-padding, whatever <code>Wave Spread</code> says: the body clips at its padding, and a wave that ran further would be
-cut off square there.</p>
+padding, whatever <code>Wave Spread</code> says.</p>
 
 <table>
   <tr><th>Style</th><th>Default</th><th></th></tr>

@@ -322,7 +322,7 @@
   because the window reads the registry rather than a list somebody kept in step with it. Bindings are gated on
   the player's own <code>keyboard</code> setting, which the window's footer button flips and the socket
   remembers, so the choice follows them to their next session and to the web front.</p>
-  <p class="stamp">Describes package 1.0.94. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.115. Update this file with the code — and README.md beside it.</p>
   <p><strong>Add Component → UI → Ui Hotkey</strong> to bind from the inspector, or
   <code>Hotkeys.Bind</code> from code. The dialog is <strong>GameObject → UI (Canvas) → FlappyBet → Hotkeys
   Window</strong>.</p>
@@ -547,7 +547,7 @@ same shape.</p>
 <p><strong>Add Component → UI → Ui Hotkey Mark</strong>, in the corner of a control:</p>
 
 <div class="stage">
-  <p class="why">The same control three ways: the key bound, the key held down, and hotkeys switched off — at
+  <p class="why">The same control three ways: the key bound, the key hit, and hotkeys switched off — at
   which point the badge is not there at all.</p>
   <div class="glyphrow">
     <figure>
@@ -556,7 +556,7 @@ same shape.</p>
     </figure>
     <figure>
       <div class="control">Cash out<span class="mark on">B</span></div>
-      <figcaption>held down</figcaption>
+      <figcaption>hit</figcaption>
     </figure>
     <figure>
       <div class="control">Cash out</div>
@@ -571,8 +571,23 @@ the key — which is the whole reason it is a component rather than a label some
 <code>D</code> on a game where <code>D</code> does nothing is worse than no badge, and the setting behind it is
 the player's to change at any moment.</p>
 
-<p>It wants an <strong>empty RectTransform</strong> rather than a Panel — it draws its own cap. Thirty units or
-so square, anchored to a corner.</p>
+<p>It <strong>lights and grows a little when the key is hit</strong>, and stays lit long enough to be seen however
+short the tap, so a press is answered on the control itself and not only in the window. A key whose button cannot be
+pressed just then does nothing, and its badge does not light. While lit it is out of its button's own fading, since the
+press may be what fades the button.</p>
+
+<p>Placed by hand it wants an <strong>empty RectTransform</strong> rather than a Panel — it draws its own cap. Thirty
+units or so square, anchored to a corner. From code it places itself:</p>
+
+<pre><code>Hotkeys.Bind(KeyCode.B, "Cash out", cashoutButton);
+UiHotkeyMark.On(cashoutButton, KeyCode.B);      // the key may be left out on a button with a Ui Hotkey</code></pre>
+
+<p><code>On</code> puts it on the button's top right corner, <em>Corner Height</em> tall and as wide as the key's name,
+and finds the one that is already there rather than making a second. An arrow key is drawn as an arrow. Its edges are on
+the edges of the screen's pixels and its border is never thinner than one, whatever the canvas is scaled to.</p>
+
+<p>A page made with the <a href="../SlotLayout/README.html">Slot Layout</a> has one on every button already;
+<code>layout.AddHotkey</code> is the way to add one there.</p>
 
 <h2 id="window">The window</h2>
 
@@ -699,13 +714,18 @@ event — so the window and the badge both draw themselves from what they were g
     <tr><td><code>HotkeysWindow.Toggle()</code></td><td>What the footer button does.</td></tr>
     <tr><td><code>UiHotkey.Key</code> / <code>Label</code> / <code>Button</code> / <code>Binding</code></td><td>Setting the first three rebinds.</td></tr>
     <tr><td><code>UiHotkey.Rebind()</code> / <code>Drop()</code></td><td></td></tr>
-    <tr><td><code>UiHotkeyMark.Key</code> / <code>Refresh()</code></td><td></td></tr>
+    <tr><td><code>UiHotkeyMark.On(target, key)</code></td><td>Puts a badge on a button's corner.</td></tr>
+    <tr><td><code>UiHotkeyMark.Key</code> / <code>Hidden</code> / <code>Refresh()</code></td><td></td></tr>
   </tbody>
 </table>
 
 <h2 id="notes">Worth knowing</h2>
 
 <ul>
+  <li><strong>None of it is shown on a touch screen.</strong> The navbar leaves its hotkeys button out and the badges
+  stay hidden, whatever their own fields say: <code>Hotkeys.Shown</code> is the question, for a game that draws hints of
+  its own. The browser is asked what its pointer is, so a laptop with a touch screen and a mouse still shows them. The
+  keys themselves go on working, for a tablet with a keyboard plugged in.</li>
   <li><strong>Bindings outlive the scene.</strong> The registry is static and its driver survives a scene
   change, so anything bound by an object that goes away has to be dropped by that object. <code>UiHotkey</code>
   does it for you.</li>

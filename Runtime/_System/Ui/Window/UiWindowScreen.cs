@@ -102,7 +102,8 @@ namespace FlappyTemplate
 #if UNITY_WEBGL && !UNITY_EDITOR
             return IsMobileBrowserJS() == 1;
 #else
-            return Application.isMobilePlatform;
+            // The simulated device's answer, in the editor's Device Simulator: the Game view has none of its own.
+            return UnityEngine.Device.Application.isMobilePlatform;
 #endif
         }
 

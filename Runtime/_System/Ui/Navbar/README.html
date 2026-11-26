@@ -263,7 +263,7 @@
   be told: Home leaves for the address the server sent, taking the whole page with it rather than the iframe
   the build is drawn in, and hides itself while there is no such address; Statistics, Fairness, Hotkeys and Sound
   find their windows in the scene, or build them, and light up while the one they opened is on screen.</p>
-  <p class="stamp">Describes package 1.0.105. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.121. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Navbar</strong>, or Add Component → UI → Ui Navbar.</p>
 </header>
 
@@ -305,7 +305,7 @@ corner, and it sizes itself to whatever is showing in it.</p>
     <tr><td>Home</td><td>Leaves the game for <code>SystemDto.ReturnUrl</code>. <strong>Hides itself while there is no such address</strong>, which is the usual case for a demo or a direct link.</td></tr>
     <tr><td>Statistics</td><td>Opens the statistics window, and closes it again on a second press.</td></tr>
     <tr><td>Fairness</td><td>Opens the fairness window, the same way.</td></tr>
-    <tr><td>Hotkeys</td><td>Opens the hotkeys window: which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it.</td></tr>
+    <tr><td>Hotkeys</td><td>Opens the hotkeys window: which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it. <strong>Left out on a touch screen</strong>, where there are no keys to press.</td></tr>
     <tr><td>Sound</td><td>Opens the <a href="../Window/README.html">sound window</a>: a switch and a volume for the effects, and the same pair for the music. It reads the player's own settings, so there is nothing to hand it either.</td></tr>
     <tr><td>How to play</td><td>The <strong>?</strong> at the end of the row. Opens the <a href="../HowToPlay/README.html">how-to-play dialog</a>, which the page draws over the canvas because its slides are html from the backend. <strong>Hides itself once the server has said the game has no slides.</strong> Create Windows off leaves it firing its event and nothing more.</td></tr>
     <tr><td>Custom</td><td>Nothing of its own: it fires the slot's event and the bar's. For a button of the game's own.</td></tr>
@@ -536,6 +536,7 @@ follow the colour its button was given.</p>
     <tr><td>Icon Scale</td><td>The glyph's square as a fraction of the smaller side of the button.</td></tr>
     <tr><td>Icon Thickness</td><td>Stroke width of the glyphs drawn from boxes.</td></tr>
     <tr><td>Show Labels</td><td>A caption under each glyph. Off is the usual case for small buttons over the game.</td></tr>
+    <tr><td>Labels Beside</td><td>The caption beside the glyph rather than under it, at the left of a button that is wider than it is tall: a menu's rows.</td></tr>
     <tr><td>Label Font / Size / Color / Style</td><td></td></tr>
     <tr><td>Label Gap<br>Label Height</td><td>The band the caption is drawn in, off the bottom of the button. The glyph gets what is left — so a bar with labels wants a higher Icon Scale than one without.</td></tr>
     <tr><td>Waves</td><td>A wave round a button as it is pressed. On by default.</td></tr>

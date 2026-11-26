@@ -35,6 +35,11 @@ namespace FlappyTemplate
 
         public Ease AppearEase = Ease.OutBack;
 
+        [Tooltip("Slide the strip along to let a new element in from its edge, rather than putting it in its place and the rest in theirs. For a strip with the newest first, packed against its start and not scrolling. Takes Appear Duration. Set Appear Scale to one and Appear Fade off for the slide alone.")]
+        public bool SlideIn;
+
+        public Ease SlideEase = Ease.OutCubic;
+
         [Tooltip("Animate on unscaled time, so the strip still moves on a game that has paused itself by setting Time.timeScale to nothing.")]
         public bool UnscaledTime = true;
 

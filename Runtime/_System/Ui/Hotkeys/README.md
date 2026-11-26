@@ -12,7 +12,7 @@ That is the whole of it. There is no manager to put in the scene, no asset to au
 the window** — the [hotkeys window](../Window/) reads this registry, so a key bound anywhere in the game
 appears in its list, named, with its cap lit on the drawn keyboard. Bind and the feature is finished.
 
-*Describes package 1.0.94. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.115. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the keyboard and the caps drawn rather than described.*
 
 The one thing worth knowing before anything else: **hotkeys are off until the player switches them on.** The
@@ -203,11 +203,27 @@ same shape.
 It takes the key from a `Ui Hotkey` above it, so on a button that already has one there is nothing to set. It
 **hides itself while hotkeys are switched off**, and while nothing is bound to the key — which is the whole
 reason it is a component rather than a label somebody typed: a badge saying `D` on a game where `D` does
-nothing is worse than no badge, and the setting behind it is the player's to change at any moment. It lights
-while the key is held, so a press is answered on the control itself and not only in the window.
+nothing is worse than no badge, and the setting behind it is the player's to change at any moment.
 
-It wants an **empty RectTransform** rather than a Panel — it draws its own cap. Thirty units or so square,
-anchored to a corner.
+It **lights and grows a little when the key is hit**, and stays lit long enough to be seen however short the tap, so a
+press is answered on the control itself and not only in the window. A key whose button cannot be pressed just then does
+nothing, and its badge does not light. While lit it is out of its button's own fading, since the press may be what fades
+the button.
+
+Placed by hand it wants an **empty RectTransform** rather than a Panel — it draws its own cap. Thirty units or so square,
+anchored to a corner. From code it places itself:
+
+```csharp
+Hotkeys.Bind(KeyCode.B, "Cash out", cashoutButton);
+UiHotkeyMark.On(cashoutButton, KeyCode.B);      // the key may be left out on a button with a Ui Hotkey
+```
+
+`On` puts it on the button's top right corner, `Corner Height` tall and as wide as the key's name, and finds the one that
+is already there rather than making a second. An arrow key is drawn as an arrow. Its edges are on the edges of the screen's
+pixels and its border is never thinner than one, whatever the canvas is scaled to.
+
+A page made with the [Slot Layout](../SlotLayout/) has one on every button already; `layout.AddHotkey` is the way to add
+one there.
 
 ## The window
 
@@ -311,10 +327,15 @@ A game never reaches either, because a game is playing.
 | `HotkeysWindow.Toggle()` | What the footer button does. |
 | `UiHotkey.Key` / `Label` / `Button` / `Binding` | Setting the first three rebinds. |
 | `UiHotkey.Rebind()` / `Drop()` | |
-| `UiHotkeyMark.Key` / `Refresh()` | |
+| `UiHotkeyMark.On(target, key)` | Puts a badge on a button's corner. |
+| `UiHotkeyMark.Key` / `Hidden` / `Refresh()` | |
 
 ## Worth knowing
 
+- **None of it is shown on a touch screen.** The navbar leaves its hotkeys button out and the badges stay hidden, whatever
+  their own fields say: `Hotkeys.Shown` is the question, for a game that draws hints of its own. The browser is asked
+  what its pointer is, so a laptop with a touch screen and a mouse still shows them. The keys themselves go on working,
+  for a tablet with a keyboard plugged in.
 - **Bindings outlive the scene.** The registry is static and its driver survives a scene change, so anything
   bound by an object that goes away has to be dropped by that object. `UiHotkey` does it for you.
 - **Nothing polls a key nothing is bound to.** The frame loop runs over the bindings, not over the keyboard,

@@ -48,6 +48,7 @@ namespace FlappyTemplate
         private Button button;
         private Tweener grow;
         private Tweener fade;
+        private bool leaving;
 
         /// <summary>The bet this element is showing, or null while it is spare.</summary>
         public HistoryDto Data => data;
@@ -178,8 +179,26 @@ namespace FlappyTemplate
             Write(value);
         }
 
+        // On its way off the end of a strip that is sliding along. There is no room for it there, and it would be cut off
+        // where the strip ends when the slide has.
+        internal void Leave(float alpha)
+        {
+            leaving = true;
+            Group().alpha = alpha;
+        }
+
+        internal void Stay()
+        {
+            if (!leaving)
+                return;
+
+            leaving = false;
+            Group().alpha = 1f;
+        }
+
         internal void Release()
         {
+            leaving = false;
             Kill();
             Rest();
 

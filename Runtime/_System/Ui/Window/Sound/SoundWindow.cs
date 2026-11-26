@@ -185,6 +185,9 @@ namespace FlappyTemplate
             }
         }
 
+        // What a window that asks something is as wide as, too.
+        internal const float DefaultWidth = 460f;
+
         /// <summary>Builds the whole thing - window, cards and all - under a parent.</summary>
         // Added before the object wakes, for the reason UiWindowBuilder.Add exists: a component on an active
         // object runs its Awake there and then, and the cards would go into a window that had already put
@@ -192,7 +195,7 @@ namespace FlappyTemplate
         public static SoundWindow Create(Transform parent, string name = "Sound", string title = "Sound")
         {
             UiWindowBuilder.Create(parent, name)
-                .Size(460f, 340f)
+                .Size(DefaultWidth, 340f)
                 .Title(title)
                 .Add(out SoundWindow made)
                 .Done();
@@ -577,8 +580,7 @@ namespace FlappyTemplate
             card.Knob.EdgeSoftness = 1.25f;
             card.Knob.raycastTarget = false;
 
-            // Close to the pill: the card's own padding is all the room there is before the window's clip, so a
-            // wave that ran further would be cut off square at the edge of the body.
+            // Close to the pill: no further than the card's own edge.
             card.SwitchWave.enabled = style.Waves;
             card.SwitchWave.Spread = Mathf.Min(style.WaveSpread, style.CardPadding);
             card.SwitchWave.Duration = style.WaveDuration;

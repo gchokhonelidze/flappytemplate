@@ -13,9 +13,13 @@ namespace FlappyTemplate
     //     UiRipple.On(slider.gameObject, handle).Play();        // round the handle, once, now
     //
     // The ring is the control's own shape grown outwards - a pill stays a pill, a circle a circle - and is drawn
-    // just behind it, as a sibling, so it comes out from under the control rather than across its face. A
+    // over whatever is beside the control, as the last of its siblings, so a neighbour does not cut it off. Ring
+    // and glow are both hollow: they begin at the control's outline and nothing of them is across its face. A
     // sibling inside a grid or a layout group is taken out of its hands, the same way a window's close button
     // is, so nothing around the control moves.
+    //
+    // Nor does a mask cut it off, as long as the control itself is all inside that mask; one scrolled half out
+    // of sight keeps its wave inside with it. And near the edge of the screen it runs only as far as there is.
     //
     // Play On Press is the usual case. A switch turns it off and calls Play from whatever flips it - a press, a
     // hotkey, a setting arriving from another tab - and passes the colour of the state it flipped to.
@@ -77,9 +81,18 @@ namespace FlappyTemplate
         private struct Wave
         {
             public RoundedBox Box;
+            public RoundedBox Glow;
             public float Start;
+            public float Spread;
             public Color Color;
         }
+
+        private const string GlowName = "Glow";
+
+        // What is left of a wave where the screen ends right beside the control.
+        private const float LeastSpread = 3f;
+
+        private static readonly Vector3[] corners = new Vector3[4];
 
         // Not serialized: rings are made at runtime and only live as long as the scene does. A scene saved from
         // play mode has nothing of this in it.
@@ -174,6 +187,8 @@ namespace FlappyTemplate
                 return;
 
             float now = Time.unscaledTime;
+            float reach = Reach(around);
+            bool free = Free(around);
 
             for (int i = 0; i < Mathf.Clamp(rings, 1, 3); i++)
             {
@@ -181,7 +196,11 @@ namespace FlappyTemplate
                 if (box == null)
                     return;
 
-                waves.Add(new Wave { Box = box, Start = now + i * stagger, Color = tint });
+                var inner = box.transform.GetChild(0).GetComponent<RoundedBox>();
+                box.maskable = !free;
+                inner.maskable = !free;
+
+                waves.Add(new Wave { Box = box, Glow = inner, Start = now + i * stagger, Spread = reach, Color = tint });
                 Draw(waves[waves.Count - 1], now);
             }
 
@@ -288,7 +307,10 @@ namespace FlappyTemplate
 
             float ease = 1f - Mathf.Pow(1f - t, 3f);
             float fade = waiting ? 0f : Mathf.Pow(1f - t, 2f);
-            float grow = spread * ease;
+
+            // All of it outside the control's outline, and none of it past the reach.
+            float line = Mathf.Min(Mathf.Lerp(thickness, thickness * 0.25f, ease), wave.Spread);
+            float grow = line + (wave.Spread - line) * ease;
 
             // Measured off the rest size, not the dipping one, so the ring does not shrink with the punch.
             var size = Vector2.Scale(around.rect.size, Abs(punchStart >= 0f ? restScale : around.localScale));
@@ -308,13 +330,71 @@ namespace FlappyTemplate
             var fill = wave.Color;
             fill.a *= fade * glow * (1f - ease);
 
-            box.FillColor = fill;
-            box.SetCornerRadius(radius + grow);
-            box.SetBorderSize(Mathf.Lerp(thickness, thickness * 0.25f, ease));
-            box.SetBorderColor(ring);
+            Hollow(box, radius + grow, line, ring);
+
+            if (wave.Glow != null)
+                Hollow(wave.Glow, radius + grow, grow, fill);
         }
 
-        // A ring that is not in use, or a new one. Placed just behind the target every time, since what is
+        private static void Hollow(RoundedBox box, float radius, float width, Color tint)
+        {
+            box.FillColor = new Color(tint.r, tint.g, tint.b, 0f);
+            box.SetCornerRadius(radius);
+            box.SetBorderSize(width);
+            box.SetBorderColor(tint);
+        }
+
+        // As far as it runs: the spread, or as much of it as there is before the edge of the screen on the side that is
+        // nearest. One cut off along one side reads as broken, and a smaller one reads as a smaller one.
+        private float Reach(RectTransform around)
+        {
+            var canvas = around.GetComponentInParent<Canvas>();
+            var top = canvas != null ? canvas.rootCanvas : null;
+            if (top == null)
+                return spread;
+
+            var screen = (RectTransform)top.transform;
+            var bounds = screen.rect;
+            around.GetWorldCorners(corners);
+
+            float room = float.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 at = screen.InverseTransformPoint(corners[i]);
+                room = Mathf.Min(room, at.x - bounds.xMin, bounds.xMax - at.x);
+                room = Mathf.Min(room, at.y - bounds.yMin, bounds.yMax - at.y);
+            }
+
+            // In the units the ring is drawn in, which a page or a window may have scaled.
+            float unit = screen.lossyScale.x > 0f ? Mathf.Abs(around.parent.lossyScale.x / screen.lossyScale.x) : 1f;
+            return unit > 0f ? Mathf.Clamp(room / unit, Mathf.Min(LeastSpread, spread), spread) : spread;
+        }
+
+        // Whether the control is all inside whatever clips it, and the wave may run out over the edge of that.
+        private static bool Free(RectTransform around)
+        {
+            around.GetWorldCorners(corners);
+
+            for (var at = around.parent; at != null; at = at.parent)
+            {
+                var rect = at.GetComponent<RectMask2D>();
+                var mask = at.GetComponent<Mask>();
+                if ((rect == null || !rect.isActiveAndEnabled) && (mask == null || !mask.isActiveAndEnabled))
+                    continue;
+
+                var clip = ((RectTransform)at).rect;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 corner = at.InverseTransformPoint(corners[i]);
+                    if (corner.x < clip.xMin - 0.5f || corner.x > clip.xMax + 0.5f || corner.y < clip.yMin - 0.5f || corner.y > clip.yMax + 0.5f)
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        // A ring that is not in use, or a new one. Placed over the target's siblings every time, since what is
         // around it may have been reordered since the last wave.
         private RoundedBox Take(RectTransform around)
         {
@@ -338,6 +418,19 @@ namespace FlappyTemplate
                 box.FillGradientMode = EFillGradient.None;
                 box.EdgeSoftness = 1.25f;
                 box.raycastTarget = false;
+
+                var within = new GameObject(GlowName, typeof(RectTransform), typeof(CanvasRenderer), typeof(RoundedBox));
+                var glowRect = (RectTransform)within.transform;
+                glowRect.SetParent(box.transform, false);
+                glowRect.anchorMin = Vector2.zero;
+                glowRect.anchorMax = Vector2.one;
+                glowRect.offsetMin = Vector2.zero;
+                glowRect.offsetMax = Vector2.zero;
+
+                var inner = within.GetComponent<RoundedBox>();
+                inner.FillGradientMode = EFillGradient.None;
+                inner.EdgeSoftness = 0f;
+                inner.raycastTarget = false;
             }
 
             var rect = box.rectTransform;
@@ -348,10 +441,8 @@ namespace FlappyTemplate
                 rect.localScale = Vector3.one;
             }
 
-            // Just before the target. A ring that is already somewhere before it takes one off the index, since
-            // moving it out of its old place shifts the target down by one first.
-            int at = around.GetSiblingIndex();
-            rect.SetSiblingIndex(rect.GetSiblingIndex() < at ? at - 1 : at);
+            rect.SetAsLastSibling();
+            rect.GetChild(0).gameObject.layer = rect.gameObject.layer;
             box.gameObject.SetActive(true);
             return box;
         }

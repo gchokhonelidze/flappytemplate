@@ -312,6 +312,9 @@ namespace FlappyTemplate
             }
         }
 
+        // The slot layout's auto window is as wide.
+        internal const float DefaultWidth = 480f;
+
         /// <summary>Builds the whole thing - window, seeds and all - under a parent.</summary>
         // Added before the object wakes, for the reason UiWindowBuilder.Add exists: a component on an active
         // object runs its Awake there and then, and the rows would go into a window that had already put
@@ -319,7 +322,7 @@ namespace FlappyTemplate
         public static FairnessWindow Create(Transform parent, string name = "Fairness", string title = "Fairness")
         {
             UiWindowBuilder.Create(parent, name)
-                .Size(480f, 620f)
+                .Size(DefaultWidth, 620f)
                 .Title(title)
                 .Add(out FairnessWindow fairness)
                 .Done();

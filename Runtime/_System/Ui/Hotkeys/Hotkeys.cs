@@ -81,6 +81,11 @@ namespace FlappyTemplate
         /// <summary>Every binding, in the order they were bound.</summary>
         public static IReadOnlyList<Hotkey> Bindings => bound;
 
+        /// <summary>Whether there is any point in telling the player about keys. Not where a finger is what presses things: the
+        /// navbar leaves its hotkeys button out there, and the key marks stay hidden. The keys themselves go on working, for a
+        /// tablet with a keyboard plugged into it.</summary>
+        public static bool Shown => !UiWindowScreen.IsTouch;
+
         /// <summary>How many keys are bound.</summary>
         public static int Count => bound.Count;
 

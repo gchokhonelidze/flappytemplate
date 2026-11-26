@@ -232,7 +232,7 @@
   <p><strong>Add Component → UI → Ripple</strong> on anything that can be pressed, or <code>UiRipple.On</code>
   from code. That is the whole of the usual case: Play On Press is on, and the wave goes out whenever the object
   takes a left-button press.</p>
-  <p class="stamp">Describes package 1.0.94. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.120. Update this file with the code — and README.md beside it.</p>
 </header>
 
 <pre><code>UiRipple.On(button.gameObject);                  // a wave round the button on every press
@@ -263,21 +263,24 @@ UiRipple.On(slider.gameObject, handle).Play();   // round the handle, once, now<
 
 <table>
   <tr><td><strong>The ring</strong></td><td>The control's own shape grown outwards. The corner radius is read off the control's <a href="../RoundedBox/README.html"><code>RoundedBox</code></a>, so a pill stays a pill and a circle a circle; a plain <code>Image</code> has square corners and gets a square ring. It sets off at <strong>Thickness</strong> and thins to a quarter of that as it travels <strong>Spread</strong> past the edge, easing out — fast off the edge, slowing as it fades — over <strong>Duration</strong>.</td></tr>
-  <tr><td><strong>The glow</strong></td><td>A soft fill inside the ring, <strong>Glow</strong> of the ring's own alpha, fading faster than the ring does. Nought leaves a bare ring.</td></tr>
+  <tr><td><strong>The glow</strong></td><td>A soft band between the control and the ring, <strong>Glow</strong> of the ring's own alpha, fading faster than the ring does. Nought leaves a bare ring.</td></tr>
   <tr><td><strong>More rings</strong></td><td><strong>Rings</strong> per wave, one to three, each setting off <strong>Stagger</strong> seconds after the one before.</td></tr>
   <tr><td><strong>The dip</strong></td><td>The control shrinks by <strong>Punch</strong> of its size and springs back, over the first half of the wave — over by the time the ring is properly on its way, so the control is back where the eye left it.</td></tr>
 </table>
 
-<p><strong>The ring is drawn behind the control, not across it.</strong> It is a sibling placed just before the
-target in the hierarchy, so it comes out from under the control's edge. It carries a <code>LayoutElement</code>
+<p><strong>Nothing cuts it off, and none of it is across the control.</strong> It is the last of the control's
+siblings, so it is over whatever is beside the control rather than under it — and ring and glow are hollow, beginning at
+the control's outline. A mask does not cut it either, as long as the control is all inside that mask, and near the edge
+of the screen it runs only as far as there is room on the nearest side. It carries a <code>LayoutElement</code>
 with <strong>Ignore Layout</strong> on, the same way a window's close button does, so a
 <a href="../Grid/README.html">grid</a> or a layout group does not take it for one more cell and shuffle everything
 beside the control on every press.</p>
 
 <pre><code>Card
 ├ Caption
-├ Ripple      a ring: a RoundedBox just before the control · Ignore Layout · one per ring, made on the first press
-└ Switch      the control, with the Ui Ripple on it</code></pre>
+├ Switch      the control, with the Ui Ripple on it
+├ …           whatever else is in there
+└ Ripple      a ring: a RoundedBox after them all, with its Glow in it · Ignore Layout · one per ring, made on the first press</code></pre>
 
 <h2 id="fields">Fields</h2>
 
@@ -286,7 +289,7 @@ beside the control on every press.</p>
   <tr><td>Target</td><td>empty</td><td>What the wave runs round. Empty is the object the ripple is on.</td></tr>
   <tr><td>Play On Press</td><td>on</td><td>Start a wave whenever this object is pressed. Off leaves it to <code>Play</code> — see <a href="#did">Answering what it did</a>.</td></tr>
   <tr><td>Color</td><td>white, 55%</td><td>The ring and the glow inside it. Its alpha is where the wave starts; it fades from there to nothing.</td></tr>
-  <tr><td>Spread</td><td>14</td><td>How far past the control's edge the wave runs before it is gone.</td></tr>
+  <tr><td>Spread</td><td>14</td><td>How far past the control's edge the wave runs before it is gone. Less beside the edge of the screen.</td></tr>
   <tr><td>Duration</td><td>0.6</td><td>Seconds from the press to the last ring fading out.</td></tr>
   <tr><td>Thickness</td><td>3</td><td>Width of the ring as it sets off. It thins as it travels.</td></tr>
   <tr><td>Glow</td><td>0.35</td><td>The fill inside the ring, as a share of the ring's own alpha.</td></tr>
@@ -347,23 +350,13 @@ it.</p>
 
 <h2 id="notes">Worth knowing</h2>
 
-<div class="stage">
-  <p class="why">The same switch inside a window's body, with a wave spread wider than the padding round it. The
-  dashed line is the body's clip.</p>
-  <div class="demo">
-    <span class="clip"><span class="spot switch"><i class="ring r1"></i><i class="ring r2"></i><span class="ctl"><i></i></span></span></span>
-    <small>Cut off square at the clip, however round the ring.</small>
-  </div>
-</div>
-
 <ul>
-  <li><strong>A ring is clipped by whatever clips the control.</strong> It is a sibling of the control, so a
-  <code>RectMask2D</code> or a <code>Mask</code> above the control cuts the ring off at the same edge — a square
-  edge, however round the ring. Inside a window's body that edge is the <strong>Content Padding</strong>: the body's
-  <code>Clip</code> masks there. That is why the sound window holds its switch's spread to the card's padding,
-  which is all the room there is before the clip; the close button sits outside the body and has no such limit.
-  Keep <strong>Spread</strong> within the room around the control, or put the control somewhere nothing clips
-  it.</li>
+  <li><strong>A ring is clipped only with its control.</strong> One that is scrolled partly out of a
+  <code>RectMask2D</code> or a <code>Mask</code> keeps its wave inside it, so that it does not run out over a window's
+  caption; one that is all in sight is not clipped at all.</li>
+  <li><strong>A canvas drawn later is still over it.</strong> The ring is in the control's own canvas, among the
+  control's own siblings: what is drawn after the whole of their parent covers it. Keep <strong>Spread</strong> within
+  the room there is round the parent.</li>
   <li><strong>Rings are only made in play mode.</strong> They are scene objects, so a switch flipped from an editor
   script would otherwise leave rings saved into the scene. None of them is serialized, and they go with the
   scene.</li>

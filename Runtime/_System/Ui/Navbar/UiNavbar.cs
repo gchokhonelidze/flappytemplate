@@ -166,6 +166,24 @@ namespace FlappyTemplate
         private bool built;
         private bool listening;
 
+        // A page drawn for a phone in the editor, where there is no finger to ask about.
+        [System.NonSerialized]
+        private bool withoutHotkeys;
+
+        /// <summary>Leaves the hotkeys button out whatever the screen is. It is left out on a touch screen anyway.</summary>
+        internal bool WithoutHotkeys
+        {
+            get => withoutHotkeys;
+            set
+            {
+                if (withoutHotkeys == value)
+                    return;
+
+                withoutHotkeys = value;
+                Refresh();
+            }
+        }
+
         public RectTransform Rect => (RectTransform)transform;
 
         /// <summary>Colours, sizes and fonts of the strip, the buttons and the glyphs. Edit and call
@@ -712,6 +730,10 @@ namespace FlappyTemplate
             if (slot.Kind == ENavbarButton.HowToPlay)
                 return !HowToPlay.IsKnownEmpty;
 
+            // A list of keys is no use to a finger.
+            if (slot.Kind == ENavbarButton.Hotkeys && (withoutHotkeys || !FlappyTemplate.Hotkeys.Shown))
+                return false;
+
             if (slot.Kind != ENavbarButton.Home || !hideHomeWithoutUrl)
                 return true;
 
@@ -925,7 +947,8 @@ namespace FlappyTemplate
         private void PlaceContents(int index, Vector2 size)
         {
             bool labelled = style.ShowLabels;
-            float band = labelled ? Mathf.Max(0f, style.LabelHeight) + Mathf.Max(0f, style.LabelGap) : 0f;
+            bool beside = labelled && style.LabelsBeside;
+            float band = labelled && !beside ? Mathf.Max(0f, style.LabelHeight) + Mathf.Max(0f, style.LabelGap) : 0f;
 
             // The glyph gets what the caption leaves, and is square in it: an icon that grew taller than
             // the room above the caption would sit behind it.
@@ -940,10 +963,18 @@ namespace FlappyTemplate
             // Shifted up by half the caption's band, so the glyph is centred in what is left rather than in
             // the whole button.
             var middle = new Vector2(0f, band * 0.5f);
+            var corner = new Vector2(0.5f, 0.5f);
+
+            // In a square at the left, which is as wide as the button is tall.
+            if (beside)
+            {
+                corner = new Vector2(0f, 0.5f);
+                middle = new Vector2((size.y - span) * 0.5f, 0f);
+            }
 
             bool sprite = slot.Icon != null;
 
-            UiWindowParts.Pin(icon, new Vector2(0.5f, 0.5f), new Vector2(span, span), middle);
+            UiWindowParts.Pin(icon, corner, new Vector2(span, span), middle);
             icon.localRotation = Quaternion.identity;
             icon.gameObject.SetActive(!sprite);
 
@@ -955,14 +986,17 @@ namespace FlappyTemplate
             picture.color = style.IconColor;
             picture.preserveAspect = true;
             picture.raycastTarget = false;
-            UiWindowParts.Pin(picture.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(span, span), middle);
+            UiWindowParts.Pin(picture.rectTransform, corner, new Vector2(span, span), middle);
 
             caption.gameObject.SetActive(labelled);
 
             if (!labelled)
                 return;
 
-            UiWindowParts.Pin(caption.rectTransform, new Vector2(0.5f, 0f), new Vector2(size.x, Mathf.Max(0f, style.LabelHeight)), Vector2.zero);
+            if (beside)
+                UiWindowParts.Stretch(caption.rectTransform, size.y + Mathf.Max(0f, style.LabelGap), 0f, 8f, 0f);
+            else
+                UiWindowParts.Pin(caption.rectTransform, new Vector2(0.5f, 0f), new Vector2(size.x, Mathf.Max(0f, style.LabelHeight)), Vector2.zero);
 
             // Through the translator rather than straight from the field, the same as every other caption
             // the package draws: "Statistics" is the en_US wording of statistics.title and comes back in the
@@ -973,8 +1007,17 @@ namespace FlappyTemplate
             caption.fontSize = style.LabelSize;
             caption.color = style.LabelColor;
             caption.fontStyle = style.LabelStyle;
-            caption.alignment = TextAlignmentOptions.Center;
+            caption.alignment = beside ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
             caption.raycastTarget = false;
+
+            // A longer word in another language is drawn smaller rather than over the edge of its row.
+            caption.enableAutoSizing = beside;
+            if (beside)
+            {
+                caption.fontSizeMax = style.LabelSize;
+                caption.fontSizeMin = style.LabelSize * 0.6f;
+                caption.textWrappingMode = TextWrappingModes.NoWrap;
+            }
         }
 
         private int Count()

@@ -104,7 +104,7 @@ namespace FlappyTemplate
 
         [Tooltip("Inset of the content area below the caption. Measured from the bottom of the caption, not the top of the panel.")]
         [SerializeField]
-        private float contentPaddingTop = 0f;
+        private float contentPaddingTop = 14f;
 
         [SerializeField]
         private float contentPaddingRight = 20f;
@@ -1003,23 +1003,18 @@ namespace FlappyTemplate
 #if UNITY_EDITOR
         void OnValidate()
         {
-            if (!built || !Application.isPlaying)
-            {
-                // OnValidate is not allowed to activate or destroy anything, and laying out does both.
-                // Deferring by a frame puts it back on ordinary editor time, where it is.
-                UnityEditor.EditorApplication.delayCall += () =>
-                {
-                    if (this == null)
-                        return;
+            // OnValidate is not allowed to activate, destroy or even resize anything, and laying out does all
+            // three. Deferring by a frame puts it back on ordinary editor time, where it is. In play mode as
+            // well: a scene entering it is validated too, and a window laid out there and then put an error in
+            // the console for every rect it touched.
+            UnityEditor.EditorApplication.delayCall -= ValidateDeferred;
+            UnityEditor.EditorApplication.delayCall += ValidateDeferred;
+        }
 
-                    if (built)
-                        ApplyLayout();
-                };
-
-                return;
-            }
-
-            ApplyLayout();
+        private void ValidateDeferred()
+        {
+            if (this != null && built)
+                ApplyLayout();
         }
 #endif
 

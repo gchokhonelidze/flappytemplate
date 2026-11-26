@@ -480,6 +480,320 @@ namespace FlappyTemplate
                 th_TH: "ปิด", ja_JP: "閉じる", ko_KR: "닫기", zh_CN: "关闭",
                 fil_PH: "Isara", ur_PK: "بند کریں", fa_IR: "بستن", ms_MY: "Tutup",
                 ka_GE: "დახურვა", hy_AM: "Փակել");
+
+            // The slot layout. Min, Max and Play are also what the hotkeys window calls their keys.
+
+            Row("slot.bet_amount",
+                en_US: "Bet amount", ru_RU: "Сумма ставки", fr_FR: "Mise", bn_BD: "বাজির পরিমাণ",
+                de_DE: "Einsatz", es_ES: "Apuesta", id_ID: "Jumlah taruhan", pt_PT: "Valor da aposta",
+                tr_TR: "Bahis tutarı", vi_VN: "Số tiền cược", ar_AE: "مبلغ الرهان", hi_IN: "दांव राशि",
+                th_TH: "จำนวนเดิมพัน", ja_JP: "ベット額", ko_KR: "베팅 금액", zh_CN: "投注金额",
+                fil_PH: "Halaga ng taya", ur_PK: "شرط کی رقم", fa_IR: "مبلغ شرط", ms_MY: "Jumlah pertaruhan",
+                ka_GE: "ფსონის თანხა", hy_AM: "Խաղադրույք");
+
+            Row("slot.min",
+                en_US: "Min", ru_RU: "Мин", fr_FR: "Min", bn_BD: "সর্বনিম্ন",
+                de_DE: "Min", es_ES: "Mín", id_ID: "Min", pt_PT: "Mín",
+                tr_TR: "Min", vi_VN: "Tối thiểu", ar_AE: "الأدنى", hi_IN: "न्यूनतम",
+                th_TH: "ต่ำสุด", ja_JP: "最小", ko_KR: "최소", zh_CN: "最小",
+                fil_PH: "Min", ur_PK: "کم از کم", fa_IR: "حداقل", ms_MY: "Min",
+                ka_GE: "მინ", hy_AM: "Նվազ");
+
+            Row("slot.max",
+                en_US: "Max", ru_RU: "Макс", fr_FR: "Max", bn_BD: "সর্বোচ্চ",
+                de_DE: "Max", es_ES: "Máx", id_ID: "Maks", pt_PT: "Máx",
+                tr_TR: "Maks", vi_VN: "Tối đa", ar_AE: "الأقصى", hi_IN: "अधिकतम",
+                th_TH: "สูงสุด", ja_JP: "最大", ko_KR: "최대", zh_CN: "最大",
+                fil_PH: "Max", ur_PK: "زیادہ سے زیادہ", fa_IR: "حداکثر", ms_MY: "Maks",
+                ka_GE: "მაქს", hy_AM: "Առավ");
+
+            Row("slot.play",
+                en_US: "Play", ru_RU: "Играть", fr_FR: "Jouer", bn_BD: "খেলুন",
+                de_DE: "Spielen", es_ES: "Jugar", id_ID: "Main", pt_PT: "Jogar",
+                tr_TR: "Oyna", vi_VN: "Chơi", ar_AE: "العب", hi_IN: "खेलें",
+                th_TH: "เล่น", ja_JP: "プレイ", ko_KR: "플레이", zh_CN: "开始",
+                fil_PH: "Maglaro", ur_PK: "کھیلیں", fa_IR: "بازی", ms_MY: "Main",
+                ka_GE: "თამაში", hy_AM: "Խաղալ");
+
+            Row("slot.key_level_down",
+                en_US: "Lower bet level", ru_RU: "Уровень ставки ниже", fr_FR: "Niveau de mise inférieur", bn_BD: "নিম্ন বাজি স্তর",
+                de_DE: "Niedrigere Stufe", es_ES: "Nivel de apuesta inferior", id_ID: "Level taruhan lebih rendah", pt_PT: "Nível de aposta abaixo",
+                tr_TR: "Daha düşük bahis seviyesi", vi_VN: "Mức cược thấp hơn", ar_AE: "مستوى رهان أقل", hi_IN: "कम दांव स्तर",
+                th_TH: "ระดับเดิมพันต่ำลง", ja_JP: "ベットレベルを下げる", ko_KR: "베팅 단계 낮추기", zh_CN: "降低投注档位",
+                fil_PH: "Mas mababang antas ng taya", ur_PK: "کم شرط کی سطح", fa_IR: "سطح شرط پایین‌تر", ms_MY: "Tahap pertaruhan lebih rendah",
+                ka_GE: "დაბალი ფსონის დონე", hy_AM: "Ցածր խաղադրույքի մակարդակ");
+
+            Row("slot.key_level_up",
+                en_US: "Higher bet level", ru_RU: "Уровень ставки выше", fr_FR: "Niveau de mise supérieur", bn_BD: "উচ্চ বাজি স্তর",
+                de_DE: "Höhere Stufe", es_ES: "Nivel de apuesta superior", id_ID: "Level taruhan lebih tinggi", pt_PT: "Nível de aposta acima",
+                tr_TR: "Daha yüksek bahis seviyesi", vi_VN: "Mức cược cao hơn", ar_AE: "مستوى رهان أعلى", hi_IN: "उच्च दांव स्तर",
+                th_TH: "ระดับเดิมพันสูงขึ้น", ja_JP: "ベットレベルを上げる", ko_KR: "베팅 단계 높이기", zh_CN: "提高投注档位",
+                fil_PH: "Mas mataas na antas ng taya", ur_PK: "زیادہ شرط کی سطح", fa_IR: "سطح شرط بالاتر", ms_MY: "Tahap pertaruhan lebih tinggi",
+                ka_GE: "მაღალი ფსონის დონე", hy_AM: "Բարձր խաղադրույքի մակարդակ");
+
+            Row("slot.all_in",
+                en_US: "All in?", ru_RU: "Ва-банк?", fr_FR: "Tapis ?", bn_BD: "সব বাজি?",
+                de_DE: "Alles setzen?", es_ES: "¿Todo?", id_ID: "Semua?", pt_PT: "Tudo?",
+                tr_TR: "Hepsi mi?", vi_VN: "Cược tất cả?", ar_AE: "الكل؟", hi_IN: "सब कुछ?",
+                th_TH: "หมดหน้าตัก?", ja_JP: "オールイン？", ko_KR: "올인?", zh_CN: "全部押上？",
+                fil_PH: "Lahat na?", ur_PK: "سب کچھ؟", fa_IR: "همه؟", ms_MY: "Semua?",
+                ka_GE: "ვა-ბანკი?", hy_AM: "Ամբողջը՞");
+
+            Row("slot.yes",
+                en_US: "Yes", ru_RU: "Да", fr_FR: "Oui", bn_BD: "হ্যাঁ",
+                de_DE: "Ja", es_ES: "Sí", id_ID: "Ya", pt_PT: "Sim",
+                tr_TR: "Evet", vi_VN: "Có", ar_AE: "نعم", hi_IN: "हाँ",
+                th_TH: "ใช่", ja_JP: "はい", ko_KR: "예", zh_CN: "是",
+                fil_PH: "Oo", ur_PK: "ہاں", fa_IR: "بله", ms_MY: "Ya",
+                ka_GE: "კი", hy_AM: "Այո");
+
+            Row("slot.no",
+                en_US: "No", ru_RU: "Нет", fr_FR: "Non", bn_BD: "না",
+                de_DE: "Nein", es_ES: "No", id_ID: "Tidak", pt_PT: "Não",
+                tr_TR: "Hayır", vi_VN: "Không", ar_AE: "لا", hi_IN: "नहीं",
+                th_TH: "ไม่", ja_JP: "いいえ", ko_KR: "아니요", zh_CN: "否",
+                fil_PH: "Hindi", ur_PK: "نہیں", fa_IR: "خیر", ms_MY: "Tidak",
+                ka_GE: "არა", hy_AM: "Ոչ");
+
+            Row("slot.free_spins",
+                en_US: "Free spins", ru_RU: "Фриспины", fr_FR: "Free spins", bn_BD: "ফ্রিস্পিন",
+                de_DE: "Freispiele", es_ES: "Giros gratis", id_ID: "Putaran gratis", pt_PT: "Rodadas grátis",
+                tr_TR: "Ücretsiz döndürmeler", vi_VN: "Vòng quay miễn phí", ar_AE: "دورات مجانية", hi_IN: "फ्री स्पिन",
+                th_TH: "ฟรีสปิน", ja_JP: "フリースピン", ko_KR: "무료 스핀", zh_CN: "免费旋转",
+                fil_PH: "Libreng spin", ur_PK: "مفت اسپنز", fa_IR: "چرخش رایگان", ms_MY: "Putaran percuma",
+                ka_GE: "უფასო ტრიალები", hy_AM: "Անվճար պտույտներ");
+
+            Row("slot.fs_assigned",
+                en_US: "You have free spins to play", ru_RU: "У вас есть фриспины", fr_FR: "Vous avez des free spins à jouer", bn_BD: "আপনার খেলার জন্য ফ্রিস্পিন আছে",
+                de_DE: "Du hast Freispiele", es_ES: "Tienes giros gratis para jugar", id_ID: "Anda punya putaran gratis", pt_PT: "Tens rodadas grátis para jogar",
+                tr_TR: "Oynayabileceğiniz ücretsiz döndürmeler var", vi_VN: "Bạn có vòng quay miễn phí", ar_AE: "لديك دورات مجانية للعب", hi_IN: "आपके पास खेलने के लिए फ्री स्पिन हैं",
+                th_TH: "คุณมีฟรีสปินให้เล่น", ja_JP: "フリースピンがあります", ko_KR: "사용할 수 있는 무료 스핀이 있습니다", zh_CN: "您有免费旋转可用",
+                fil_PH: "May libreng spin ka", ur_PK: "آپ کے پاس کھیلنے کے لیے مفت اسپنز ہیں", fa_IR: "شما چرخش رایگان دارید", ms_MY: "Anda ada putaran percuma",
+                ka_GE: "თქვენ გაქვთ უფასო ტრიალები", hy_AM: "Դուք ունեք անվճար պտույտներ");
+
+            Row("slot.fs_until",
+                en_US: "Valid until {0}", ru_RU: "Действуют до {0}", fr_FR: "Valables jusqu'au {0}", bn_BD: "{0} পর্যন্ত বৈধ",
+                de_DE: "Gültig bis {0}", es_ES: "Válidos hasta {0}", id_ID: "Berlaku hingga {0}", pt_PT: "Válidas até {0}",
+                tr_TR: "{0} tarihine kadar geçerli", vi_VN: "Có hiệu lực đến {0}", ar_AE: "صالحة حتى {0}", hi_IN: "{0} तक मान्य",
+                th_TH: "ใช้ได้ถึง {0}", ja_JP: "{0} まで有効", ko_KR: "{0}까지 유효", zh_CN: "有效期至 {0}",
+                fil_PH: "May bisa hanggang {0}", ur_PK: "{0} تک کارآمد", fa_IR: "معتبر تا {0}", ms_MY: "Sah sehingga {0}",
+                ka_GE: "მოქმედებს {0}-მდე", hy_AM: "Վավեր է մինչև {0}");
+
+            Row("slot.skip",
+                en_US: "Skip", ru_RU: "Пропустить", fr_FR: "Passer", bn_BD: "এড়িয়ে যান",
+                de_DE: "Überspringen", es_ES: "Omitir", id_ID: "Lewati", pt_PT: "Ignorar",
+                tr_TR: "Atla", vi_VN: "Bỏ qua", ar_AE: "تخطّي", hi_IN: "छोड़ें",
+                th_TH: "ข้าม", ja_JP: "スキップ", ko_KR: "건너뛰기", zh_CN: "跳过",
+                fil_PH: "Laktawan", ur_PK: "چھوڑیں", fa_IR: "رد کردن", ms_MY: "Langkau",
+                ka_GE: "გამოტოვება", hy_AM: "Բաց թողնել");
+
+            Row("slot.fs_over",
+                en_US: "Free spins are over", ru_RU: "Фриспины закончились", fr_FR: "Free spins terminés", bn_BD: "ফ্রিস্পিন শেষ",
+                de_DE: "Freispiele beendet", es_ES: "Se acabaron los giros gratis", id_ID: "Putaran gratis selesai", pt_PT: "As rodadas grátis acabaram",
+                tr_TR: "Ücretsiz döndürmeler bitti", vi_VN: "Đã hết vòng quay miễn phí", ar_AE: "انتهت الدورات المجانية", hi_IN: "फ्री स्पिन समाप्त",
+                th_TH: "ฟรีสปินหมดแล้ว", ja_JP: "フリースピン終了", ko_KR: "무료 스핀 종료", zh_CN: "免费旋转已结束",
+                fil_PH: "Tapos na ang libreng spin", ur_PK: "مفت اسپنز ختم ہو گئے", fa_IR: "چرخش‌های رایگان تمام شد", ms_MY: "Putaran percuma tamat",
+                ka_GE: "უფასო ტრიალები დასრულდა", hy_AM: "Անվճար պտույտներն ավարտվեցին");
+
+            Row("slot.fs_total",
+                en_US: "Total win", ru_RU: "Общий выигрыш", fr_FR: "Gain total", bn_BD: "মোট জয়",
+                de_DE: "Gesamtgewinn", es_ES: "Ganancia total", id_ID: "Total kemenangan", pt_PT: "Prémio total",
+                tr_TR: "Toplam kazanç", vi_VN: "Tổng thắng", ar_AE: "إجمالي الربح", hi_IN: "कुल जीत",
+                th_TH: "ชนะรวม", ja_JP: "合計の勝ち", ko_KR: "총 당첨금", zh_CN: "总赢奖",
+                fil_PH: "Kabuuang panalo", ur_PK: "کل جیت", fa_IR: "مجموع برد", ms_MY: "Jumlah kemenangan",
+                ka_GE: "ჯამური მოგება", hy_AM: "Ընդհանուր շահում");
+
+            Row("slot.ok",
+                en_US: "OK", ru_RU: "ОК", fr_FR: "OK", bn_BD: "ঠিক আছে",
+                de_DE: "OK", es_ES: "Aceptar", id_ID: "OK", pt_PT: "OK",
+                tr_TR: "Tamam", vi_VN: "OK", ar_AE: "حسنًا", hi_IN: "ठीक है",
+                th_TH: "ตกลง", ja_JP: "OK", ko_KR: "확인", zh_CN: "确定",
+                fil_PH: "OK", ur_PK: "ٹھیک ہے", fa_IR: "باشه", ms_MY: "OK",
+                ka_GE: "კარგი", hy_AM: "Լավ");
+
+            Row("slot.fs_gone",
+                en_US: "Your free spins are no longer available", ru_RU: "Ваши фриспины больше недоступны", fr_FR: "Vos free spins ne sont plus disponibles", bn_BD: "আপনার ফ্রিস্পিন আর উপলব্ধ নেই",
+                de_DE: "Deine Freispiele sind nicht mehr verfügbar", es_ES: "Tus giros gratis ya no están disponibles", id_ID: "Putaran gratis Anda sudah tidak tersedia", pt_PT: "As tuas rodadas grátis já não estão disponíveis",
+                tr_TR: "Ücretsiz döndürmeleriniz artık kullanılamıyor", vi_VN: "Vòng quay miễn phí của bạn không còn", ar_AE: "لم تعد دوراتك المجانية متاحة", hi_IN: "आपके फ्री स्पिन अब उपलब्ध नहीं हैं",
+                th_TH: "ฟรีสปินของคุณใช้ไม่ได้แล้ว", ja_JP: "フリースピンは利用できなくなりました", ko_KR: "무료 스핀을 더 이상 사용할 수 없습니다", zh_CN: "您的免费旋转已不可用",
+                fil_PH: "Hindi na magagamit ang iyong libreng spin", ur_PK: "آپ کے مفت اسپنز اب دستیاب نہیں", fa_IR: "چرخش‌های رایگان شما دیگر در دسترس نیست", ms_MY: "Putaran percuma anda tidak lagi tersedia",
+                ka_GE: "თქვენი უფასო ტრიალები აღარ არის ხელმისაწვდომი", hy_AM: "Ձեր անվճար պտույտներն այլևս հասանելի չեն");
+
+            Row("slot.fs_battle",
+                en_US: "You have battle free spins", ru_RU: "У вас есть боевые фриспины", fr_FR: "Vous avez des free spins de bataille", bn_BD: "আপনার ব্যাটল ফ্রিস্পিন আছে",
+                de_DE: "Du hast Battle-Freispiele", es_ES: "Tienes giros gratis de batalla", id_ID: "Anda punya putaran gratis pertarungan", pt_PT: "Tens rodadas grátis de batalha",
+                tr_TR: "Savaş ücretsiz döndürmeleriniz var", vi_VN: "Bạn có vòng quay miễn phí từ trận đấu", ar_AE: "لديك دورات مجانية للمعركة", hi_IN: "आपके पास बैटल फ्री स्पिन हैं",
+                th_TH: "คุณมีฟรีสปินจากการต่อสู้", ja_JP: "バトルのフリースピンがあります", ko_KR: "배틀 무료 스핀이 있습니다", zh_CN: "您有对战免费旋转",
+                fil_PH: "May libreng spin ka sa laban", ur_PK: "آپ کے پاس مقابلے کے مفت اسپنز ہیں", fa_IR: "شما چرخش رایگان نبرد دارید", ms_MY: "Anda ada putaran percuma pertempuran",
+                ka_GE: "თქვენ გაქვთ ბრძოლის უფასო ტრიალები", hy_AM: "Դուք ունեք մարտի անվճար պտույտներ");
+
+            Row("slot.auto",
+                en_US: "Auto", ru_RU: "Авто", fr_FR: "Auto", bn_BD: "অটো",
+                de_DE: "Auto", es_ES: "Auto", id_ID: "Otomatis", pt_PT: "Auto",
+                tr_TR: "Oto", vi_VN: "Tự động", ar_AE: "تلقائي", hi_IN: "ऑटो",
+                th_TH: "ออโต้", ja_JP: "オート", ko_KR: "자동", zh_CN: "自动",
+                fil_PH: "Auto", ur_PK: "آٹو", fa_IR: "خودکار", ms_MY: "Auto",
+                ka_GE: "ავტო", hy_AM: "Ավտո");
+
+            Row("slot.auto_start",
+                en_US: "Start auto", ru_RU: "Запустить авто", fr_FR: "Lancer l'auto", bn_BD: "অটো চালু করুন",
+                de_DE: "Auto starten", es_ES: "Iniciar auto", id_ID: "Mulai otomatis", pt_PT: "Iniciar auto",
+                tr_TR: "Otomatiği başlat", vi_VN: "Bắt đầu tự động", ar_AE: "بدء التلقائي", hi_IN: "ऑटो शुरू करें",
+                th_TH: "เริ่มออโต้", ja_JP: "オート開始", ko_KR: "자동 시작", zh_CN: "开始自动",
+                fil_PH: "Simulan ang auto", ur_PK: "آٹو شروع کریں", fa_IR: "شروع خودکار", ms_MY: "Mula auto",
+                ka_GE: "ავტოს დაწყება", hy_AM: "Սկսել ավտոն");
+
+            Row("slot.stop",
+                en_US: "Stop", ru_RU: "Стоп", fr_FR: "Arrêt", bn_BD: "থামান",
+                de_DE: "Stopp", es_ES: "Parar", id_ID: "Berhenti", pt_PT: "Parar",
+                tr_TR: "Durdur", vi_VN: "Dừng", ar_AE: "إيقاف", hi_IN: "रोकें",
+                th_TH: "หยุด", ja_JP: "停止", ko_KR: "정지", zh_CN: "停止",
+                fil_PH: "Ihinto", ur_PK: "روکیں", fa_IR: "توقف", ms_MY: "Henti",
+                ka_GE: "შეჩერება", hy_AM: "Կանգ");
+
+            Row("slot.loss",
+                en_US: "Loss", ru_RU: "Проигрыш", fr_FR: "Perte", bn_BD: "পরাজয়",
+                de_DE: "Verlust", es_ES: "Pérdida", id_ID: "Kalah", pt_PT: "Perda",
+                tr_TR: "Kayıp", vi_VN: "Thua", ar_AE: "خسارة", hi_IN: "हार",
+                th_TH: "แพ้", ja_JP: "負け", ko_KR: "패배", zh_CN: "输",
+                fil_PH: "Talo", ur_PK: "ہار", fa_IR: "باخت", ms_MY: "Kalah",
+                ka_GE: "წაგება", hy_AM: "Պարտություն");
+
+            Row("slot.win",
+                en_US: "Win", ru_RU: "Выигрыш", fr_FR: "Gain", bn_BD: "জয়",
+                de_DE: "Gewinn", es_ES: "Ganancia", id_ID: "Menang", pt_PT: "Ganho",
+                tr_TR: "Kazanç", vi_VN: "Thắng", ar_AE: "ربح", hi_IN: "जीत",
+                th_TH: "ชนะ", ja_JP: "勝ち", ko_KR: "승리", zh_CN: "赢",
+                fil_PH: "Panalo", ur_PK: "جیت", fa_IR: "برد", ms_MY: "Menang",
+                ka_GE: "მოგება", hy_AM: "Շահում");
+
+            Row("slot.reset",
+                en_US: "Reset", ru_RU: "Сброс", fr_FR: "Initiale", bn_BD: "রিসেট",
+                de_DE: "Zurück", es_ES: "Inicial", id_ID: "Awal", pt_PT: "Inicial",
+                tr_TR: "Sıfırla", vi_VN: "Đặt lại", ar_AE: "إعادة", hi_IN: "रीसेट",
+                th_TH: "รีเซ็ต", ja_JP: "リセット", ko_KR: "초기화", zh_CN: "重置",
+                fil_PH: "I-reset", ur_PK: "ری سیٹ", fa_IR: "بازنشانی", ms_MY: "Semula",
+                ka_GE: "საწყისი", hy_AM: "Սկզբնական");
+
+            Row("slot.every",
+                en_US: "Every", ru_RU: "Каждый", fr_FR: "Tous les", bn_BD: "প্রতি",
+                de_DE: "Alle", es_ES: "Cada", id_ID: "Setiap", pt_PT: "Cada",
+                tr_TR: "Her", vi_VN: "Mỗi", ar_AE: "كل", hi_IN: "हर",
+                th_TH: "ทุก", ja_JP: "毎", ko_KR: "매", zh_CN: "每",
+                fil_PH: "Bawat", ur_PK: "ہر", fa_IR: "هر", ms_MY: "Setiap",
+                ka_GE: "ყოველი", hy_AM: "Ամեն");
+
+            Row("slot.streak",
+                en_US: "Streak", ru_RU: "Серия", fr_FR: "Série", bn_BD: "পরপর",
+                de_DE: "In Folge", es_ES: "Seguidas", id_ID: "Beruntun", pt_PT: "Seguidas",
+                tr_TR: "Üst üste", vi_VN: "Liên tiếp", ar_AE: "متتالية", hi_IN: "लगातार",
+                th_TH: "ติดต่อกัน", ja_JP: "連続", ko_KR: "연속", zh_CN: "连续",
+                fil_PH: "Sunod-sunod", ur_PK: "مسلسل", fa_IR: "پیاپی", ms_MY: "Berturut",
+                ka_GE: "ზედიზედ", hy_AM: "Անընդմեջ");
+
+            Row("slot.stop_if",
+                en_US: "Stop if", ru_RU: "Остановить, если", fr_FR: "Arrêter si", bn_BD: "থামান যদি",
+                de_DE: "Stoppen, wenn", es_ES: "Parar si", id_ID: "Berhenti jika", pt_PT: "Parar se",
+                tr_TR: "Şu durumda durdur", vi_VN: "Dừng nếu", ar_AE: "إيقاف إذا", hi_IN: "रोकें यदि",
+                th_TH: "หยุดเมื่อ", ja_JP: "停止条件", ko_KR: "정지 조건", zh_CN: "停止条件",
+                fil_PH: "Ihinto kung", ur_PK: "روکیں اگر", fa_IR: "توقف اگر", ms_MY: "Henti jika",
+                ka_GE: "შეჩერდეს, თუ", hy_AM: "Կանգնել, եթե");
+
+            Row("slot.balance_under",
+                en_US: "Balance under", ru_RU: "Баланс меньше", fr_FR: "Solde inférieur à", bn_BD: "ব্যালেন্স এর নিচে",
+                de_DE: "Guthaben unter", es_ES: "Saldo por debajo de", id_ID: "Saldo di bawah", pt_PT: "Saldo abaixo de",
+                tr_TR: "Bakiye altında", vi_VN: "Số dư dưới", ar_AE: "الرصيد أقل من", hi_IN: "शेष इससे कम",
+                th_TH: "ยอดคงเหลือต่ำกว่า", ja_JP: "残高が下回る", ko_KR: "잔액 미만", zh_CN: "余额低于",
+                fil_PH: "Balanse mas mababa sa", ur_PK: "بیلنس اس سے کم", fa_IR: "موجودی کمتر از", ms_MY: "Baki di bawah",
+                ka_GE: "ბალანსი ნაკლებია", hy_AM: "Մնացորդը պակաս է");
+
+            Row("slot.balance_over",
+                en_US: "Balance over", ru_RU: "Баланс больше", fr_FR: "Solde supérieur à", bn_BD: "ব্যালেন্স এর উপরে",
+                de_DE: "Guthaben über", es_ES: "Saldo por encima de", id_ID: "Saldo di atas", pt_PT: "Saldo acima de",
+                tr_TR: "Bakiye üstünde", vi_VN: "Số dư trên", ar_AE: "الرصيد أكثر من", hi_IN: "शेष इससे अधिक",
+                th_TH: "ยอดคงเหลือสูงกว่า", ja_JP: "残高が上回る", ko_KR: "잔액 초과", zh_CN: "余额高于",
+                fil_PH: "Balanse mas mataas sa", ur_PK: "بیلنس اس سے زیادہ", fa_IR: "موجودی بیشتر از", ms_MY: "Baki di atas",
+                ka_GE: "ბალანსი მეტია", hy_AM: "Մնացորդը գերազանցում է");
+
+            Row("slot.bet_over",
+                en_US: "Bet over", ru_RU: "Ставка больше", fr_FR: "Mise supérieure à", bn_BD: "বাজি এর উপরে",
+                de_DE: "Einsatz über", es_ES: "Apuesta superior a", id_ID: "Taruhan di atas", pt_PT: "Aposta acima de",
+                tr_TR: "Bahis üstünde", vi_VN: "Cược trên", ar_AE: "الرهان أكثر من", hi_IN: "दांव इससे अधिक",
+                th_TH: "เดิมพันสูงกว่า", ja_JP: "ベット額が上回る", ko_KR: "베팅 금액 초과", zh_CN: "投注高于",
+                fil_PH: "Taya mas mataas sa", ur_PK: "شرط اس سے زیادہ", fa_IR: "شرط بیشتر از", ms_MY: "Pertaruhan di atas",
+                ka_GE: "ფსონი მეტია", hy_AM: "Խաղադրույքը գերազանցում է");
+
+            Row("slot.bets",
+                en_US: "Number of bets", ru_RU: "Количество ставок", fr_FR: "Nombre de mises", bn_BD: "বাজির সংখ্যা",
+                de_DE: "Anzahl der Einsätze", es_ES: "Número de apuestas", id_ID: "Jumlah taruhan", pt_PT: "Número de apostas",
+                tr_TR: "Bahis sayısı", vi_VN: "Số lần cược", ar_AE: "عدد الرهانات", hi_IN: "दांवों की संख्या",
+                th_TH: "จำนวนครั้งที่เดิมพัน", ja_JP: "ベット回数", ko_KR: "베팅 횟수", zh_CN: "投注次数",
+                fil_PH: "Bilang ng taya", ur_PK: "شرطوں کی تعداد", fa_IR: "تعداد شرط‌ها", ms_MY: "Bilangan pertaruhan",
+                ka_GE: "ფსონების რაოდენობა", hy_AM: "Խաղադրույքների քանակը");
+
+            Row("slot.auto_stopped",
+                en_US: "Auto stopped: {0}", ru_RU: "Авто остановлено: {0}", fr_FR: "Auto arrêté : {0}", bn_BD: "অটো থেমেছে: {0}",
+                de_DE: "Auto gestoppt: {0}", es_ES: "Auto detenido: {0}", id_ID: "Otomatis berhenti: {0}", pt_PT: "Auto parado: {0}",
+                tr_TR: "Otomatik durdu: {0}", vi_VN: "Đã dừng tự động: {0}", ar_AE: "توقف التلقائي: {0}", hi_IN: "ऑटो रुका: {0}",
+                th_TH: "ออโต้หยุดแล้ว: {0}", ja_JP: "オート停止: {0}", ko_KR: "자동 정지: {0}", zh_CN: "自动已停止：{0}",
+                fil_PH: "Huminto ang auto: {0}", ur_PK: "آٹو رک گیا: {0}", fa_IR: "خودکار متوقف شد: {0}", ms_MY: "Auto dihentikan: {0}",
+                ka_GE: "ავტო შეჩერდა: {0}", hy_AM: "Ավտոն կանգնեց՝ {0}");
+
+            Row("slot.no_funds",
+                en_US: "Insufficient funds", ru_RU: "Недостаточно средств", fr_FR: "Fonds insuffisants", bn_BD: "পর্যাপ্ত তহবিল নেই",
+                de_DE: "Unzureichendes Guthaben", es_ES: "Fondos insuficientes", id_ID: "Dana tidak cukup", pt_PT: "Fundos insuficientes",
+                tr_TR: "Yetersiz bakiye", vi_VN: "Không đủ số dư", ar_AE: "رصيد غير كافٍ", hi_IN: "अपर्याप्त शेष",
+                th_TH: "ยอดเงินไม่พอ", ja_JP: "残高不足", ko_KR: "잔액 부족", zh_CN: "余额不足",
+                fil_PH: "Kulang ang pondo", ur_PK: "ناکافی بیلنس", fa_IR: "موجودی ناکافی", ms_MY: "Dana tidak mencukupi",
+                ka_GE: "არასაკმარისი თანხა", hy_AM: "Անբավարար միջոցներ");
+
+            Row("slot.balance",
+                en_US: "Balance", ru_RU: "Баланс", fr_FR: "Solde", bn_BD: "ব্যালেন্স",
+                de_DE: "Guthaben", es_ES: "Saldo", id_ID: "Saldo", pt_PT: "Saldo",
+                tr_TR: "Bakiye", vi_VN: "Số dư", ar_AE: "الرصيد", hi_IN: "शेष",
+                th_TH: "ยอดคงเหลือ", ja_JP: "残高", ko_KR: "잔액", zh_CN: "余额",
+                fil_PH: "Balanse", ur_PK: "بیلنس", fa_IR: "موجودی", ms_MY: "Baki",
+                ka_GE: "ბალანსი", hy_AM: "Մնացորդ");
+
+            Row("slot.bet_levels",
+                en_US: "Bet levels", ru_RU: "Уровни ставок", fr_FR: "Niveaux de mise", bn_BD: "বাজির স্তর",
+                de_DE: "Einsatzstufen", es_ES: "Niveles de apuesta", id_ID: "Level taruhan", pt_PT: "Níveis de aposta",
+                tr_TR: "Bahis seviyeleri", vi_VN: "Mức cược", ar_AE: "مستويات الرهان", hi_IN: "दांव स्तर",
+                th_TH: "ระดับเดิมพัน", ja_JP: "ベットレベル", ko_KR: "베팅 단계", zh_CN: "投注档位",
+                fil_PH: "Mga antas ng taya", ur_PK: "شرط کی سطحیں", fa_IR: "سطوح شرط", ms_MY: "Tahap pertaruhan",
+                ka_GE: "ფსონის დონეები", hy_AM: "Խաղադրույքի մակարդակներ");
+
+            Row("slot.simple",
+                en_US: "Simple", ru_RU: "Простой", fr_FR: "Simple", bn_BD: "সাধারণ",
+                de_DE: "Einfach", es_ES: "Simple", id_ID: "Sederhana", pt_PT: "Simples",
+                tr_TR: "Basit", vi_VN: "Đơn giản", ar_AE: "بسيط", hi_IN: "सरल",
+                th_TH: "แบบง่าย", ja_JP: "シンプル", ko_KR: "간단", zh_CN: "简单",
+                fil_PH: "Simple", ur_PK: "سادہ", fa_IR: "ساده", ms_MY: "Ringkas",
+                ka_GE: "მარტივი", hy_AM: "Պարզ");
+
+            Row("slot.advanced",
+                en_US: "Advanced", ru_RU: "Расширенный", fr_FR: "Avancé", bn_BD: "উন্নত",
+                de_DE: "Erweitert", es_ES: "Avanzado", id_ID: "Lanjutan", pt_PT: "Avançado",
+                tr_TR: "Gelişmiş", vi_VN: "Nâng cao", ar_AE: "متقدم", hi_IN: "उन्नत",
+                th_TH: "ขั้นสูง", ja_JP: "詳細", ko_KR: "고급", zh_CN: "高级",
+                fil_PH: "Advanced", ur_PK: "ایڈوانس", fa_IR: "پیشرفته", ms_MY: "Lanjutan",
+                ka_GE: "გაფართოებული", hy_AM: "Ընդլայնված");
+
+            Row("slot.rounds",
+                en_US: "Number of rounds", ru_RU: "Количество раундов", fr_FR: "Nombre de tours", bn_BD: "রাউন্ড সংখ্যা",
+                de_DE: "Anzahl der Runden", es_ES: "Número de rondas", id_ID: "Jumlah putaran", pt_PT: "Número de rondas",
+                tr_TR: "Tur sayısı", vi_VN: "Số vòng", ar_AE: "عدد الجولات", hi_IN: "राउंड की संख्या",
+                th_TH: "จำนวนรอบ", ja_JP: "ラウンド数", ko_KR: "라운드 수", zh_CN: "回合数",
+                fil_PH: "Bilang ng round", ur_PK: "راؤنڈز کی تعداد", fa_IR: "تعداد دور", ms_MY: "Bilangan pusingan",
+                ka_GE: "რაუნდების რაოდენობა", hy_AM: "Ռաունդների քանակը");
+
+            Row("slot.menu",
+                en_US: "Menu", ru_RU: "Меню", fr_FR: "Menu", bn_BD: "মেনু",
+                de_DE: "Menü", es_ES: "Menú", id_ID: "Menu", pt_PT: "Menu",
+                tr_TR: "Menü", vi_VN: "Trình đơn", ar_AE: "القائمة", hi_IN: "मेन्यू",
+                th_TH: "เมนู", ja_JP: "メニュー", ko_KR: "메뉴", zh_CN: "菜单",
+                fil_PH: "Menu", ur_PK: "مینو", fa_IR: "منو", ms_MY: "Menu",
+                ka_GE: "მენიუ", hy_AM: "Ցանկ");
         }
 
         /// <summary>Every key the package ships, in the order they are written above.</summary>
