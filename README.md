@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.122. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.123. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -101,7 +101,7 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| **1.0.122** — current | Slot Layout |
+| 1.0.122 | Slot Layout |
 | 1.0.121 | Ui Navbar, Translations |
 | 1.0.120 | Window, Ripple |
 | 1.0.118 | Ui History |
