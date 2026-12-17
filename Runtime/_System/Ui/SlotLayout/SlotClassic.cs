@@ -38,6 +38,11 @@ namespace FlappyTemplate
 
         public static void Fade(RoundedBox box)
         {
+            // Older scenes can carry a second divider as a prefab override.
+            var oldRule = UiWindowParts.Find<RoundedBox>(box.transform.parent, "Divider Right");
+            if (oldRule != null && oldRule.gameObject.activeSelf)
+                oldRule.gameObject.SetActive(false);
+
             // Same four stops as the Classic preview, from the bottom edge upward.
             UiSlotParts.Pill(box, new Color32(6, 6, 9, 255), 0f);
             var gradient = new Gradient();

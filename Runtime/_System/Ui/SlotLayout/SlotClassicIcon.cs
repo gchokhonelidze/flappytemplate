@@ -5,6 +5,7 @@ namespace FlappyTemplate
 {
     // Vector icons in the same 48-unit square at every canvas scale.
     [AddComponentMenu("")]
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class SlotClassicIcon : MaskableGraphic
     {
         internal enum Kind { Spin, Auto, Less, More }
@@ -14,6 +15,8 @@ namespace FlappyTemplate
         internal static void Draw(Button key, Kind shape, float span, Color ink, float offset = 0f)
         {
             var rect = UiWindowParts.Rect(key.transform, "Classic Icon");
+            // RequireComponent covers newly added icons. Older saved instances need repair too.
+            UiSlotParts.Need<CanvasRenderer>(rect.gameObject);
             var icon = UiSlotParts.Need<SlotClassicIcon>(rect.gameObject);
             icon.raycastTarget = false;
             icon.color = ink;

@@ -1427,8 +1427,10 @@ namespace FlappyTemplate
                 float line = y + 10f * scale;
                 float column = width / 3f;
                 float keys = line + 76f * scale;
-                Zone(balanceZone, left, line, (column - 4f) * scale, 42f * scale);
-                Zone(winZone, left + (column * 2f + 4f) * scale, line, (column - 4f) * scale, 42f * scale);
+                // Leave a clear gap even when all three amounts fill their columns.
+                const float gap = 10f;
+                Zone(balanceZone, left, line, (column - gap) * scale, 42f * scale);
+                Zone(winZone, left + (column * 2f + gap) * scale, line, (column - gap) * scale, 42f * scale);
                 Zone(betZone, left, line, width * scale, 132f * scale);
                 Zone(menuZone, left + (width * .10f - 22f) * scale, keys, 44f * scale, 44f * scale);
                 Zone(autoZone, left + (width * .90f - 22f) * scale, keys - 3f * scale, 44f * scale, 50f * scale);

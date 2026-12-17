@@ -28,12 +28,12 @@ Demo**. It plays with no token and no connection.
 
 Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.125. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.126. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
 
 ## The arrangements
 
-Classic uses round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade reaches 64.4% opacity at the bottom. There is no top strip. The stage fills the space above the controls. On wide screens the amount columns grow to accommodate longer values. On upright phones they share a row. TextMeshPro reduces the type size when space runs out.
+Classic uses round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade reaches 64.4% opacity at the bottom. Classic hides the top strip and any old divider saved with the scene. The spin, Auto and level icons add their own CanvasRenderer when needed. The stage fills the space above the controls. On wide screens the amount columns grow to accommodate longer values. On upright phones they share a row. TextMeshPro reduces the type size when space runs out.
 
 ```
 Wide or landscape
