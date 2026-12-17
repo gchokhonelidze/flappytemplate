@@ -147,7 +147,12 @@ namespace FlappyTemplate
         [Tooltip("Pictures in place of the drawn glyphs, in their own colours.")]
         public List<SlotNavIcon> NavIcons = new List<SlotNavIcon>();
 
-        /// <summary>The plain charcoal and green one a layout without a skin is drawn in.</summary>
+        internal bool Classic => this == fallback;
+        internal static readonly Color Silver = Hex(0xe1e4eb);
+        internal static readonly Color Popover = Hex(0x191a1e);
+        internal static readonly Color Raised = Hex(0x2f3036);
+
+        /// <summary>Classic is the built-in look. An assigned skin keeps its own art and layout.</summary>
         public static UiSlotSkin Default
         {
             get
@@ -155,8 +160,18 @@ namespace FlappyTemplate
                 if (fallback == null)
                 {
                     fallback = CreateInstance<UiSlotSkin>();
-                    fallback.name = "Default Slot Skin";
+                    fallback.name = "Classic";
                     fallback.hideFlags = HideFlags.HideAndDontSave;
+                    fallback.BottomBar = UiSlotParts.Bare(Color.white, 0f);
+                    fallback.Play = new SlotFace(Hex(0x202126), Silver, 48f, 3f, Silver);
+                    fallback.FreeSpin = new SlotFace(Hex(0x202126), Silver, 48f, 2f, Silver);
+                    fallback.Stop = new SlotFace(Hex(0x202126), Silver, 48f, 3f, Silver);
+                    fallback.AutoOn = UiSlotParts.Bare(Silver, 24f);
+                    fallback.NavBar = new SlotFace(Popover, Silver, 18f);
+                    fallback.NavActive = Color.Lerp(Popover, Silver, 0.14f);
+                    fallback.Win = Silver;
+                    fallback.Caption = Hex(0xe4e3e1);
+                    fallback.Balance = Color.white;
                 }
 
                 return fallback;

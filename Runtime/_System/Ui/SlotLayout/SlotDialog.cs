@@ -68,6 +68,7 @@ namespace FlappyTemplate
         public Question Asked => asked;
 
         public RectTransform Root => root;
+        public bool Classic { get; set; }
 
         public void Build(Transform parent)
         {
@@ -105,6 +106,12 @@ namespace FlappyTemplate
         public void Open(Question question)
         {
             Make();
+            if (Classic)
+            {
+                SlotClassic.Center(window);
+                figure.color = UiSlotSkin.Silver;
+                UiSlotParts.Pill(yes.GetComponent<RoundedBox>(), UiSlotSkin.Silver, 12f);
+            }
             asked = question;
             onYes = true;
             openedAt = Time.frameCount;

@@ -159,9 +159,7 @@
 <main>
 <header class="title"><h1>Slot Layout</h1></header>
 
-<p>The page of a slot game, the same in every one: the outcomes along the top, and one bar at the bottom with everything else — the menu, the balance, the bet, a big round Play, and Auto. The rest of the page is the game's. It arranges itself for a desktop, a phone held upright and a phone on its side.</p>
-
-<p><strong>A game changes what it looks like and never where anything is.</strong> A player who has played one game knows where everything is in the next. Colours, sprites, icons and the font are in a skin; positions and sizes are in the component, and there is no field for them.</p>
+<p>Classic is the default slot layout. Leave Skin empty to use it on the prefab or a layout created from code. Assigning a skin keeps the skinned layout and its outcomes strip.</p>
 
 <pre><code>layout.OnPlay.AddListener(amount =&gt;
 {
@@ -179,11 +177,20 @@ layout.EndRound(win);     // the reels have stopped</code></pre>
 
 <p><strong>GameObject → UI (Canvas) → FlappyBet → Slot Game</strong> puts everything a slot game's scene needs in it, and nothing it already has: <code>FlappyManager</code>, <code>FlappyCanvas</code>, <code>FlappySlot</code> — the canvas with this page on it — and an EventSystem. <strong>Slot Layout</strong> beside it is the page alone, for a canvas of the game's own, and <code>UiSlotLayout.Create</code> is the same from code. A working game to take apart is in the package's samples: <strong>Package Manager → FlappyBet Template → Samples → Slot Demo</strong>. It plays with no token and no connection.</p>
 
-<p>Put the game in <code>Stage</code>, the backdrop in <code>Background</code>, and a skin on the layout.</p>
+<p>Put the game in <code>Stage</code> and the backdrop in <code>Background</code>.</p>
 
-<p class="stamp">Describes package 1.0.122. Update this file with the code — and README.md beside it.</p>
+<p class="stamp">Describes package 1.0.125. Update this file with the code — and README.md beside it.</p>
 
 <h2 id="the-arrangements">The arrangements</h2>
+<p>Classic uses round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade reaches 64.4% opacity at the bottom. There is no top strip. The stage fills the space above the controls. On wide screens the amount columns grow to accommodate longer values. On upright phones they share a row. TextMeshPro reduces the type size when space runs out.</p>
+<pre>Wide or landscape
+Menu    Balance    Win    (−) Bet (+)    Auto    (Play)
+
+Upright phone
+Balance          Bet             Win
+Menu      (−)   (Play)    (+)   Auto</pre>
+<p>Menu, Bet and Auto open above the controls. Pick a level to set the stake and close the popover. Games without levels or with custom steppers keep the full bet editor. Auto retains its simple and advanced modes. The menu opens centered dialogs. Tall panels scroll without a visible scrollbar.</p>
+<h3>Assigned skins</h3>
 
 <p>Picked from the screen in page pixels, so the same screen is arranged the same way in every game.</p>
 
@@ -294,7 +301,7 @@ layout.EndRound(win);     // the reels have stopped</code></pre>
 
   <tr><th>On the bar</th><th>What it does</th></tr>
 
-  <tr><td>The arrows</td><td>The next level up or down. From an amount that is not a level, the nearest one that way.</td></tr>
+  <tr><td>Minus and plus, or arrows</td><td>The next level up or down. From an amount that is not a level, the nearest one that way.</td></tr>
 
   <tr><td>The amount</td><td>Opens the bet window.</td></tr>
 
@@ -302,7 +309,7 @@ layout.EndRound(win);     // the reels have stopped</code></pre>
 
 <table>
 
-  <tr><th>In the window</th><th>What it does</th></tr>
+  <tr><th>In the full bet editor</th><th>What it does</th></tr>
 
   <tr><td>The amount</td><td>Can be typed. A comma is read as a point, and it is kept inside the limits.</td></tr>
 
@@ -611,6 +618,9 @@ layout.AddHotkeyMark(turboPanel, KeyCode.T);               // and a mark for it<
   <tr><td><code>SlotBet.cs</code></td><td>The stake and its rules. Draws nothing.</td></tr>
 
   <tr><td><code>SlotBlocks.cs</code></td><td>The balance, the win, the bet, Play, Auto and the free spins' badge.</td></tr>
+  <tr><td><code>SlotClassic.cs</code></td><td>Classic colours, amounts, fade and centered dialogs.</td></tr>
+  <tr><td><code>SlotClassicIcon.cs</code></td><td>Vector spin, Auto and bet icons.</td></tr>
+  <tr><td><code>SlotPopover.cs</code></td><td>Bet and Auto placement, scaling and scrolling.</td></tr>
 
   <tr><td><code>SlotBetWindow.cs</code></td><td>The bet window.</td></tr>
   <tr><td><code>SlotKeyRing.cs</code></td><td>Tab and Enter in the menu and the windows.</td></tr>

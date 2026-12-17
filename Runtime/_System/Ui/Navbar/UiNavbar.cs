@@ -587,6 +587,9 @@ namespace FlappyTemplate
         /// them. There is no second press to close it, since the dialog covers the bar until it is closed.</summary>
         public void ShowHowToPlay() => HowToPlay.Show();
 
+        // Set only by the built-in slot page. Standalone navbars retain their own windows.
+        internal System.Action<UiWindow> BeforeOpen { get; set; }
+
         private void Toggle(UiWindow window)
         {
             if (window == null)
@@ -598,6 +601,7 @@ namespace FlappyTemplate
                 return;
             }
 
+            BeforeOpen?.Invoke(window);
             window.Open();
         }
 

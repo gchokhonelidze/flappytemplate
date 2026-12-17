@@ -68,6 +68,7 @@ namespace FlappyTemplate
         public bool IsOpen => window != null && window.IsOpen;
 
         public RectTransform Root => root;
+        public SlotPopover Popover { get; } = new SlotPopover();
 
         public void Build(Transform parent, SlotBet rules, IReadOnlyList<SlotStepper> settings, Action onMax)
         {
@@ -124,8 +125,11 @@ namespace FlappyTemplate
                 var choice = new SlotWindowLook.Choice();
                 choice.Build(content, "Level " + index.ToString(CultureInfo.InvariantCulture), () =>
                 {
-                    if (index < bet.Levels.Count)
-                        bet.Set(bet.Levels[index]);
+                    if (index >= bet.Levels.Count)
+                        return;
+                    bet.Set(bet.Levels[index]);
+                    if (QuickPick)
+                        Close();
                 });
                 levels.Add(choice);
             }
@@ -165,9 +169,12 @@ namespace FlappyTemplate
 
         // ------------------------------------------------------------------ opening
 
+        private bool QuickPick => Popover.Enabled && bet.Levels.Count > 0 && steppers.Count == 0;
+
         public void Open(string code)
         {
             Make();
+            Popover.Prepare(window);
             currency = (code ?? string.Empty).ToUpperInvariant();
             field.Suffix.text = currency;
             openedAt = Time.frameCount;
@@ -256,19 +263,26 @@ namespace FlappyTemplate
             float row = SlotWindowLook.ControlHeight;
             float y = 0f;
 
-            UiSlotParts.Place(half, 0f, y, HalfWidth, control);
-            field.Place(HalfWidth + Gap, y, inner - (HalfWidth + Gap) * 2f, control);
-            UiSlotParts.Place(twice, inner - HalfWidth, y, HalfWidth, control);
-            y += control + Gap;
+            bool quick = QuickPick;
+            foreach (var controlButton in new[] { half, twice, min, max, ok })
+                SlotWindowLook.Show(controlButton, !quick);
+            SlotWindowLook.Show(field.Well, !quick);
+            if (!quick)
+            {
+                UiSlotParts.Place(half, 0f, y, HalfWidth, control);
+                field.Place(HalfWidth + Gap, y, inner - (HalfWidth + Gap) * 2f, control);
+                UiSlotParts.Place(twice, inner - HalfWidth, y, HalfWidth, control);
+                y += control + Gap;
 
-            float each = (inner - Gap) * 0.5f;
-            UiSlotParts.Place(min, 0f, y, each, row);
-            UiSlotParts.Place(max, each + Gap, y, each, row);
-            y += row + SlotWindowLook.SectionGap;
+                float each = (inner - Gap) * 0.5f;
+                UiSlotParts.Place(min, 0f, y, each, row);
+                UiSlotParts.Place(max, each + Gap, y, each, row);
+                y += row + SlotWindowLook.SectionGap;
+            }
 
             bool any = bet.Levels.Count > 0;
-            SlotWindowLook.Show(levelsCaption, any);
-            if (any)
+            SlotWindowLook.Show(levelsCaption, any && !quick);
+            if (any && !quick)
             {
                 UiSlotParts.Place(levelsCaption, 0f, y, inner, CaptionHeight);
                 y += CaptionHeight + SlotWindowLook.CaptionGap;
@@ -285,6 +299,9 @@ namespace FlappyTemplate
 
             if (any)
                 y += Mathf.CeilToInt(bet.Levels.Count / (float)Across) * (row + Gap) - Gap + SlotWindowLook.SectionGap;
+
+            if (quick)
+                return y - SlotWindowLook.SectionGap;
 
             for (int i = 0; i < steps.Count; i++)
             {
@@ -338,8 +355,8 @@ namespace FlappyTemplate
 
             for (int i = 0; i < levels.Count && i < bet.Levels.Count; i++)
             {
-                levels[i].Text.text = SlotBet.Short(bet.Levels[i]);
-                levels[i].Paint(bet.Levels[i] == bet.Amount);
+                levels[i].Text.text = QuickPick ? SlotClassic.Figure(bet.Format(bet.Levels[i])) : SlotBet.Short(bet.Levels[i]);
+                levels[i].Paint(bet.Levels[i] == bet.Amount, Popover.Enabled);
             }
 
             SlotWindowLook.Enable(half, bet.CanLower);

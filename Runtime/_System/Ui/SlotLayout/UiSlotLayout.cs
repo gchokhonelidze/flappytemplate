@@ -101,7 +101,7 @@ namespace FlappyTemplate
 
         // ------------------------------------------------------------------ what a game sets
 
-        [Tooltip("What everything looks like. Empty is plain charcoal. Make one with Create > FlappyBet > Slot Skin.")]
+        [Tooltip("Leave empty for Classic with the silver accent and centered phone controls. Assign a Slot Skin for the skinned layout.")]
         [SerializeField]
         private UiSlotSkin skin;
 
@@ -276,6 +276,7 @@ namespace FlappyTemplate
         private readonly List<GameHistoryDto> heldRounds = new List<GameHistoryDto>();
 
         private decimal balance;
+        private decimal shownWin;
         private string currency;
         private string currencyImage;
 
@@ -569,7 +570,14 @@ namespace FlappyTemplate
         }
 
         /// <summary>What the last round won, between the balance and the bet. Nothing clears it.</summary>
-        public void ShowWin(decimal win) => winBlock?.Show(win > 0m ? Bet.Format(win) : string.Empty);
+        public void ShowWin(decimal win)
+        {
+            shownWin = System.Math.Max(0m, win);
+            string value = shownWin > 0m || (Skin.Classic && Bet.Ready) ? Bet.Format(shownWin) : string.Empty;
+            winBlock?.Show(Skin.Classic ? SlotClassic.Figure(value) : value);
+            if (Skin.Classic)
+                dirty = true;
+        }
 
         private void Release()
         {
@@ -1367,7 +1375,9 @@ namespace FlappyTemplate
             // In the editor a page drawn for a phone is a phone's page: there is no finger there to ask about.
             navbar.WithoutHotkeys = Application.isEditor && Phone;
 
-            if (Shape == ESlotShape.Stack)
+            if (Skin.Classic)
+                Classic(size, wanted);
+            else if (Shape == ESlotShape.Stack)
                 Stack(size, wanted, topHeight);
             else
                 Row(size, wanted, topHeight);
@@ -1397,6 +1407,69 @@ namespace FlappyTemplate
                 return page.x >= WideUpright ? ESlotShape.Row : ESlotShape.Stack;
 
             return page.y < ShortScreen ? ESlotShape.Side : ESlotShape.Row;
+        }
+
+        // Classic has one amount column per figure. Spend spare width on longer figures
+        // before asking TMP to fit them. The keys keep their tap areas.
+        private void Classic(Vector2 size, float wanted)
+        {
+            bool stack = Shape == ESlotShape.Stack;
+            float scale = Mathf.Min(wanted, Mathf.Min(size.x / (stack ? 320f : 560f),
+                size.y * (stack ? 0.30f / 150f : 0.20f / 100f)));
+            float available = size.x / scale - 16f;
+            float height = stack ? 150f : 100f;
+            float y = size.y - height * scale;
+            float left;
+            if (stack)
+            {
+                float width = Mathf.Min(available, 500f);
+                left = (size.x - width * scale) * .5f;
+                float line = y + 10f * scale;
+                float column = width / 3f;
+                float keys = line + 76f * scale;
+                Zone(balanceZone, left, line, (column - 4f) * scale, 42f * scale);
+                Zone(winZone, left + (column * 2f + 4f) * scale, line, (column - 4f) * scale, 42f * scale);
+                Zone(betZone, left, line, width * scale, 132f * scale);
+                Zone(menuZone, left + (width * .10f - 22f) * scale, keys, 44f * scale, 44f * scale);
+                Zone(autoZone, left + (width * .90f - 22f) * scale, keys - 3f * scale, 44f * scale, 50f * scale);
+                Zone(playZone, (size.x - 68f * scale) * .5f, keys - 12f * scale, 68f * scale, 68f * scale);
+            }
+            else
+            {
+                float menu = 48f, auto = allowAuto ? 62f : 0f, play = 78f;
+                float fixedWidth = menu + auto + play + 104f + 48f;
+                float balanceWidth = Mathf.Max(146f, balanceBlock.PreferredWidth);
+                float winWidth = Mathf.Max(134f, winBlock.PreferredWidth);
+                float betWidth = Mathf.Max(90f, betBlock.PreferredWidth);
+                float natural = balanceWidth + winWidth + betWidth;
+                float width = Mathf.Min(available, fixedWidth + natural);
+                float fit = (width - fixedWidth) / natural;
+                left = (size.x - width * scale) * .5f;
+                float row = y + 20f * scale;
+                float x = left;
+                void Next(RectTransform zone, float wide)
+                {
+                    Zone(zone, x, row, wide * scale, 54f * scale);
+                    x += (wide + 12f) * scale;
+                }
+                Next(menuZone, menu);
+                Next(balanceZone, balanceWidth * fit);
+                Next(winZone, winWidth * fit);
+                Next(betZone, 104f + betWidth * fit);
+                Zone(autoZone, x, row, 50f * scale, 54f * scale);
+                Zone(playZone, x + auto * scale, y + 8f * scale, play * scale, play * scale);
+            }
+
+            Zone(stage, 0f, 0f, size.x, y);
+            Zone(bottomBar.rectTransform, 0f, size.y - height * 1.48f * scale, size.x, height * 1.48f * scale);
+            balanceBlock.Stacked = winBlock.Stacked = stack;
+            Blocks(scale);
+            Menu(wanted, left, y - 10f * scale, 0f);
+            float center = menuZone.anchoredPosition.x + menuZone.sizeDelta.x * .5f;
+            float tip = Mathf.Clamp(center - left, 20f * scale, navZone.sizeDelta.x - 20f * scale);
+            SlotClassic.Pointer(navZone, tip - navZone.sizeDelta.x * .5f, scale);
+            betWindow.Popover.Anchor(betBlock.Open, y, scale);
+            autoWindow.Popover.Anchor(autoBlock.Button, y, scale);
         }
 
         private void Row(Vector2 size, float wanted, float top)
@@ -1617,9 +1690,22 @@ namespace FlappyTemplate
             UiSlotParts.Dress(topBar, dressed.TopBar);
             UiSlotParts.Dress(bottomBar, dressed.BottomBar);
             UiSlotParts.Dress(group, dressed.Panel);
+            Show(topBar.rectTransform, !dressed.Classic);
+            Show(outcomes, !dressed.Classic);
+            Show(group.rectTransform, !dressed.Classic);
+            Show(divider.rectTransform, !dressed.Classic);
+            bottomBar.raycastTarget = !dressed.Classic;
+            if (dressed.Classic)
+                SlotClassic.Fade(bottomBar);
+            else if (navZone.Find("Popover Tip") is Transform tip)
+                tip.gameObject.SetActive(false);
+            autoWindow.Popover.Enabled = betWindow.Popover.Enabled = dressed.Classic;
+            dialog.Classic = dressed.Classic;
+            navbar.BeforeOpen = dressed.Classic ? SlotClassic.Center : null;
 
             betBlock.Paint(dressed);
             winBlock.Paint(dressed);
+            ShowWin(shownWin);
             freeBadge.Paint(dressed);
             autoBlock.Paint(dressed);
             playBlock.Paint(dressed);
@@ -1659,11 +1745,11 @@ namespace FlappyTemplate
             var fill = dressed.NavBar.Fill;
             fill.a = 1f;
             style.BarFill = fill;
-            style.BarCornerRadius = 0f;
+            style.BarCornerRadius = dressed.Classic ? 18f : 0f;
             style.BarPadding = NavPadding;
             style.ButtonSize = new Vector2(NavWide, NavRow);
             style.ButtonSpacing = NavSpacing;
-            style.ButtonCornerRadius = 0f;
+            style.ButtonCornerRadius = dressed.Classic ? 12f : 0f;
             // A list rather than a row of buttons: each is the menu's own colour until its window is open.
             style.ButtonFill = fill;
             style.ButtonActiveFill = dressed.NavActive;
@@ -1724,6 +1810,7 @@ namespace FlappyTemplate
             autoWindow?.Relabel();
             betWindow?.Relabel();
             ShowFreeSpins();
+            dirty = true;
         }
 
         private void Enable()
@@ -1801,6 +1888,8 @@ namespace FlappyTemplate
 
             betBlock.Refresh();
             betWindow.Refresh();
+            if (Skin.Classic)
+                ShowWin(shownWin);
             OnBetChanged.Invoke(Bet.Text);
         }
 
@@ -2051,8 +2140,12 @@ namespace FlappyTemplate
             string text = balance.ToString(CultureInfo.InvariantCulture);
             if (Bet.Ready)
                 text = Bet.Format(balance);
+            if (Skin.Classic)
+                text = SlotClassic.Figure(text);
 
             balanceBlock.Show(string.IsNullOrEmpty(currency) ? string.Empty : text, currency, currencyImage);
+            if (Skin.Classic)
+                dirty = true;
         }
 
         private void HandleHistory(HistoryDto value)

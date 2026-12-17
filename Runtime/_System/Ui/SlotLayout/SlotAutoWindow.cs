@@ -87,6 +87,7 @@ namespace FlappyTemplate
         public bool IsOpen => window != null && window.IsOpen;
 
         public RectTransform Root => root;
+        public SlotPopover Popover { get; } = new SlotPopover();
 
         public void Build(Transform parent, SlotAuto rules, Action onStart)
         {
@@ -235,6 +236,8 @@ namespace FlappyTemplate
         public void Open()
         {
             Make();
+            Popover.Prepare(window);
+            SlotWindowLook.Start(start, startText, Popover.Enabled);
             openedAt = Time.frameCount;
             keyRing.Hide();
             Arrange();
@@ -533,38 +536,41 @@ namespace FlappyTemplate
         private void Refresh()
         {
             var options = auto.Options;
-            simple.Paint(auto.IsSimple);
-            advanced.Paint(!auto.IsSimple);
+            simple.Paint(auto.IsSimple, Popover.Enabled);
+            advanced.Paint(!auto.IsSimple, Popover.Enabled);
             for (int i = 0; i < rounds.Count && options.HasSimple && i < options.Rounds.Length; i++)
             {
                 rounds[i].Text.text = options.Rounds[i].ToString(CultureInfo.InvariantCulture);
-                rounds[i].Paint(options.Rounds[i] == auto.Rounds);
+                rounds[i].Paint(options.Rounds[i] == auto.Rounds, Popover.Enabled);
             }
 
             foreach (var section in sections)
             {
                 var rule = section.Rule;
                 var change = auto.ChangeOf(rule);
+                section.Caption.color = rule == auto.Win
+                    ? (Popover.Enabled ? UiSlotSkin.Silver : SlotWindowLook.Positive)
+                    : SlotWindowLook.Negative;
 
-                section.Stop.Show(rule.Stop);
+                section.Stop.Show(rule.Stop, Popover.Enabled);
 
                 // Stopping leaves nothing for the stake to do.
                 bool live = !(options.Stop && rule.Stop);
                 for (int i = 0; i < section.Changes.Length; i++)
                 {
-                    section.Changes[i].Paint((int)change == i);
+                    section.Changes[i].Paint((int)change == i, Popover.Enabled);
                     SlotWindowLook.Enable(section.Changes[i].Button, live);
                 }
 
                 section.Percent.Enable(live && change != ESlotAutoChange.Reset);
                 section.Percent.Show();
 
-                section.Every.Paint(!options.Streak || !rule.Streak);
-                section.Streak.Paint(rule.Streak);
+                section.Every.Paint(!options.Streak || !rule.Streak, Popover.Enabled);
+                section.Streak.Paint(rule.Streak, Popover.Enabled);
                 section.Count.Show();
             }
 
-            stopIf.Show(auto.StopIf);
+            stopIf.Show(auto.StopIf, Popover.Enabled);
 
             foreach (var limit in limits)
             {

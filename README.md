@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.123. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.125. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -25,7 +25,7 @@ content for reading in a browser.*
 5. In a new scene: **GameObject → UI (Canvas) → FlappyBet → Slot Game**. For a game that is not a slot, drag
    `Runtime/Prefabs/FlappyManager` and `FlappyCanvas` in instead.
 6. On **FlappyManager → Socket**, put a token to test with in the editor.
-7. Make a skin, put the game in the layout's `Stage`, and play a round — see
+7. For Classic, leave Skin empty. Put the game in the layout's `Stage`, and play a round — see
    [Slot Layout](Runtime/_System/Ui/SlotLayout/).
 
 To look at a working game first: Package Manager → FlappyBet Template → **Samples → Slot Demo → Import**, and open its
@@ -54,7 +54,7 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.122 | The page of a slot game, the same in every one: the outcomes along the top, and one bar in the middle of the bottom with the menu, the balance, the last win, the bet with its levels, a round Play and Auto. Free spins, autoplay in a simple and an advanced mode, hotkeys. Arranges itself for a desktop, a phone upright and a phone on its side. A game brings a skin — colours or sprites for every part — and moves nothing. |
+| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.125 | Leave Skin empty for Classic. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
 | **[Window](Runtime/_System/Ui/Window/)** | 1.0.120 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
 | **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.121 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
 | **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.105 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
@@ -101,7 +101,7 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| 1.0.122 | Slot Layout |
+| 1.0.125 | Slot Layout |
 | 1.0.121 | Ui Navbar, Translations |
 | 1.0.120 | Window, Ripple |
 | 1.0.118 | Ui History |

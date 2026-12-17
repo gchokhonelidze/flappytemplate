@@ -2,13 +2,7 @@
 
 [← All documentation](../../../../)
 
-The page of a slot game, the same in every one: the outcomes along the top, and one bar at the bottom with everything
-else — the menu, the balance, the bet, a big round Play, and Auto. The rest of the page is the game's. It arranges itself for
-a desktop, a phone held upright and a phone on its side.
-
-**A game changes what it looks like and never where anything is.** A player who has played one game knows where
-everything is in the next. Colours, sprites, icons and the font are in a skin; positions and sizes are in the
-component, and there is no field for them.
+Classic is the default slot layout. Leave Skin empty to use it on the prefab or a layout created from code. Assigning a skin keeps the skinned layout and its outcomes strip.
 
 ```csharp
 layout.OnPlay.AddListener(amount =>
@@ -32,12 +26,27 @@ already has: `FlappyManager`, `FlappyCanvas`, `FlappySlot` — the canvas with t
 code. A working game to take apart is in the package's samples: **Package Manager → FlappyBet Template → Samples → Slot
 Demo**. It plays with no token and no connection.
 
-Put the game in `Stage`, the backdrop in `Background`, and a skin on the layout.
+Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.122. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.125. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
 
 ## The arrangements
+
+Classic uses round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade reaches 64.4% opacity at the bottom. There is no top strip. The stage fills the space above the controls. On wide screens the amount columns grow to accommodate longer values. On upright phones they share a row. TextMeshPro reduces the type size when space runs out.
+
+```
+Wide or landscape
+Menu    Balance    Win    (−) Bet (+)    Auto    (Play)
+
+Upright phone
+Balance          Bet             Win
+Menu      (−)   (Play)    (+)   Auto
+```
+
+Menu, Bet and Auto open above the controls. Pick a level to set the stake and close the popover. Games without levels or with custom steppers keep the full bet editor. Auto retains its simple and advanced modes. The menu opens centered dialogs. Tall panels scroll without a visible scrollbar.
+
+### Assigned skins
 
 Picked from the screen in page pixels, so the same screen is arranged the same way in every game.
 
@@ -116,10 +125,10 @@ not used. It starts again there when the coin changes, and when the minimum is r
 
 | On the bar | What it does |
 | --- | --- |
-| The arrows | The next level up or down. From an amount that is not a level, the nearest one that way. |
+| Minus and plus, or arrows | Step to the next level in that direction. |
 | The amount | Opens the bet window. |
 
-| In the window | What it does |
+| In the full bet editor | What it does |
 | --- | --- |
 | The amount | Can be typed. A comma is read as a point, and it is kept inside the limits. |
 | ½ and ×2 | Half and double, kept inside the limits. |
@@ -395,6 +404,9 @@ without this page it is [`UiHotkeyMark.On`](../Hotkeys/) that does the same.
 | `UiSlotSkin.cs` | The skin asset, and the face each part wears. |
 | `SlotBet.cs` | The stake and its rules. Draws nothing. |
 | `SlotBlocks.cs` | The balance, the win, the bet, Play, Auto and the free spins' badge. |
+| `SlotClassic.cs` | Classic colours, amounts, fade and centered dialogs. |
+| `SlotClassicIcon.cs` | Vector spin, Auto and bet icons. |
+| `SlotPopover.cs` | Bet and Auto placement, scaling and scrolling. |
 | `SlotBetWindow.cs` | The bet window. |
 | `SlotKeyRing.cs` | Tab and Enter in the menu and the windows. |
 | `SlotStepper.cs` | One of a game's own settings. |

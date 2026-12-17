@@ -12,7 +12,7 @@ namespace FlappyTemplate
     [RequireComponent(typeof(RectTransform))]
     public class UiSlotLayoutExample : MonoBehaviour
     {
-        [Tooltip("Empty is the plain charcoal one.")]
+        [Tooltip("Leave empty for Classic. Assign a skin for the skinned layout.")]
         [SerializeField]
         private UiSlotSkin skin;
 

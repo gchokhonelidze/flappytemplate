@@ -24,6 +24,8 @@ namespace FlappyTemplate
         private const float LineHeight = 21f;
 
         private readonly SlotCoin coin = new SlotCoin();
+        public float PreferredWidth => SlotClassic.Measure(amount);
+        public bool Stacked { get; set; }
         private TextMeshProUGUI caption;
         private TextMeshProUGUI amount;
         private TextMeshProUGUI code;
@@ -46,6 +48,8 @@ namespace FlappyTemplate
 
         public void Paint(UiSlotSkin dressed)
         {
+            if (skin != null && skin.Classic && !dressed.Classic)
+                SlotClassic.Restore(caption, amount, code, AmountSize, TextAlignmentOptions.Left);
             skin = dressed;
             UiSlotParts.Ink(caption, skin, skin.Caption);
             UiSlotParts.Ink(amount, skin, skin.Balance);
@@ -61,8 +65,10 @@ namespace FlappyTemplate
             amount.text = value ?? string.Empty;
             code.text = (currency ?? string.Empty).ToUpperInvariant();
 
-            if (skin != null)
+            if (skin != null && !skin.Classic)
                 coin.Show(skin, currency, picture);
+            else
+                coin.Rect.gameObject.SetActive(false);
             Arrange();
         }
 
@@ -71,6 +77,13 @@ namespace FlappyTemplate
         {
             if (size.x <= 0f || skin == null)
                 return;
+
+            if (skin.Classic)
+            {
+                SlotClassic.Amount(caption, amount, code, size.x, size.y,
+                    Stacked ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
+                return;
+            }
 
             float y = (size.y - SlotMetrics.CaptionHeight - LineHeight) * 0.5f;
             UiSlotParts.Place(caption, 0f, y, size.x, SlotMetrics.CaptionHeight);
@@ -89,6 +102,8 @@ namespace FlappyTemplate
     // What the last round won, in the room between the balance and the bet. Nothing while it won nothing.
     internal class SlotWinBlock
     {
+        public float PreferredWidth => SlotClassic.Measure(value);
+        public bool Stacked { get; set; }
         private const float ValueSize = 22f;
         private const float OneLine = 34f;
 
@@ -114,6 +129,13 @@ namespace FlappyTemplate
             if (size.x <= 0f)
                 return;
 
+            if (skin != null && skin.Classic)
+            {
+                caption.gameObject.SetActive(true);
+                SlotClassic.Amount(caption, value, null, size.x, size.y,
+                    Stacked ? TextAlignmentOptions.Right : TextAlignmentOptions.Center);
+                return;
+            }
             bool any = !string.IsNullOrEmpty(value.text);
             bool two = size.y > OneLine;
             if (caption.gameObject.activeSelf != (any && two))
@@ -126,6 +148,8 @@ namespace FlappyTemplate
 
         public void Paint(UiSlotSkin dressed)
         {
+            if (skin != null && skin.Classic && !dressed.Classic)
+                SlotClassic.Restore(caption, value, null, ValueSize, TextAlignmentOptions.Center);
             skin = dressed;
             UiSlotParts.Ink(caption, skin, skin.Caption);
             UiSlotParts.Ink(value, skin, skin.Win);
@@ -151,6 +175,7 @@ namespace FlappyTemplate
     // The box it is in is the layout's: in the one with Play and Auto, or by itself on an upright phone.
     internal class SlotBetBlock
     {
+        public float PreferredWidth => SlotClassic.Measure(amount);
         public const float KeyWidth = 44f;
         private const float Pad = 14f;
         private const float AmountSize = 17f;
@@ -191,6 +216,21 @@ namespace FlappyTemplate
         public void Place(float width, float height)
         {
             size = new Vector2(width, height);
+            if (skin != null && skin.Classic)
+            {
+                // In portrait the two keys flank Play, one line below the amount.
+                bool stacked = height > 80f;
+                float side = stacked ? 44f : 48f;
+                float y = stacked ? height - 56f : (height - side) * .5f;
+                float wide = stacked ? width / 3f : width - side * 2f - 8f;
+                UiSlotParts.Place(Open, (width - wide) * .5f, 0f, wide, stacked ? 42f : height);
+                UiSlotParts.Place(Down, stacked ? width * .30f - side * .5f : 0f, y, side, side);
+                UiSlotParts.Place(Up, stacked ? width * .70f - side * .5f : width - side, y, side, side);
+                SlotClassic.Step(Down, false, side);
+                SlotClassic.Step(Up, true, side);
+                Arrange();
+                return;
+            }
             float stake = width - KeyWidth;
             UiSlotParts.Place(Open, 0f, 0f, stake, height);
             UiSlotParts.Place(line, stake, 8f, 1f, height - 16f);
@@ -205,6 +245,12 @@ namespace FlappyTemplate
             if (size.x <= 0f)
                 return;
 
+            if (skin != null && skin.Classic)
+            {
+                var stakeSize = ((RectTransform)Open.transform).sizeDelta;
+                SlotClassic.Amount(caption, amount, code, stakeSize.x, stakeSize.y, TextAlignmentOptions.Center);
+                return;
+            }
             float room = size.x - KeyWidth - Pad - 6f;
             float y = (size.y - SlotMetrics.CaptionHeight - 22f) * 0.5f;
             UiSlotParts.Place(caption, Pad, y, room, SlotMetrics.CaptionHeight);
@@ -218,8 +264,13 @@ namespace FlappyTemplate
 
         public void Paint(UiSlotSkin dressed)
         {
+            if (skin != null && skin.Classic && !dressed.Classic)
+                SlotClassic.Restore(caption, amount, code, AmountSize, TextAlignmentOptions.Left);
             skin = dressed;
             var ink = skin.Panel.Ink;
+            line.gameObject.SetActive(!skin.Classic);
+            SlotClassicIcon.Hide(Down);
+            SlotClassicIcon.Hide(Up);
             var bare = UiSlotParts.Bare(ink, 10f);
             UiSlotParts.Dress(Open, bare, skin);
             UiSlotParts.Dress(Down, bare, skin);
@@ -254,7 +305,8 @@ namespace FlappyTemplate
 
         public void Refresh()
         {
-            amount.text = free ?? (bet.Count > 1 ? bet.TotalText : bet.Text);
+            string value = free ?? (bet.Count > 1 ? bet.TotalText : bet.Text);
+            amount.text = skin != null && skin.Classic ? SlotClassic.Figure(value) : value;
             Arrange();
         }
 
@@ -323,9 +375,15 @@ namespace FlappyTemplate
         // A triangle rather than a word, which says play in every language. It moves up for a caption under it.
         private void Glyph()
         {
+            if (skin.Classic && !running && !free)
+                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Spin, span * 1.58f, Face.Ink,
+                    said.Length > 0 ? span * .22f : 0f);
+            else
+                SlotClassicIcon.Hide(Button);
+
             if (running)
                 UiSlotParts.Glyph(Button.transform, ESlotGlyph.Stop, span * 0.86f, Face.Ink, skin.StopIcon);
-            else
+            else if (!skin.Classic || free)
                 UiSlotParts.Glyph(Button.transform, ESlotGlyph.Play, span, Face.Ink, skin.PlayIcon);
 
             bool captioned = said.Length > 0;
@@ -386,6 +444,18 @@ namespace FlappyTemplate
             UiSlotParts.Dress(Button, face, skin);
             UiSlotParts.Round(Button, size);
             UiSlotParts.Ink(text, skin, face.Ink);
+            if (skin.Classic)
+            {
+                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Auto, size.x * .60f, face.Ink, 7f);
+                UiSlotParts.Place(text, 0f, size.y - 16f, size.x, 15f);
+                text.fontSizeMax = 11f;
+            }
+            else
+            {
+                SlotClassicIcon.Hide(Button);
+                UiWindowParts.Stretch(text.rectTransform, 6f, 2f, 6f, 2f);
+                text.fontSizeMax = 14f;
+            }
             Relabel();
         }
 

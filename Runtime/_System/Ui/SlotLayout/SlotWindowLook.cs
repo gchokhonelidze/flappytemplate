@@ -113,6 +113,17 @@ namespace FlappyTemplate
             return button;
         }
 
+        public static void Start(Button button, TextMeshProUGUI label, bool classic)
+        {
+            Dress(button, classic ? Color.clear : Sound.SwitchOnFill, Fairness.ButtonCornerRadius);
+            label.color = classic ? UiSlotSkin.Silver : Dark;
+            if (!classic)
+                return;
+            var box = button.GetComponent<RoundedBox>();
+            box.SetBorderSize(2.5f);
+            box.SetBorderColor(UiSlotSkin.Silver);
+        }
+
         private static void Dress(Button button, Color fill, float radius)
         {
             var box = button.GetComponent<RoundedBox>();
@@ -151,8 +162,19 @@ namespace FlappyTemplate
                 UiSlotParts.On(Button, pressed);
             }
 
-            public void Paint(bool active)
+            public void Paint(bool active, bool classic = false)
             {
+                if (classic)
+                {
+                    var accent = UiSlotSkin.Silver;
+                    Dress(Button, active ? Color.Lerp(UiSlotSkin.Popover, accent, .14f) : UiSlotSkin.Raised, 12f);
+                    var box = Button.GetComponent<RoundedBox>();
+                    box.SetBorderSize(active ? 2f : 0f);
+                    box.SetBorderColor(accent);
+                    Text.color = active ? accent : Color.white;
+                    Text.fontStyle = FontStyles.Bold;
+                    return;
+                }
                 Dress(Button, active ? Sound.SwitchOnFill : Statistics.TabIdleFill, Statistics.TabCornerRadius);
                 Text.color = active ? Dark : Statistics.TabIdleText;
                 Text.fontStyle = active ? FontStyles.Bold : FontStyles.Normal;
@@ -199,15 +221,16 @@ namespace FlappyTemplate
                 UiSlotParts.Place(track, width - size.x, (height - size.y) * 0.5f, size.x, size.y);
             }
 
-            public void Show(bool on)
+            public void Show(bool on, bool classic = false)
             {
                 shown = on;
                 var size = SwitchSize;
                 float inset = Sound.KnobInset;
                 float across = size.y - inset * 2f;
                 UiSlotParts.Place(knob, on ? size.x - across - inset : inset, inset, across, across);
-                UiSlotParts.Pill(track, on ? Sound.SwitchOnFill : Sound.SwitchOffFill, size.y * 0.5f);
-                UiSlotParts.Pill(knob, Sound.KnobFill, across * 0.5f);
+                var active = classic ? UiSlotSkin.Silver : Sound.SwitchOnFill;
+                UiSlotParts.Pill(track, on ? active : Sound.SwitchOffFill, size.y * 0.5f);
+                UiSlotParts.Pill(knob, on && classic ? UiSlotSkin.Popover : Sound.KnobFill, across * 0.5f);
             }
         }
 
