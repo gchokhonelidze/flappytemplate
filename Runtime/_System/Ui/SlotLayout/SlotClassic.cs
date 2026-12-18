@@ -45,6 +45,8 @@ namespace FlappyTemplate
 
             // Same four stops as the Classic preview, from the bottom edge upward.
             UiSlotParts.Pill(box, new Color32(6, 6, 9, 255), 0f);
+            // RoundedBox softens the solid fill outside the gradient, leaving a line at its transparent end.
+            box.EdgeSoftness = 0f;
             var gradient = new Gradient();
             gradient.SetKeys(
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },

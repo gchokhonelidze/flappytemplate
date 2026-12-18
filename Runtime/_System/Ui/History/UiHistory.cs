@@ -1746,7 +1746,8 @@ namespace FlappyTemplate
             // knows. Bailing out there is what would make a gap edited in the editor appear to do nothing.
             UnityEditor.EditorApplication.delayCall += () =>
             {
-                if (this == null)
+                // Validation also runs on the stored prefab, which must never build a preview.
+                if (this == null || UnityEditor.EditorUtility.IsPersistent(this))
                     return;
 
                 EnsureBuilt();

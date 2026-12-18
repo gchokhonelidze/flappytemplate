@@ -202,7 +202,7 @@
   <p class="lede">On a <strong>shared</strong> game it shows the rounds the room played instead of the player's
   own bets, and a chip opens the game history dialog. Which of the two it is comes from the server; a round is
   drawn through the same element as a bet, so nothing about your chip has to know.</p>
-  <p class="stamp">Describes package 1.0.118. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.127. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → History</strong>, or Add Component → UI → Ui History.</p>
 </header>
 
@@ -518,6 +518,8 @@ inspector rather than from a prefab script.</p>
 
 <p>That is the whole of it. Everything that used to sit under <em>Chip</em>, <em>Text</em> and <em>Value</em> —
 colours, border, radius, font, size, decimals, format, padding, element size — is the prefab's now.</p>
+
+<p>The history preview runs in scenes and Prefab Mode. Loading the stored prefab leaves it untouched.</p>
 
 <p><strong>Preview</strong> fills a strip with sample bets when there is no socket running, so the component
 looks like a history strip in the editor rather than like an empty rect. It needs an element prefab like

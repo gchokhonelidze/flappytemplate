@@ -12,7 +12,7 @@ taking the whole page with it rather than the iframe the build is drawn in — a
 no such address. **Statistics**, **Fairness**, **Hotkeys** and **Sound** find their windows in the scene, or
 build them, and light up while the one they opened is on screen.
 
-*Describes package 1.0.121. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.127. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the bar and its glyphs drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Navbar**, or Add Component → UI → Ui Navbar. It belongs on an
@@ -228,6 +228,8 @@ A **sprite on the slot** replaces the drawn glyph entirely. It is tinted with th
 the same square, so a game with an icon set of its own keeps every other setting on this page.
 
 ## In the editor
+
+The editor rebuilds the preview in scenes and Prefab Mode. Loading the stored prefab leaves it untouched.
 
 The bar is `[ExecuteAlways]`, so **every field takes effect as it is typed** — a colour, a size, a flow, a
 dock corner or a whole button changes what is on screen without entering play mode. The parts it is made of

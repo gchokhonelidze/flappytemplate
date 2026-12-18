@@ -10,7 +10,7 @@ hand over from code as a single string.
 Every cell is a **child RectTransform of its own** — a panel you can select, colour, animate and prefab.
 That is the difference from `GridLayoutGroup`, whose cells are all one size and are not objects at all.
 
-*Describes package 1.0.59. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.127. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the layouts drawn rather than described.*
 
 ---
@@ -97,6 +97,8 @@ footer footer footer
   slash does the same thing without leaving the line.
 - Names are the panels' **object names**, unless a Ui Grid Item's `Area` overrides them.
 - Quotes around a row, commas and pipes are all tolerated — paste in CSS and it will read.
+
+Unity restores panel visibility from the layout when the scene opens or scripts reload. This preview leaves the scene’s saved status unchanged.
 
 Setting a layout **shows the panels it names and hides the ones it does not**. It also decides **how many
 columns and rows there are** — a grid set up with four rows and given a layout of three has three, and the

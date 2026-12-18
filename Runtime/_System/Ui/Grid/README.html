@@ -183,7 +183,7 @@
   <p>Every cell is a <strong>child RectTransform of its own</strong> — a panel you can select, colour, animate
   and prefab. That is the difference from <code>GridLayoutGroup</code>, whose cells are all one size and are
   not objects at all.</p>
-  <span class="version">Describes package 1.0.59 · keep in step with README.md and the code</span>
+  <span class="version">Describes package 1.0.127 · keep in step with README.md and the code</span>
 </header>
 
 <h2 id="start">Quick start</h2>
@@ -289,6 +289,8 @@ footer footer footer</code></pre>
       them.</li>
   <li>Quotes around a row, commas and pipes are all tolerated — paste in CSS and it will read.</li>
 </ul>
+
+<p>Unity restores panel visibility from the layout when the scene opens or scripts reload. This preview leaves the scene’s saved status unchanged.</p>
 
 <p>Setting a layout <strong>shows the panels it names and hides the ones it does not</strong>. It also decides
 <strong>how many columns and rows there are</strong> — a grid set up with four rows and given a layout of three

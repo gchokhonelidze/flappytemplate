@@ -18,7 +18,7 @@ elements sit in the middle of the strip.
 What is left is the strip: which way it runs, which end the newest bet lands on, what happens when it fills up,
 and the gap between one element and the next.
 
-*Describes package 1.0.118. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.127. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the strips drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → History**, or Add Component → UI → Ui History.
@@ -294,6 +294,8 @@ than from a prefab script.
 
 That is the whole of it. Everything that used to sit under *Chip*, *Text* and *Value* — colours, border, radius,
 font, size, decimals, format, padding, element size — is the prefab's now.
+
+The history preview runs in scenes and Prefab Mode. Loading the stored prefab leaves it untouched.
 
 **Preview** fills a strip with sample bets when there is no socket running, so the component looks like a
 history strip in the editor rather than like an empty rect. It needs an element prefab like anything else does.

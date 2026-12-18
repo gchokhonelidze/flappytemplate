@@ -286,14 +286,9 @@ namespace FlappyTemplate
                     if (child.gameObject.activeSelf == wanted)
                         continue;
 
+                    // The inspector records edits to the grid. Replaying that layout on enable,
+                    // script reload or child creation must not flag the scene as edited.
                     child.gameObject.SetActive(wanted);
-
-#if UNITY_EDITOR
-                    // Nothing else marks the scene as changed when this runs from the inspector, and a
-                    // panel that hides itself again on reload is worse than one that never hid.
-                    if (!Application.isPlaying)
-                        UnityEditor.EditorUtility.SetDirty(child.gameObject);
-#endif
                 }
             }
             finally
@@ -938,7 +933,7 @@ namespace FlappyTemplate
             parseValid = false;
             UnityEditor.EditorApplication.delayCall += () =>
             {
-                if (this != null)
+                if (this != null && !UnityEditor.EditorUtility.IsPersistent(this))
                     ApplyVisibility();
             };
 

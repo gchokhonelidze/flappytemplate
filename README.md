@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.126. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.127. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -54,11 +54,11 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.126 | Leave Skin empty for Classic. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
+| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.127 | Leave Skin empty for Classic. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
 | **[Window](Runtime/_System/Ui/Window/)** | 1.0.120 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
-| **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.121 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
+| **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.127 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
 | **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.105 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
-| **[Ui History](Runtime/_System/Ui/History/)** | 1.0.118 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
+| **[Ui History](Runtime/_System/Ui/History/)** | 1.0.127 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
 | **[Selectable Text](Runtime/_System/Ui/SelectableText/)** | 1.0.93 | A label the player can select and copy from, and not type into — one component on any TextMeshPro label. Drag, double-click, Ctrl+C, a copy icon; a long press on a phone. Copies through the page in a browser, so it works in an iframe and on Safari. |
 | **[Cursor](Runtime/_System/Ui/Cursor/)** | 1.0.93 | The hand over anything clickable, which UGUI never shows on its own. Works out the cursor from what is under the mouse — a Button, a text field, a disabled control — and sets it as CSS on the page's canvas. Nothing to add to a scene; a hint per object covers the rest. |
 | **[Ripple](Runtime/_System/Ui/Ripple/)** | 1.0.120 | A wave round a control when it is pressed: a ring off the control's own outline that runs outwards and fades, while the control dips and springs back. One component, or one line; drawn behind the control and kept out of any layout. On every window's close button, every navbar button and the sound window's switches. |
@@ -74,7 +74,7 @@ three more atlas entries.
 | | Describes | What it is |
 | --- | --- | --- |
 | **[Rounded Box](Runtime/_System/Ui/RoundedBox/)** | 1.0.65 | A panel drawn from a generated mesh rather than a sprite: fill, border and rounded corners, with every side and every corner set on its own. Every panel in this package is one. |
-| **[Ui Grid](Runtime/_System/Ui/Grid/)** | 1.0.59 | A grid layout for uGUI in the shape of CSS's: tracks that are fixed, a share of the leftover, a percentage or as big as their contents; items that span more than one; and an arrangement you can hand over from code as a single string. |
+| **[Ui Grid](Runtime/_System/Ui/Grid/)** | 1.0.127 | A grid layout for uGUI in the shape of CSS's: tracks that are fixed, a share of the leftover, a percentage or as big as their contents; items that span more than one; and an arrangement you can hand over from code as a single string. |
 | **[Sprite Gradient](Runtime/_System/Ui/SpriteGradient/)** | 1.0.78 | A sprite drawn with a gradient through it and a border grown around its silhouette, rather than the one flat tint an Image can give it. One white glyph, badge or coin becomes as many coloured variants as are wanted without another file in the atlas. |
 
 ## Scene helpers
@@ -101,10 +101,9 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| 1.0.126 | Slot Layout |
-| 1.0.121 | Ui Navbar, Translations |
+| 1.0.127 | Slot Layout, Ui Navbar, Ui History, Ui Grid |
+| 1.0.121 | Translations |
 | 1.0.120 | Window, Ripple |
-| 1.0.118 | Ui History |
 | 1.0.115 | Hotkeys |
 | 1.0.105 | How to play |
 | 1.0.98 | Toast |
@@ -114,7 +113,6 @@ distrust first if something on them does not match the code.
 | 1.0.78 | Sprite Gradient |
 | 1.0.73 | Dice Roller |
 | 1.0.65 | Rounded Box |
-| 1.0.59 | Ui Grid |
 
 Behind does not mean wrong. It means nobody has re-read that page since that version, so a field added later may
 be missing from it. The code is the authority; each readme's **Files** table at the bottom says which sources it

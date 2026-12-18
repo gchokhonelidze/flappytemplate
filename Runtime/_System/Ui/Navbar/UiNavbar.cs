@@ -428,7 +428,8 @@ namespace FlappyTemplate
         // it unasked is cheap and always correct.
         private void ValidateDeferred()
         {
-            if (this == null)
+            // OnValidate also runs for the stored prefab. Only rebuild live instances and Prefab Mode.
+            if (this == null || UnityEditor.EditorUtility.IsPersistent(this))
                 return;
 
             Rebuild();
