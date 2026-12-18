@@ -64,8 +64,15 @@ namespace FlappyTemplate
         }
 
         /// <summary>Opens the dialog, asking the server for the slides first if it has not sent them.</summary>
-        public static void Show()
+        public static void Show() => ShowWithAccent(null);
+
+        internal static void ShowClassic(Color accent) => ShowWithAccent("#" + ColorUtility.ToHtmlStringRGB(accent));
+
+        private static string? classicAccent;
+
+        private static void ShowWithAccent(string? accent)
         {
+            classicAccent = accent;
             var state = State;
             if (state == null)
             {
@@ -110,6 +117,7 @@ namespace FlappyTemplate
             var json = Utils.Serialize(new
             {
                 Rtl = IsRightToLeft(Translator.Locale),
+                ClassicAccent = classicAccent,
                 Labels = new
                 {
                     Title = Translator.T("how_to_play.title"),

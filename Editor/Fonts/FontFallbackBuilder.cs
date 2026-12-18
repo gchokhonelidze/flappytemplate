@@ -69,7 +69,8 @@ namespace FlappyTemplate.Editor
 
             var asset = TMP_FontAsset.CreateFontAsset(
                 source,
-                baked.HasValue ? BakedSampling : DynamicSampling,
+                // Simplified Chinese has more distinct glyphs. Keep it in one 1024 atlas.
+                baked == ELocale.zh_CN ? 58 : baked.HasValue ? BakedSampling : DynamicSampling,
                 baked.HasValue ? BakedPadding : DynamicPadding,
                 GlyphRenderMode.SDFAA,
                 AtlasSize,

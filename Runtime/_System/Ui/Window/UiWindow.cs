@@ -336,6 +336,9 @@ namespace FlappyTemplate
         private int activeOrder = -1;
 
         private Sequence transitionTween;
+
+        // Optional runtime entrance for a host that supplies its own panel motion.
+        internal Func<RectTransform, CanvasGroup, Tween> Entrance { get; set; }
         private bool finishing;
 
         // The height the window would be if it were allowed to be, whatever it ended up at. Kept so the clamp
@@ -2085,6 +2088,23 @@ namespace FlappyTemplate
         private void PlayTransition(bool opening, bool animated, Action done)
         {
             var rect = Rect;
+            if (Entrance != null && Application.isPlaying)
+            {
+                ResetTransform();
+                if (opening && animated && gameObject.activeInHierarchy)
+                {
+                    transitionTween = DOTween.Sequence().SetUpdate(true);
+                    transitionTween.Append(Entrance(rect, group));
+                    transitionTween.OnComplete(() =>
+                    {
+                        transitionTween = null;
+                        done?.Invoke();
+                    });
+                }
+                else
+                    done?.Invoke();
+                return;
+            }
             float duration = opening ? openDuration : closeDuration;
 
             if (!animated || transition == EWindowTransition.None || duration <= 0f || !gameObject.activeInHierarchy)

@@ -191,13 +191,15 @@
   <p class="lede">Every readme in the package, in one place. Each card opens the browser copy of a component's
   documentation; a <code>README.md</code> twin sits beside every one of them in the same folder, with the same
   content for reading in an editor or on a repository page.</p>
-  <p class="stamp">Package 1.0.127. Update this file when a readme is added or removed — and the version badges
+  <p class="stamp">Package 1.0.135. Update this file when a readme is added or removed — and the version badges
   below when one is brought up to date. <strong>README.md</strong> beside it is the same content as Markdown,
   which is the copy a GitLab or GitHub page can render — this one is for reading locally, in a browser, with
   every component drawn.</p>
 </header>
 
 <h2 id="started">Getting started</h2>
+
+<p>See the <a href="AGENTS.md">slot integration guide for developers and AI sessions</a> for required inputs, round handling and custom game dialogs. Each game owns its Bonus Buy button, offers and confirmation.</p>
 
 <ol>
   <li><strong>Install the package</strong>: Package Manager → <strong>+</strong> → Install package from git URL. It
@@ -244,13 +246,13 @@ Import</strong>, and open its <code>SlotScene</code>. It needs steps 1 to 3 and 
 <div class="cards">
 
   <a class="card" href="Runtime/_System/Ui/SlotLayout/README.html">
-    <div class="top"><span class="name">Slot Layout</span><span class="ver">1.0.127</span></div>
-    <p class="what">Leave Skin empty for Classic. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts.</p>
+    <div class="top"><span class="name">Slot Layout</span><span class="ver">1.0.135</span></div>
+    <p class="what">Leave Skin empty for Classic with DM Sans, a player palette and session history. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts.</p>
     <p class="where">Runtime/_System/Ui/SlotLayout/</p>
   </a>
 
   <a class="card" href="Runtime/_System/Ui/Window/README.html">
-    <div class="top"><span class="name">Window</span><span class="ver stale">1.0.120</span></div>
+    <div class="top"><span class="name">Window</span><span class="ver stale">1.0.130</span></div>
     <p class="what">A dialog that is one component rather than a prefab: panel, caption, close button, drag, an
     animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with
     one green accent; Restyle Windows brings one made before that over. Seven windows built on it —
@@ -259,7 +261,7 @@ Import</strong>, and open its <code>SlotScene</code>. It needs steps 1 to 3 and 
   </a>
 
   <a class="card" href="Runtime/_System/Ui/Navbar/README.html">
-    <div class="top"><span class="name">Ui Navbar</span><span class="ver">1.0.127</span></div>
+    <div class="top"><span class="name">Ui Navbar</span><span class="ver stale">1.0.127</span></div>
     <p class="what">The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game
     adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and
     hides itself while there is none. The rest find their windows, or build them.</p>
@@ -267,7 +269,7 @@ Import</strong>, and open its <code>SlotScene</code>. It needs steps 1 to 3 and 
   </a>
 
   <a class="card" href="Runtime/_System/Ui/HowToPlay/README.html">
-    <div class="top"><span class="name">How to play</span><span class="ver stale">1.0.105</span></div>
+    <div class="top"><span class="name">How to play</span><span class="ver stale">1.0.132</span></div>
     <p class="what">The game's how-to-play slides as a dialog over the canvas, opened from the navbar's <strong>?</strong>.
     The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a
     sandbox with scripts off.</p>
@@ -275,7 +277,7 @@ Import</strong>, and open its <code>SlotScene</code>. It needs steps 1 to 3 and 
   </a>
 
   <a class="card" href="Runtime/_System/Ui/History/README.html">
-    <div class="top"><span class="name">Ui History</span><span class="ver">1.0.127</span></div>
+    <div class="top"><span class="name">Ui History</span><span class="ver stale">1.0.127</span></div>
     <p class="what">The strip of recent bets, as a row of chips over the game or a column down the side. It feeds
     itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on
     whichever chip is clicked.</p>
@@ -342,7 +344,7 @@ three more atlas entries.</p>
   </a>
 
   <a class="card" href="Runtime/_System/Ui/Grid/README.html">
-    <div class="top"><span class="name">Ui Grid</span><span class="ver">1.0.127</span></div>
+    <div class="top"><span class="name">Ui Grid</span><span class="ver stale">1.0.127</span></div>
     <p class="what">A grid layout for uGUI in the shape of CSS's: tracks that are fixed, a share of the leftover,
     a percentage or as big as their contents; items that span more than one; and an arrangement you can hand over
     from code as a single string.</p>
@@ -397,7 +399,7 @@ the server has already given.</p>
   </a>
 
   <a class="card" href="Runtime/_System/Translations/README.html">
-    <div class="top"><span class="name">Translations</span><span class="ver stale">1.0.121</span></div>
+    <div class="top"><span class="name">Translations</span><span class="ver stale">1.0.132</span></div>
     <p class="what">Every word the player reads, in the language <code>MainState.Locale</code> names. No file to
     load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the
     package draws goes through it, and a wording of your own survives.</p>
@@ -409,7 +411,7 @@ the server has already given.</p>
 <h2 id="versions">Which are current</h2>
 
 <p>Every readme carries the package version it was last checked against. The badges above repeat it, and the ones
-marked in amber describe a version older than the current <strong>1.0.123</strong> — so they are the pages to
+marked in amber describe a version older than the current <strong>1.0.135</strong> — so they are the pages to
 distrust first if something on them does not match the code.</p>
 
 <div class="note">
@@ -421,11 +423,12 @@ distrust first if something on them does not match the code.</p>
 <table>
   <thead><tr><th>Describes</th><th>Pages</th></tr></thead>
   <tbody>
-    <tr><td>1.0.127</td><td>Slot Layout, Ui Navbar, Ui History, Ui Grid</td></tr>
-    <tr><td>1.0.121</td><td>Translations</td></tr>
-    <tr><td>1.0.120</td><td>Window, Ripple</td></tr>
+    <tr><td>1.0.135</td><td>Slot Layout</td></tr>
+    <tr><td>1.0.132</td><td>How to play, Translations</td></tr>
+    <tr><td>1.0.130</td><td>Window</td></tr>
+    <tr><td>1.0.127</td><td>Ui Navbar, Ui History, Ui Grid</td></tr>
+    <tr><td>1.0.120</td><td>Ripple</td></tr>
     <tr><td>1.0.115</td><td>Hotkeys</td></tr>
-    <tr><td>1.0.105</td><td>How to play</td></tr>
     <tr><td>1.0.98</td><td>Toast</td></tr>
     <tr><td>1.0.94</td><td>Sound</td></tr>
     <tr><td>1.0.93</td><td>Cursor, Selectable Text</td></tr>

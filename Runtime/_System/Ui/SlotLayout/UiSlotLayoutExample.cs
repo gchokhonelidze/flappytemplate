@@ -21,11 +21,14 @@ namespace FlappyTemplate
         private bool settings = true;
 
         private UiSlotLayout layout;
+        private GameObject gameDialog;
         private int lines = 10;
 
         void Start()
         {
             layout = UiSlotLayout.Create(transform, "Slot Layout", skin);
+            layout.GameInstructions = "Choose a stake and press Play. This example uses a coin toss.";
+            // Read layout.ShowGameHints again in layout.OnGameHintsChanged when the stage has hints.
 
             // A game leaves this to ON_SYSTEM.
             layout.Bet.Configure(0.1m, 100m, 2, new[] { 0.5m, 1m, 2m, 5m, 10m, 25m, 50m });
@@ -47,6 +50,32 @@ namespace FlappyTemplate
 
             layout.OnPlay.AddListener(Play);
         }
+
+        // Optional. Pass a panel owned by the game, with a raycast-blocking backdrop above the bar.
+        public void OpenDialog(GameObject panel)
+        {
+            if (panel == null || layout == null || !layout.TryBeginGameModal())
+                return;
+
+            gameDialog = panel;
+            panel.SetActive(true);
+        }
+
+        // Connect every close button and cancel path to this method.
+        public void CloseDialog()
+        {
+            if (ReferenceEquals(gameDialog, null))
+                return;
+
+            var panel = gameDialog;
+            gameDialog = null;
+            if (panel != null)
+                panel.SetActive(false);
+            if (layout != null)
+                layout.EndGameModal();
+        }
+
+        void OnDisable() => CloseDialog();
 
         private void Play(string amount)
         {

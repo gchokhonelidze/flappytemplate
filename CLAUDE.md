@@ -1,5 +1,7 @@
 # FlappyBet Template: context for Claude
 
+For slot integration, read [AGENTS.md](AGENTS.md) first. It covers game-owned dialogs, data sources and round settlement.
+
 A Unity package (`com.biznetx.flappytemplate`) that FlappyBet games are built on: the server connection, the state it
 fills, and the UI round the game (bet bar, dialogs, navbar, history, toasts, hotkeys, sound, translations). Games run as
 WebGL builds inside an iframe. Several games install this package from git, so a change here reaches all of them.

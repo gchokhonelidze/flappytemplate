@@ -24,7 +24,6 @@ namespace FlappyTemplate
         private const float LineHeight = 21f;
 
         private readonly SlotCoin coin = new SlotCoin();
-        public float PreferredWidth => SlotClassic.Measure(amount);
         public bool Stacked { get; set; }
         private TextMeshProUGUI caption;
         private TextMeshProUGUI amount;
@@ -102,7 +101,6 @@ namespace FlappyTemplate
     // What the last round won, in the room between the balance and the bet. Nothing while it won nothing.
     internal class SlotWinBlock
     {
-        public float PreferredWidth => SlotClassic.Measure(value);
         public bool Stacked { get; set; }
         private const float ValueSize = 22f;
         private const float OneLine = 34f;
@@ -159,6 +157,8 @@ namespace FlappyTemplate
 
         public void Relabel() => caption.text = Translator.T("slot.win");
 
+        public void Count(string text) => value.text = text;
+
         public void Show(string text)
         {
             if (value.text == text)
@@ -175,7 +175,6 @@ namespace FlappyTemplate
     // The box it is in is the layout's: in the one with Play and Auto, or by itself on an upright phone.
     internal class SlotBetBlock
     {
-        public float PreferredWidth => SlotClassic.Measure(amount);
         public const float KeyWidth = 44f;
         private const float Pad = 14f;
         private const float AmountSize = 17f;
@@ -269,14 +268,19 @@ namespace FlappyTemplate
             skin = dressed;
             var ink = skin.Panel.Ink;
             line.gameObject.SetActive(!skin.Classic);
-            SlotClassicIcon.Hide(Down);
-            SlotClassicIcon.Hide(Up);
             var bare = UiSlotParts.Bare(ink, 10f);
             UiSlotParts.Dress(Open, bare, skin);
             UiSlotParts.Dress(Down, bare, skin);
             UiSlotParts.Dress(Up, bare, skin);
-            UiSlotParts.Glyph(Down.transform, ESlotGlyph.Down, 15f, ink, skin.Lower);
-            UiSlotParts.Glyph(Up.transform, ESlotGlyph.Up, 15f, ink, skin.Raise);
+            // A repaint can happen after layout for this frame. Keep the Classic
+            // keys visible until their next placement instead of flashing arrows.
+            if (!skin.Classic)
+            {
+                SlotClassicIcon.Hide(Down);
+                SlotClassicIcon.Hide(Up);
+                UiSlotParts.Glyph(Down.transform, ESlotGlyph.Down, 15f, ink, skin.Lower);
+                UiSlotParts.Glyph(Up.transform, ESlotGlyph.Up, 15f, ink, skin.Raise);
+            }
             UiSlotParts.Pill(line, new Color(ink.r, ink.g, ink.b, 0.16f), 0f);
             UiSlotParts.Ink(caption, skin, skin.Caption);
             UiSlotParts.Ink(amount, skin, ink);
@@ -322,6 +326,7 @@ namespace FlappyTemplate
     // Play: round, and the biggest thing on the page. While auto is running it is what stops it.
     internal class SlotPlayBlock
     {
+        private bool busy;
         private TextMeshProUGUI caption;
         private UiSlotSkin skin;
         private Vector2 size;
@@ -361,30 +366,38 @@ namespace FlappyTemplate
             Glyph();
         }
 
-        public void Show(bool isFree, bool isRunning)
+        public void Show(bool isFree, bool isRunning, bool isBusy = false)
         {
-            if (free == isFree && running == isRunning)
+            if (free == isFree && running == isRunning && busy == isBusy)
                 return;
 
             free = isFree;
             running = isRunning;
+            busy = isBusy;
             if (skin != null)
                 Paint(skin);
         }
 
-        // A triangle rather than a word, which says play in every language. It moves up for a caption under it.
+        // Move the symbol up to leave room for a caption. The plate stays centered.
         private void Glyph()
         {
-            if (skin.Classic && !running && !free)
-                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Spin, span * 1.58f, Face.Ink,
+            if (skin.Classic)
+            {
+                // The plate and the symbol share a single graphic, including the shadow beyond the rim.
+                UiSlotParts.Pill(Button.GetComponent<RoundedBox>(), Face.Fill, size.x * .5f);
+                var symbol = running ? SlotClassicIcon.Kind.Stop :
+                    busy || free ? SlotClassicIcon.Kind.Play : SlotClassicIcon.Kind.Spin;
+                SlotClassicIcon.Draw(Button, symbol, size.x * .543f, Face.Ink,
                     said.Length > 0 ? span * .22f : 0f);
+            }
             else
+            {
                 SlotClassicIcon.Hide(Button);
-
-            if (running)
-                UiSlotParts.Glyph(Button.transform, ESlotGlyph.Stop, span * 0.86f, Face.Ink, skin.StopIcon);
-            else if (!skin.Classic || free)
-                UiSlotParts.Glyph(Button.transform, ESlotGlyph.Play, span, Face.Ink, skin.PlayIcon);
+                if (running)
+                    UiSlotParts.Glyph(Button.transform, ESlotGlyph.Stop, span * 0.86f, Face.Ink, skin.StopIcon);
+                else
+                    UiSlotParts.Glyph(Button.transform, ESlotGlyph.Play, span, Face.Ink, skin.PlayIcon);
+            }
 
             bool captioned = said.Length > 0;
             caption.gameObject.SetActive(captioned);
@@ -446,13 +459,17 @@ namespace FlappyTemplate
             UiSlotParts.Ink(text, skin, face.Ink);
             if (skin.Classic)
             {
-                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Auto, size.x * .60f, face.Ink, 7f);
+                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Auto, size.x * .65f, face.Ink, 8f);
                 UiSlotParts.Place(text, 0f, size.y - 16f, size.x, 15f);
+                text.fontStyle |= FontStyles.UpperCase;
+                text.characterSpacing = 6f;
                 text.fontSizeMax = 11f;
             }
             else
             {
                 SlotClassicIcon.Hide(Button);
+                text.fontStyle &= ~FontStyles.UpperCase;
+                text.characterSpacing = 0f;
                 UiWindowParts.Stretch(text.rectTransform, 6f, 2f, 6f, 2f);
                 text.fontSizeMax = 14f;
             }

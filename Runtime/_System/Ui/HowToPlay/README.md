@@ -6,8 +6,10 @@ The game's how-to-play slides, shown as a dialog over the game. The slides are w
 game and per language, and their long form can be html. A canvas cannot lay out html, so C# holds the data and
 **the page draws the dialog**, through a JS bridge.
 
-*Describes package 1.0.105. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.132. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser.*
+
+The Classic slot menu applies the selected accent to the WebGL slide viewer and hides its scrollbar. The editor and local practice can show game-supplied text from UiSlotLayout.GameInstructions.
 
 The navbar's **?** button opens it, with nothing else to wire up. From code it is one line:
 
@@ -88,7 +90,7 @@ and the canvas is given focus again.
 the game has no slides, and then hides itself. It cannot wait for the list before showing, because the list may
 only come when asked for.
 
-> **Scenes saved before 1.0.105 do not get the button by themselves.** A bar's list is saved in the scene, so add a
+> **Scenes saved before 1.0.132 do not get the button by themselves.** A bar's list is saved in the scene, so add a
 > slot of kind **How To Play** at the end of it, with the caption `How to play`.
 
 See [Ui Navbar](../Navbar/).

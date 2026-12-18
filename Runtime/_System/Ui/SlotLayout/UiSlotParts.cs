@@ -94,13 +94,13 @@ namespace FlappyTemplate
         }
 
         /// <summary>Whether a button may be pressed, faded while it may not.</summary>
-        public static void Enable(Button button, bool usable, UiSlotSkin skin)
+        public static void Enable(Button button, bool usable, UiSlotSkin skin, bool keepVisible = false)
         {
             if (button.interactable != usable)
                 button.interactable = usable;
 
             var group = button.GetComponent<CanvasGroup>();
-            float alpha = usable ? 1f : skin.DisabledAlpha;
+            float alpha = usable || keepVisible ? 1f : skin.DisabledAlpha;
             if (group != null && !Mathf.Approximately(group.alpha, alpha))
                 group.alpha = alpha;
         }
@@ -233,10 +233,23 @@ namespace FlappyTemplate
         public static void Dress(Button button, SlotFace face, UiSlotSkin skin)
         {
             Dress(button.GetComponent<RoundedBox>(), face);
+            SlotClassicButton.Set(button, skin.Classic);
 
+            PressWave(button, skin.Waves, 10f);
+        }
+
+        // Prefabs and previously applied skins can already have a ripple attached.
+        public static void PressWave(Button button, bool enabled, float spread = 8f)
+        {
+            if (!enabled)
+            {
+                if (button.TryGetComponent<UiRipple>(out var existing))
+                    existing.enabled = false;
+                return;
+            }
             var wave = UiRipple.On(button.gameObject);
-            wave.enabled = skin.Waves;
-            wave.Spread = 10f;
+            wave.enabled = true;
+            wave.Spread = spread;
         }
 
         /// <summary>Draws a glyph in the middle of a button, or puts the skin's own picture there.</summary>

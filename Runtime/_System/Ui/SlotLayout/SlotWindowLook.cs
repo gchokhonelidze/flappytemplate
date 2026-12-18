@@ -84,7 +84,7 @@ namespace FlappyTemplate
         /// <summary>The room there is for what is in it, the scrollbar's taken off while it is scrolling.</summary>
         public static float Inner(UiWindow window)
         {
-            float width = window.Rect.sizeDelta.x - Sides;
+            float width = window.Rect.sizeDelta.x - (window.ShowScrollbar ? Sides : window.ContentPaddingLeft + window.ContentPaddingRight);
             if (window.IsScrolling && window.ShowScrollbar)
                 width -= window.ScrollbarWidth + Mathf.Max(0f, window.ScrollbarInset);
             return width;
@@ -115,13 +115,15 @@ namespace FlappyTemplate
 
         public static void Start(Button button, TextMeshProUGUI label, bool classic)
         {
-            Dress(button, classic ? Color.clear : Sound.SwitchOnFill, Fairness.ButtonCornerRadius);
-            label.color = classic ? UiSlotSkin.Silver : Dark;
+            UiSlotParts.PressWave(button, !classic);
+            Dress(button, classic ? Color.clear : Sound.SwitchOnFill, classic ? 12f : Fairness.ButtonCornerRadius);
+            if (classic) label.fontSizeMax = 15f;
+            label.color = classic ? UiSlotSkin.Accent : Dark;
             if (!classic)
                 return;
             var box = button.GetComponent<RoundedBox>();
-            box.SetBorderSize(2.5f);
-            box.SetBorderColor(UiSlotSkin.Silver);
+            box.SetBorderSize(2f);
+            box.SetBorderColor(UiSlotSkin.Accent);
         }
 
         private static void Dress(Button button, Color fill, float radius)
@@ -129,9 +131,6 @@ namespace FlappyTemplate
             var box = button.GetComponent<RoundedBox>();
             UiSlotParts.Pill(box, fill, radius);
             button.targetGraphic = box;
-
-            var wave = UiRipple.On(button.gameObject);
-            wave.Spread = 8f;
         }
 
         /// <summary>A card, as a channel of the sound window is in.</summary>
@@ -162,16 +161,19 @@ namespace FlappyTemplate
                 UiSlotParts.On(Button, pressed);
             }
 
-            public void Paint(bool active, bool classic = false)
+            public void Paint(bool active, bool classic = false, bool mode = false)
             {
+                UiSlotParts.PressWave(Button, !classic);
                 if (classic)
                 {
-                    var accent = UiSlotSkin.Silver;
-                    Dress(Button, active ? Color.Lerp(UiSlotSkin.Popover, accent, .14f) : UiSlotSkin.Raised, 12f);
+                    var accent = UiSlotSkin.Accent;
+                    Dress(Button, mode ? (active ? UiSlotSkin.Raised : Color.clear) :
+                        active ? Color.Lerp(UiSlotSkin.Popover, accent, .14f) : UiSlotSkin.Raised, 9f);
                     var box = Button.GetComponent<RoundedBox>();
-                    box.SetBorderSize(active ? 2f : 0f);
+                    box.SetBorderSize(active && !mode ? 1.5f : 0f);
+                    Text.fontSizeMax = Button.GetComponent<RectTransform>().rect.height < 35 && !mode ? 13f : 14f;
                     box.SetBorderColor(accent);
-                    Text.color = active ? accent : Color.white;
+                    Text.color = active ? accent : mode ? SlotClassic.Muted : SlotClassic.Paper;
                     Text.fontStyle = FontStyles.Bold;
                     return;
                 }
@@ -188,6 +190,7 @@ namespace FlappyTemplate
             public TextMeshProUGUI Text;
             private RoundedBox track;
             private RoundedBox knob;
+            private UiRipple wave;
             private bool shown;
 
             public void Build(Transform parent, string name, float size, Color color, TextAlignmentOptions align, UnityEngine.Events.UnityAction pressed)
@@ -201,21 +204,23 @@ namespace FlappyTemplate
                 knob = UiWindowParts.Box(track.transform, "Knob");
                 knob.raycastTarget = false;
 
-                // As the sound window's: in the colour of where it has gone.
-                var wave = UiRipple.On(track.gameObject);
-                wave.PlayOnPress = false;
-                wave.Spread = Sound.WaveSpread;
-                wave.Duration = Sound.WaveDuration;
+                wave = track.GetComponent<UiRipple>();
                 UiSlotParts.On(Button, () =>
                 {
                     pressed();
-                    wave.Play(shown ? Sound.SwitchOnFill : new Color(1f, 1f, 1f, 0.5f));
+                    if (wave != null && wave.enabled)
+                        wave.Play(shown ? Sound.SwitchOnFill : new Color(1f, 1f, 1f, 0.5f));
                 });
             }
 
-            public void Place(float x, float y, float width, float height)
+            public void Place(float x, float y, float width, float height, bool classic = false)
             {
-                var size = SwitchSize;
+                var size = classic ? new Vector2(40,24) : SwitchSize;
+                if (classic && height <= 24f)
+                {
+                    Text.color = SlotClassic.Muted;
+                    Text.fontSizeMax = 13f;
+                }
                 UiSlotParts.Place(Button, x, y, width, height);
                 UiSlotParts.Place(Text, 0f, 0f, width - size.x - 12f, height);
                 UiSlotParts.Place(track, width - size.x, (height - size.y) * 0.5f, size.x, size.y);
@@ -223,13 +228,22 @@ namespace FlappyTemplate
 
             public void Show(bool on, bool classic = false)
             {
+                if (!classic && wave == null)
+                {
+                    wave = UiRipple.On(track.gameObject);
+                    wave.PlayOnPress = false;
+                    wave.Spread = Sound.WaveSpread;
+                    wave.Duration = Sound.WaveDuration;
+                }
+                if (wave != null)
+                    wave.enabled = !classic;
                 shown = on;
-                var size = SwitchSize;
-                float inset = Sound.KnobInset;
+                var size = classic ? new Vector2(40,24) : SwitchSize;
+                float inset = classic ? 4f : Sound.KnobInset;
                 float across = size.y - inset * 2f;
                 UiSlotParts.Place(knob, on ? size.x - across - inset : inset, inset, across, across);
-                var active = classic ? UiSlotSkin.Silver : Sound.SwitchOnFill;
-                UiSlotParts.Pill(track, on ? active : Sound.SwitchOffFill, size.y * 0.5f);
+                var active = classic ? UiSlotSkin.Accent : Sound.SwitchOnFill;
+                UiSlotParts.Pill(track, on ? active : classic ? new Color32(72,73,81,255) : Sound.SwitchOffFill, size.y * 0.5f);
                 UiSlotParts.Pill(knob, on && classic ? UiSlotSkin.Popover : Sound.KnobFill, across * 0.5f);
             }
         }
@@ -252,6 +266,7 @@ namespace FlappyTemplate
             public float SuffixRoom = 24f;
 
             private GameObject mark;
+            private bool compact;
 
             public bool Focused => Input.isFocused;
 
@@ -299,7 +314,7 @@ namespace FlappyTemplate
             {
                 float room = Input.textViewport.sizeDelta.x;
                 Input.textComponent.enableAutoSizing = false;
-                Input.textComponent.fontSize = Mathf.Clamp(room / (Mathf.Max(1, Input.text.Length) * 0.6f), 10f, Fairness.InputTextSize);
+                Input.textComponent.fontSize = Mathf.Clamp(room / (Mathf.Max(1, Input.text.Length) * 0.6f), 10f, compact ? 13f : Fairness.InputTextSize);
             }
 
             // Every frame: a field is not focused yet when it says it has been selected, and nothing says when it is.
@@ -313,8 +328,25 @@ namespace FlappyTemplate
                     mark.SetActive(on);
             }
 
-            public void Place(float x, float y, float width, float height)
+            public void Place(float x, float y, float width, float height, bool classic = false)
             {
+                compact = classic;
+                if (classic)
+                {
+                    UiSlotParts.Pill(Well, UiSlotSkin.Raised, 8);
+                    Input.textComponent.color = UiSlotSkin.Accent;
+                    Input.caretColor = UiSlotSkin.Accent;
+                    SuffixRoom = 13;
+                    Suffix.fontSizeMax = 12f;
+                    Suffix.color = SlotClassic.Muted;
+                    if (mark != null && mark.TryGetComponent<TextMeshProUGUI>(out var placeholder))
+                    {
+                        placeholder.text = Translator.T("slot.off");
+                        placeholder.fontSizeMax = 13f;
+                    }
+                    else if (mark != null)
+                        mark.transform.localScale = Vector3.one * .42f;
+                }
                 UiSlotParts.Place(Well, x, y, width, height);
                 float room = Suffix.gameObject.activeSelf ? SuffixRoom : 0f;
                 UiSlotParts.Place(Input.textViewport, 8f, 2f, width - 16f - room, height - 4f);

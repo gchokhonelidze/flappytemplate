@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System.Collections.Generic;
 
@@ -786,6 +786,246 @@ namespace FlappyTemplate
                 th_TH: "จำนวนรอบ", ja_JP: "ラウンド数", ko_KR: "라운드 수", zh_CN: "回合数",
                 fil_PH: "Bilang ng round", ur_PK: "راؤنڈز کی تعداد", fa_IR: "تعداد دور", ms_MY: "Bilangan pusingan",
                 ka_GE: "რაუნდების რაოდენობა", hy_AM: "Ռաունդների քանակը");
+
+            Row("slot.settings",
+                en_US: "Settings", ru_RU: "Настройки", fr_FR: "Paramètres", bn_BD: "সেটিংস",
+                de_DE: "Einstellungen", es_ES: "Ajustes", id_ID: "Pengaturan", pt_PT: "Definições",
+                tr_TR: "Ayarlar", vi_VN: "Cài đặt", ar_AE: "الإعدادات", hi_IN: "सेटिंग्स",
+                th_TH: "การตั้งค่า", ja_JP: "設定", ko_KR: "설정", zh_CN: "设置",
+                fil_PH: "Mga setting", ur_PK: "ترتیبات", fa_IR: "تنظیمات", ms_MY: "Tetapan",
+                ka_GE: "პარამეტრები", hy_AM: "Կարգավորումներ");
+
+            Row("slot.accent",
+                en_US: "Accent color", ru_RU: "Цвет акцента", fr_FR: "Couleur d’accent", bn_BD: "প্রধান রঙ",
+                de_DE: "Akzentfarbe", es_ES: "Color de acento", id_ID: "Warna aksen", pt_PT: "Cor de destaque",
+                tr_TR: "Vurgu rengi", vi_VN: "Màu nhấn", ar_AE: "لون التمييز", hi_IN: "मुख्य रंग",
+                th_TH: "สีเน้น", ja_JP: "アクセントカラー", ko_KR: "강조색", zh_CN: "强调色",
+                fil_PH: "Kulay ng diin", ur_PK: "نمایاں رنگ", fa_IR: "رنگ تأکیدی", ms_MY: "Warna aksen",
+                ka_GE: "აქცენტის ფერი", hy_AM: "Շեշտադրման գույն");
+
+            Row("slot.show_balance",
+                en_US: "Show balance", ru_RU: "Показать баланс", fr_FR: "Afficher le solde", bn_BD: "ব্যালেন্স দেখান",
+                de_DE: "Guthaben anzeigen", es_ES: "Mostrar saldo", id_ID: "Tampilkan saldo", pt_PT: "Mostrar saldo",
+                tr_TR: "Bakiyeyi göster", vi_VN: "Hiện số dư", ar_AE: "إظهار الرصيد", hi_IN: "बैलेंस दिखाएँ",
+                th_TH: "แสดงยอดเงิน", ja_JP: "残高を表示", ko_KR: "잔액 표시", zh_CN: "显示余额",
+                fil_PH: "Ipakita ang balanse", ur_PK: "بیلنس دکھائیں", fa_IR: "نمایش موجودی", ms_MY: "Papar baki",
+                ka_GE: "ბალანსის ჩვენება", hy_AM: "Ցույց տալ մնացորդը");
+
+            Row("slot.hints",
+                en_US: "Show game hints", ru_RU: "Подсказки", fr_FR: "Afficher les astuces", bn_BD: "ইঙ্গিত দেখান",
+                de_DE: "Spieltipps anzeigen", es_ES: "Mostrar pistas", id_ID: "Tampilkan petunjuk", pt_PT: "Mostrar dicas",
+                tr_TR: "İpuçlarını göster", vi_VN: "Hiện gợi ý", ar_AE: "عرض التلميحات", hi_IN: "संकेत दिखाएँ",
+                th_TH: "แสดงคำแนะนำ", ja_JP: "ヒントを表示", ko_KR: "힌트 표시", zh_CN: "显示提示",
+                fil_PH: "Ipakita ang mga pahiwatig", ur_PK: "اشارے دکھائیں", fa_IR: "نمایش راهنما", ms_MY: "Papar petua",
+                ka_GE: "მინიშნებების ჩვენება", hy_AM: "Ցույց տալ հուշումները");
+
+            Row("slot.enable_keys",
+                en_US: "Enable hotkeys", ru_RU: "Горячие клавиши", fr_FR: "Activer les raccourcis", bn_BD: "হটকি চালু করুন",
+                de_DE: "Tastenkürzel aktivieren", es_ES: "Activar atajos", id_ID: "Aktifkan pintasan", pt_PT: "Ativar atalhos",
+                tr_TR: "Kısayolları etkinleştir", vi_VN: "Bật phím tắt", ar_AE: "تفعيل الاختصارات", hi_IN: "शॉर्टकट चालू करें",
+                th_TH: "เปิดปุ่มลัด", ja_JP: "ショートカットを有効化", ko_KR: "단축키 사용", zh_CN: "启用快捷键",
+                fil_PH: "Gamitin ang mga shortcut", ur_PK: "شارٹ کٹ فعال کریں", fa_IR: "فعال کردن میانبرها", ms_MY: "Aktifkan pintasan",
+                ka_GE: "სწრაფი კლავიშები", hy_AM: "Միացնել արագ ստեղները");
+
+            Row("slot.sound_enabled",
+                en_US: "Sound enabled", ru_RU: "Звук включён", fr_FR: "Son activé", bn_BD: "শব্দ চালু",
+                de_DE: "Ton aktiviert", es_ES: "Sonido activado", id_ID: "Suara aktif", pt_PT: "Som ativo",
+                tr_TR: "Ses açık", vi_VN: "Bật âm thanh", ar_AE: "الصوت مفعّل", hi_IN: "ध्वनि चालू",
+                th_TH: "เปิดเสียง", ja_JP: "サウンド有効", ko_KR: "소리 켜기", zh_CN: "启用声音",
+                fil_PH: "May tunog", ur_PK: "آواز فعال ہے", fa_IR: "صدا فعال است", ms_MY: "Bunyi aktif",
+                ka_GE: "ხმა ჩართულია", hy_AM: "Ձայնը միացված է");
+
+            Row("slot.net",
+                en_US: "Net result", ru_RU: "Итог", fr_FR: "Résultat net", bn_BD: "নিট ফলাফল",
+                de_DE: "Nettoergebnis", es_ES: "Resultado neto", id_ID: "Hasil bersih", pt_PT: "Resultado líquido",
+                tr_TR: "Net sonuç", vi_VN: "Kết quả ròng", ar_AE: "النتيجة الصافية", hi_IN: "शुद्ध परिणाम",
+                th_TH: "ผลสุทธิ", ja_JP: "純損益", ko_KR: "순손익", zh_CN: "净结果",
+                fil_PH: "Kabuuang resulta", ur_PK: "خالص نتیجہ", fa_IR: "نتیجه خالص", ms_MY: "Hasil bersih",
+                ka_GE: "წმინდა შედეგი", hy_AM: "Զուտ արդյունք");
+
+            Row("slot.session",
+                en_US: "Current session", ru_RU: "Текущая сессия", fr_FR: "Session actuelle", bn_BD: "বর্তমান সেশন",
+                de_DE: "Aktuelle Sitzung", es_ES: "Sesión actual", id_ID: "Sesi saat ini", pt_PT: "Sessão atual",
+                tr_TR: "Geçerli oturum", vi_VN: "Phiên hiện tại", ar_AE: "الجلسة الحالية", hi_IN: "वर्तमान सत्र",
+                th_TH: "เซสชันปัจจุบัน", ja_JP: "現在のセッション", ko_KR: "현재 세션", zh_CN: "当前会话",
+                fil_PH: "Kasalukuyang sesyon", ur_PK: "موجودہ سیشن", fa_IR: "نشست فعلی", ms_MY: "Sesi semasa",
+                ka_GE: "მიმდინარე სესია", hy_AM: "Ընթացիկ սեսիա");
+
+            Row("slot.played",
+                en_US: "Rounds played", ru_RU: "Сыграно раундов", fr_FR: "Tours joués", bn_BD: "খেলা রাউন্ড",
+                de_DE: "Gespielte Runden", es_ES: "Rondas jugadas", id_ID: "Putaran dimainkan", pt_PT: "Rondas jogadas",
+                tr_TR: "Oynanan turlar", vi_VN: "Số vòng đã chơi", ar_AE: "الجولات الملعوبة", hi_IN: "खेले गए राउंड",
+                th_TH: "รอบที่เล่น", ja_JP: "プレイ回数", ko_KR: "플레이 라운드", zh_CN: "已玩局数",
+                fil_PH: "Mga larong natapos", ur_PK: "کھیلے گئے راؤنڈ", fa_IR: "دورهای بازی", ms_MY: "Pusingan dimainkan",
+                ka_GE: "ნათამაშები რაუნდები", hy_AM: "Խաղացած ռաունդներ");
+
+            Row("slot.won",
+                en_US: "Winning rounds", ru_RU: "Выигрышные раунды", fr_FR: "Tours gagnants", bn_BD: "জয়ী রাউন্ড",
+                de_DE: "Gewonnene Runden", es_ES: "Rondas ganadoras", id_ID: "Putaran menang", pt_PT: "Rondas ganhas",
+                tr_TR: "Kazanılan turlar", vi_VN: "Vòng thắng", ar_AE: "الجولات الرابحة", hi_IN: "जीते हुए राउंड",
+                th_TH: "รอบที่ชนะ", ja_JP: "勝利回数", ko_KR: "승리 라운드", zh_CN: "获胜局数",
+                fil_PH: "Mga panalong laro", ur_PK: "جیتے گئے راؤنڈ", fa_IR: "دورهای برد", ms_MY: "Pusingan menang",
+                ka_GE: "მოგებული რაუნდები", hy_AM: "Շահած ռաունդներ");
+
+            Row("slot.total_bet",
+                en_US: "Total bet", ru_RU: "Общая ставка", fr_FR: "Mise totale", bn_BD: "মোট বাজি",
+                de_DE: "Gesamteinsatz", es_ES: "Apuesta total", id_ID: "Total taruhan", pt_PT: "Aposta total",
+                tr_TR: "Toplam bahis", vi_VN: "Tổng cược", ar_AE: "إجمالي الرهان", hi_IN: "कुल दांव",
+                th_TH: "เดิมพันรวม", ja_JP: "合計ベット", ko_KR: "총 베팅액", zh_CN: "总投注",
+                fil_PH: "Kabuuang taya", ur_PK: "کل شرط", fa_IR: "کل شرط", ms_MY: "Jumlah taruhan",
+                ka_GE: "ჯამური ფსონი", hy_AM: "Ընդհանուր խաղադրույք");
+
+            Row("slot.total_won",
+                en_US: "Total won", ru_RU: "Общий выигрыш", fr_FR: "Gains totaux", bn_BD: "মোট জয়",
+                de_DE: "Gesamtgewinn", es_ES: "Total ganado", id_ID: "Total kemenangan", pt_PT: "Total ganho",
+                tr_TR: "Toplam kazanç", vi_VN: "Tổng thắng", ar_AE: "إجمالي الأرباح", hi_IN: "कुल जीत",
+                th_TH: "เงินรางวัลรวม", ja_JP: "合計獲得額", ko_KR: "총 당첨금", zh_CN: "总赢额",
+                fil_PH: "Kabuuang panalo", ur_PK: "کل جیت", fa_IR: "مجموع برد", ms_MY: "Jumlah kemenangan",
+                ka_GE: "ჯამური მოგება", hy_AM: "Ընդհանուր շահում");
+
+            Row("slot.biggest",
+                en_US: "Biggest win", ru_RU: "Макс. выигрыш", fr_FR: "Plus gros gain", bn_BD: "সবচেয়ে বড় জয়",
+                de_DE: "Höchster Gewinn", es_ES: "Mayor premio", id_ID: "Kemenangan terbesar", pt_PT: "Maior prémio",
+                tr_TR: "En büyük kazanç", vi_VN: "Thắng lớn nhất", ar_AE: "أكبر ربح", hi_IN: "सबसे बड़ी जीत",
+                th_TH: "ชนะสูงสุด", ja_JP: "最大獲得額", ko_KR: "최고 당첨금", zh_CN: "最大奖金",
+                fil_PH: "Pinakamalaking panalo", ur_PK: "سب سے بڑی جیت", fa_IR: "بیشترین برد", ms_MY: "Kemenangan terbesar",
+                ka_GE: "უდიდესი მოგება", hy_AM: "Ամենամեծ շահում");
+
+            Row("slot.all",
+                en_US: "All spins", ru_RU: "Все вращения", fr_FR: "Tous les tours", bn_BD: "সব স্পিন",
+                de_DE: "Alle Drehungen", es_ES: "Todos los giros", id_ID: "Semua putaran", pt_PT: "Todas as rondas",
+                tr_TR: "Tüm turlar", vi_VN: "Tất cả lượt", ar_AE: "كل اللفات", hi_IN: "सभी स्पिन",
+                th_TH: "ทุกสปิน", ja_JP: "すべてのスピン", ko_KR: "모든 스핀", zh_CN: "所有旋转",
+                fil_PH: "Lahat ng ikot", ur_PK: "تمام اسپن", fa_IR: "همه چرخش‌ها", ms_MY: "Semua putaran",
+                ka_GE: "ყველა დატრიალება", hy_AM: "Բոլոր պտույտները");
+
+            Row("slot.wins",
+                en_US: "Wins", ru_RU: "Выигрыши", fr_FR: "Gains", bn_BD: "জয়",
+                de_DE: "Gewinne", es_ES: "Premios", id_ID: "Kemenangan", pt_PT: "Ganhos",
+                tr_TR: "Kazançlar", vi_VN: "Thắng", ar_AE: "الأرباح", hi_IN: "जीत",
+                th_TH: "ชนะ", ja_JP: "勝利", ko_KR: "승리", zh_CN: "获胜",
+                fil_PH: "Mga panalo", ur_PK: "جیت", fa_IR: "بردها", ms_MY: "Kemenangan",
+                ka_GE: "მოგებები", hy_AM: "Շահումներ");
+
+            Row("slot.round",
+                en_US: "Round", ru_RU: "Раунд", fr_FR: "Tour", bn_BD: "রাউন্ড",
+                de_DE: "Runde", es_ES: "Ronda", id_ID: "Putaran", pt_PT: "Ronda",
+                tr_TR: "Tur", vi_VN: "Vòng", ar_AE: "الجولة", hi_IN: "राउंड",
+                th_TH: "รอบ", ja_JP: "ラウンド", ko_KR: "라운드", zh_CN: "回合",
+                fil_PH: "Round", ur_PK: "راؤنڈ", fa_IR: "دور", ms_MY: "Pusingan",
+                ka_GE: "რაუნდი", hy_AM: "Ռաունդ");
+
+            Row("slot.result",
+                en_US: "Result", ru_RU: "Результат", fr_FR: "Résultat", bn_BD: "ফলাফল",
+                de_DE: "Ergebnis", es_ES: "Resultado", id_ID: "Hasil", pt_PT: "Resultado",
+                tr_TR: "Sonuç", vi_VN: "Kết quả", ar_AE: "النتيجة", hi_IN: "परिणाम",
+                th_TH: "ผล", ja_JP: "結果", ko_KR: "결과", zh_CN: "结果",
+                fil_PH: "Resulta", ur_PK: "نتیجہ", fa_IR: "نتیجه", ms_MY: "Keputusan",
+                ka_GE: "შედეგი", hy_AM: "Արդյունք");
+
+            Row("slot.history",
+                en_US: "View game history", ru_RU: "История игры", fr_FR: "Voir l’historique", bn_BD: "ইতিহাস দেখুন",
+                de_DE: "Spielverlauf anzeigen", es_ES: "Ver historial", id_ID: "Lihat riwayat", pt_PT: "Ver histórico",
+                tr_TR: "Geçmişi göster", vi_VN: "Xem lịch sử", ar_AE: "عرض السجل", hi_IN: "इतिहास देखें",
+                th_TH: "ดูประวัติ", ja_JP: "履歴を表示", ko_KR: "기록 보기", zh_CN: "查看历史记录",
+                fil_PH: "Tingnan ang kasaysayan", ur_PK: "تاریخ دیکھیں", fa_IR: "مشاهده سوابق", ms_MY: "Lihat sejarah",
+                ka_GE: "ისტორიის ნახვა", hy_AM: "Դիտել պատմությունը");
+
+            Row("slot.off",
+                en_US: "Off", ru_RU: "Выкл.", fr_FR: "Désactivé", bn_BD: "বন্ধ",
+                de_DE: "Aus", es_ES: "No", id_ID: "Mati", pt_PT: "Desligado",
+                tr_TR: "Kapalı", vi_VN: "Tắt", ar_AE: "إيقاف", hi_IN: "बंद",
+                th_TH: "ปิด", ja_JP: "オフ", ko_KR: "끄기", zh_CN: "关",
+                fil_PH: "Patay", ur_PK: "بند", fa_IR: "خاموش", ms_MY: "Mati",
+                ka_GE: "გამორთული", hy_AM: "Անջատված");
+
+            Row("slot.demo",
+                en_US: "Local demo", ru_RU: "Локальная демоверсия", fr_FR: "Démo locale", bn_BD: "স্থানীয় ডেমো",
+                de_DE: "Lokale Demo", es_ES: "Demo local", id_ID: "Demo lokal", pt_PT: "Demonstração local",
+                tr_TR: "Yerel demo", vi_VN: "Bản thử cục bộ", ar_AE: "عرض محلي", hi_IN: "स्थानीय डेमो",
+                th_TH: "เดโมในเครื่อง", ja_JP: "ローカルデモ", ko_KR: "로컬 데모", zh_CN: "本地演示",
+                fil_PH: "Lokal na demo", ur_PK: "مقامی ڈیمو", fa_IR: "نسخه محلی", ms_MY: "Demo tempatan",
+                ka_GE: "ადგილობრივი დემო", hy_AM: "Տեղական ցուցադրում");
+
+            Row("slot.practice",
+                en_US: "Practice", ru_RU: "Тренировка", fr_FR: "Entraînement", bn_BD: "অনুশীলন",
+                de_DE: "Übung", es_ES: "Práctica", id_ID: "Latihan", pt_PT: "Treino",
+                tr_TR: "Alıştırma", vi_VN: "Luyện tập", ar_AE: "تدريب", hi_IN: "अभ्यास",
+                th_TH: "ฝึกซ้อม", ja_JP: "練習", ko_KR: "연습", zh_CN: "练习",
+                fil_PH: "Pagsasanay", ur_PK: "مشق", fa_IR: "تمرین", ms_MY: "Latihan",
+                ka_GE: "ვარჯიში", hy_AM: "Փորձնական");
+
+            Row("slot.rng",
+                en_US: "Random source", ru_RU: "Источник случайности", fr_FR: "Source aléatoire", bn_BD: "র‌্যান্ডম উৎস",
+                de_DE: "Zufallsquelle", es_ES: "Fuente aleatoria", id_ID: "Sumber acak", pt_PT: "Fonte aleatória",
+                tr_TR: "Rastgele kaynak", vi_VN: "Nguồn ngẫu nhiên", ar_AE: "مصدر العشوائية", hi_IN: "यादृच्छिक स्रोत",
+                th_TH: "แหล่งสุ่ม", ja_JP: "乱数源", ko_KR: "난수 소스", zh_CN: "随机来源",
+                fil_PH: "Pinagmulan", ur_PK: "بے ترتیب ماخذ", fa_IR: "منبع تصادفی", ms_MY: "Sumber rawak",
+                ka_GE: "შემთხვევითობის წყარო", hy_AM: "Պատահականության աղբյուր");
+
+            Row("slot.seed",
+                en_US: "Preview seed", ru_RU: "Сид предпросмотра", fr_FR: "Graine de test", bn_BD: "প্রিভিউ সিড",
+                de_DE: "Test-Seed", es_ES: "Semilla de prueba", id_ID: "Seed pratinjau", pt_PT: "Semente de teste",
+                tr_TR: "Test tohumu", vi_VN: "Hạt giống thử", ar_AE: "بذرة المعاينة", hi_IN: "पूर्वावलोकन सीड",
+                th_TH: "ซีดทดสอบ", ja_JP: "プレビューシード", ko_KR: "미리보기 시드", zh_CN: "预览种子",
+                fil_PH: "Seed ng demo", ur_PK: "پیش منظر سیڈ", fa_IR: "بذر پیش‌نمایش", ms_MY: "Benih pratonton",
+                ka_GE: "ტესტის საწყისი მნიშვნელობა", hy_AM: "Փորձնական սերմ");
+
+            Row("slot.scenario",
+                en_US: "Spin scenario", ru_RU: "Сценарий", fr_FR: "Scénario", bn_BD: "স্পিন দৃশ্য",
+                de_DE: "Szenario", es_ES: "Escenario", id_ID: "Skenario", pt_PT: "Cenário",
+                tr_TR: "Senaryo", vi_VN: "Kịch bản", ar_AE: "سيناريو الدوران", hi_IN: "स्पिन परिदृश्य",
+                th_TH: "รูปแบบสปิน", ja_JP: "シナリオ", ko_KR: "시나리오", zh_CN: "旋转场景",
+                fil_PH: "Senaryo", ur_PK: "منظر", fa_IR: "سناریو", ms_MY: "Senario",
+                ka_GE: "სცენარი", hy_AM: "Սցենար");
+
+            Row("slot.none",
+                en_US: "None", ru_RU: "Нет", fr_FR: "Aucune", bn_BD: "নেই",
+                de_DE: "Keine", es_ES: "Ninguna", id_ID: "Tidak ada", pt_PT: "Nenhum",
+                tr_TR: "Yok", vi_VN: "Không", ar_AE: "لا يوجد", hi_IN: "कोई नहीं",
+                th_TH: "ไม่มี", ja_JP: "なし", ko_KR: "없음", zh_CN: "无",
+                fil_PH: "Wala", ur_PK: "کوئی نہیں", fa_IR: "هیچ", ms_MY: "Tiada",
+                ka_GE: "არცერთი", hy_AM: "Չկա");
+
+            Row("slot.scope",
+                en_US: "Only completed paid rounds from this session are included.", ru_RU: "Только завершённые платные раунды этой сессии.", fr_FR: "Seuls les tours payants terminés de cette session sont inclus.", bn_BD: "শুধু এই সেশনের সম্পূর্ণ অর্থপ্রদত্ত রাউন্ড।",
+                de_DE: "Nur abgeschlossene bezahlte Runden dieser Sitzung.", es_ES: "Solo rondas pagadas completadas en esta sesión.", id_ID: "Hanya putaran berbayar yang selesai di sesi ini.", pt_PT: "Apenas rondas pagas concluídas nesta sessão.",
+                tr_TR: "Yalnız bu oturumun tamamlanan ücretli turları.", vi_VN: "Chỉ tính vòng trả phí đã xong trong phiên này.", ar_AE: "الجولات المدفوعة المكتملة في هذه الجلسة فقط.", hi_IN: "इस सत्र के पूरे हुए भुगतान वाले राउंड ही शामिल हैं।",
+                th_TH: "เฉพาะรอบที่จ่ายและจบแล้วในเซสชันนี้", ja_JP: "このセッションで完了した有料ラウンドのみ。", ko_KR: "이 세션에서 완료한 유료 라운드만 포함됩니다.", zh_CN: "仅包括本次会话中已完成的付费回合。",
+                fil_PH: "Mga bayad na larong natapos lang sa sesyong ito.", ur_PK: "صرف اس سیشن کے مکمل شدہ ادائیگی والے راؤنڈ۔", fa_IR: "فقط دورهای پولی تمام‌شده در این نشست.", ms_MY: "Hanya pusingan berbayar yang selesai dalam sesi ini.",
+                ka_GE: "მხოლოდ ამ სესიაში დასრულებული ფასიანი რაუნდები.", hy_AM: "Միայն այս սեսիայի ավարտված վճարովի ռաունդները։");
+
+            Row("slot.key_help",
+                en_US: "Shortcuts work while the game has focus and no window is open.", ru_RU: "Клавиши работают, когда игра в фокусе и окна закрыты.", fr_FR: "Les raccourcis fonctionnent quand le jeu est actif et les fenêtres fermées.", bn_BD: "খেলা সক্রিয় ও সব উইন্ডো বন্ধ থাকলে শর্টকাট কাজ করে।",
+                de_DE: "Tastenkürzel gelten bei aktivem Spiel ohne offene Fenster.", es_ES: "Los atajos funcionan con el juego activo y sin ventanas abiertas.", id_ID: "Pintasan bekerja saat game aktif dan semua jendela ditutup.", pt_PT: "Os atalhos funcionam com o jogo ativo e sem janelas abertas.",
+                tr_TR: "Kısayollar oyun odaktayken ve pencereler kapalıyken çalışır.", vi_VN: "Phím tắt hoạt động khi trò chơi được chọn và không mở cửa sổ.", ar_AE: "تعمل الاختصارات عندما تكون اللعبة نشطة والنوافذ مغلقة.", hi_IN: "खेल सक्रिय और सभी विंडो बंद होने पर शॉर्टकट काम करते हैं।",
+                th_TH: "ใช้ปุ่มลัดได้เมื่อเกมทำงานและปิดทุกหน้าต่าง", ja_JP: "ゲームがアクティブでウィンドウが閉じているときに使用できます。", ko_KR: "게임이 활성화되고 창이 닫혀 있을 때 사용할 수 있습니다.", zh_CN: "游戏处于焦点且没有打开的窗口时可用。",
+                fil_PH: "Gumagana kapag aktibo ang laro at sarado ang mga window.", ur_PK: "شارٹ کٹ فعال کھیل میں بند ونڈوز کے ساتھ کام کرتے ہیں۔", fa_IR: "میانبرها وقتی بازی فعال و پنجره‌ها بسته‌اند کار می‌کنند.", ms_MY: "Pintasan aktif ketika permainan aktif dan semua tetingkap ditutup.",
+                ka_GE: "მალსახმობები მუშაობს აქტიურ თამაშში, როცა ფანჯრები დახურულია.", hy_AM: "Դյուրանցումները գործում են, երբ խաղն ակտիվ է և պատուհանները փակ են։");
+
+            Row("slot.local_info",
+                en_US: "This practice session has no server seed or signed round record to verify.", ru_RU: "В тренировке нет серверного сида и подписанных записей.", fr_FR: "Pas de graine serveur ni de tour signé en mode entraînement.", bn_BD: "অনুশীলনে সার্ভার সিড বা স্বাক্ষরিত রেকর্ড নেই।",
+                de_DE: "Im Übungsmodus gibt es keinen Server-Seed oder signierten Rundennachweis.", es_ES: "En práctica no hay semilla del servidor ni registro firmado.", id_ID: "Latihan tidak memiliki seed server atau catatan bertanda tangan.", pt_PT: "O treino não tem semente do servidor nem registo assinado.",
+                tr_TR: "Alıştırmada sunucu tohumu veya imzalı kayıt yoktur.", vi_VN: "Chế độ luyện tập không có hạt giống máy chủ hay bản ghi đã ký.", ar_AE: "لا تتضمن جلسة التدريب بذرة خادم أو سجلا موقعا للتحقق.", hi_IN: "अभ्यास में सर्वर सीड या हस्ताक्षरित रिकॉर्ड नहीं होता।",
+                th_TH: "การฝึกไม่มีซีดเซิร์ฟเวอร์หรือบันทึกที่ลงนาม", ja_JP: "練習にはサーバーシードや署名済みの記録はありません。", ko_KR: "연습에는 서버 시드나 서명된 기록이 없습니다.", zh_CN: "练习中没有可验证的服务器种子或签名记录。",
+                fil_PH: "Walang server seed o pirmadong tala sa pagsasanay.", ur_PK: "مشق میں سرور سیڈ یا دستخط شدہ ریکارڈ نہیں ہے۔", fa_IR: "تمرین بذر سرور یا سابقه امضاشده ندارد.", ms_MY: "Latihan tiada benih pelayan atau rekod bertandatangan.",
+                ka_GE: "ვარჯიშს არ აქვს სერვერის საწყისი მნიშვნელობა ან ხელმოწერილი ჩანაწერი.", hy_AM: "Փորձնական խաղը չունի սերվերի սերմ կամ ստորագրված գրառում։");
+
+            Row("slot.local_rounds",
+                en_US: "Practice rounds are generated locally.", ru_RU: "Тренировочные раунды создаются локально.", fr_FR: "Les tours d’entraînement sont générés localement.", bn_BD: "অনুশীলনের রাউন্ড স্থানীয়ভাবে তৈরি হয়।",
+                de_DE: "Übungsrunden werden lokal erzeugt.", es_ES: "Las rondas de práctica se generan localmente.", id_ID: "Putaran latihan dibuat secara lokal.", pt_PT: "As rondas de treino são geradas localmente.",
+                tr_TR: "Alıştırmalar yerel olarak oluşturulur.", vi_VN: "Vòng luyện tập được tạo cục bộ.", ar_AE: "يتم إنشاء جولات التدريب محليا.", hi_IN: "अभ्यास राउंड स्थानीय रूप से बनते हैं।",
+                th_TH: "รอบฝึกสร้างในเครื่อง", ja_JP: "練習ラウンドは端末で生成されます。", ko_KR: "연습 라운드는 기기에서 생성됩니다.", zh_CN: "练习回合在本地生成。",
+                fil_PH: "Lokal na binubuo ang pagsasanay.", ur_PK: "مشق کے راؤنڈ مقامی طور پر بنتے ہیں۔", fa_IR: "دورهای تمرینی محلی ساخته می‌شوند.", ms_MY: "Latihan dijana secara tempatan.",
+                ka_GE: "სავარჯიშო რაუნდები იქმნება მოწყობილობაზე.", hy_AM: "Փորձնական ռաունդները ստեղծվում են սարքում։");
+
+            Row("slot.start_spins",
+                en_US: "Start {0} spins", ru_RU: "Начать {0} вращений", fr_FR: "Lancer {0} tours", bn_BD: "{0} স্পিন শুরু",
+                de_DE: "{0} Drehungen starten", es_ES: "Iniciar {0} giros", id_ID: "Mulai {0} putaran", pt_PT: "Iniciar {0} rodadas",
+                tr_TR: "{0} tur başlat", vi_VN: "Bắt đầu {0} lượt", ar_AE: "ابدأ {0} لفات", hi_IN: "{0} स्पिन शुरू करें",
+                th_TH: "เริ่ม {0} รอบ", ja_JP: "{0}回開始", ko_KR: "{0}회 시작", zh_CN: "开始 {0} 次旋转",
+                fil_PH: "Simulan ang {0} ikot", ur_PK: "{0} اسپن شروع کریں", fa_IR: "شروع {0} چرخش", ms_MY: "Mulakan {0} pusingan",
+                ka_GE: "დაიწყე {0} დატრიალება", hy_AM: "Սկսել {0} պտույտ");
 
             Row("slot.menu",
                 en_US: "Menu", ru_RU: "Меню", fr_FR: "Menu", bn_BD: "মেনু",

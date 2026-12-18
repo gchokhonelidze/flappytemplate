@@ -473,7 +473,7 @@
   panel with a hairline round it, white text, quiet captions, faint white washes for cards and buttons, and one
   accent — green. A window made before that was the look keeps the look it was made with until it is
   <a href="#restyle">restyled</a>.</p>
-  <p class="stamp">Describes package 1.0.120. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.130. Update this file with the code — and README.md beside it.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Window</strong>, which makes a canvas if the scene has
   none, drops the window under whatever was right-clicked, and builds the whole thing on the spot so it
   arrives looking like a window rather than as an empty rect waiting for play mode. <strong>Statistics
@@ -737,7 +737,7 @@ fairness.Show();</code></pre>
   <tr><td>Close On Backdrop Click</td><td></td></tr>
   <tr><td>Always On Top</td><td>On by default. Gives the window a canvas of its own with Override Sorting, which is what lifts it clear of the game — see <a href="#ontop">Drawing over the game</a>.</td></tr>
   <tr><td>Sorting Order / Layer</td><td>The floor the open windows are stacked up from, rather than the number any one of them ends up at. The backdrop takes one less than its own window. Leave the layer empty for the parent canvas's own.</td></tr>
-  <tr><td>Transition</td><td><code>None</code>, <code>Fade</code>, <code>Scale</code>, <code>ScaleFade</code>, <code>SlideUp/Down/Left/Right</code>. Slides are named for the way the window travels as it opens.</td></tr>
+  <tr><td>Transition</td><td><code>None</code>, <code>Fade</code>, <code>Scale</code>, <code>ScaleFade</code>, <code>SlideUp/Down/Left/Right</code>. Slides are named for the way the window travels as it opens. The Classic slot layout supplies its own short rise and fade at runtime.</td></tr>
   <tr><td>Durations, Easing</td><td>One of each, for opening and closing.</td></tr>
   <tr><td>Open Scale</td><td>What a window grows from, and shrinks back to.</td></tr>
   <tr><td>Unscaled Time</td><td>On by default, so a window still opens over a paused game.</td></tr>

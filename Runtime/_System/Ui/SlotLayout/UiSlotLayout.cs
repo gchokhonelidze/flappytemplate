@@ -229,6 +229,9 @@ namespace FlappyTemplate
         private bool inRound;
 
         [System.NonSerialized]
+        private bool gameModal;
+
+        [System.NonSerialized]
         private bool answered;
 
         // The server has taken the bet: an error from here on is about something in the round, not the bet being refused.
@@ -244,6 +247,14 @@ namespace FlappyTemplate
 
         [System.NonSerialized]
         private bool menuOpen;
+        private SlotClassicMenu classicMenu;
+        /// <summary>Whether this game should show optional hints. Keep round results and errors visible.</summary>
+        public bool ShowGameHints => classicMenu == null || classicMenu.Hints;
+        public event System.Action OnGameHintsChanged;
+        /// <summary>Game-specific rules for the Classic local and editor How to play dialog.</summary>
+        public string GameInstructions { get; set; }
+        internal string CoinCode => currency;
+        internal void RefreshHints() => OnGameHintsChanged?.Invoke();
         [System.NonSerialized] private SlotKeyRing menuRing;
 
         // The round in progress is a free spin.
@@ -277,6 +288,8 @@ namespace FlappyTemplate
 
         private decimal balance;
         private decimal shownWin;
+        private decimal winFrom;
+        private float winStart = -1f;
         private string currency;
         private string currencyImage;
 
@@ -408,6 +421,8 @@ namespace FlappyTemplate
             get => menuOpen;
             set
             {
+                if (value && gameModal) return;
+                if (value && Skin.Classic && Auto.Running) StopAuto();
                 menuOpen = value;
                 menuRing?.Hide();
                 ShowMenu();
@@ -435,9 +450,33 @@ namespace FlappyTemplate
             }
         }
 
-        /// <summary>A window of the page's is up: the bet, auto, all in, or about the player's free spins. The page's own keys
-        /// wait; a game with keys of its own can have them wait as well.</summary>
-        public bool Asking => (dialog != null && dialog.IsOpen) || (autoWindow != null && autoWindow.IsOpen) || (betWindow != null && betWindow.IsOpen);
+        /// <summary>A layout dialog or a game-owned modal is open. The layout's shortcuts wait.</summary>
+        public bool Asking => gameModal || (dialog != null && dialog.IsOpen) || (autoWindow != null && autoWindow.IsOpen) || (betWindow != null && betWindow.IsOpen) || (classicMenu != null && classicMenu.IsOpen);
+
+        /// <summary>Reserve input for the game's own dialog between rounds. The game draws it and its backdrop.
+        /// On success call EndGameModal on every dismissal path.</summary>
+        public bool TryBeginGameModal()
+        {
+            if (!Application.isPlaying || !isActiveAndEnabled || !built || inRound || autoAsked || Asking || MenuOpen)
+                return false;
+
+            gameModal = true;
+            StopAuto();
+            SyncKeys();
+            Enable();
+            return true;
+        }
+
+        /// <summary>Return input to the bar without restarting Auto or changing the game's Playable flag.</summary>
+        public void EndGameModal()
+        {
+            if (!gameModal)
+                return;
+
+            gameModal = false;
+            SyncKeys();
+            Enable();
+        }
 
         /// <summary>Betting by itself: what the player has chosen, and whether it is running.</summary>
         public SlotAuto Auto { get; } = new SlotAuto();
@@ -514,10 +553,16 @@ namespace FlappyTemplate
         /// sends wait to be shown.</summary>
         // The server answers with the outcome, the win and the balance with the win in it, all at once and long before a reel
         // has stopped. Shown as they arrive they would tell the player what is about to happen.
-        public void BeginRound()
+        public void BeginRound() => BeginRound(Bet.Total);
+
+        /// <summary>Use the actual total cost for the pending balance and Classic statistics when it differs
+        /// from the selected stake. The game sends the request and owns validation.</summary>
+        public void BeginRound(decimal cost)
         {
             if (inRound)
                 return;
+            if (cost < 0m)
+                throw new System.ArgumentOutOfRangeException(nameof(cost));
 
             inRound = true;
             answered = false;
@@ -525,7 +570,7 @@ namespace FlappyTemplate
             resumed = false;
             freeRound = FreeSpins.Playing;
             autoAsked = false;
-            staked = Bet.Total;
+            staked = cost;
             dialog?.Close();
             autoWindow?.Close();
             betWindow?.Close();
@@ -534,7 +579,7 @@ namespace FlappyTemplate
 
             // A free spin costs nothing.
             if (!freeRound && balance > 0m && !string.IsNullOrEmpty(currency))
-                balanceBlock?.Show(Bet.Format(System.Math.Max(0m, balance - Bet.Total)), currency, currencyImage);
+                DisplayBalance(Bet.Format(System.Math.Max(0m, balance - staked)));
         }
 
         /// <summary>The round is over on screen: the outcomes, the balance and the win are shown, and Play is back.</summary>
@@ -542,6 +587,8 @@ namespace FlappyTemplate
         {
             bool free = freeRound;
             bool won = Won(win);
+            if (Skin.Classic && inRound && !free && classicMenu != null)
+                classicMenu.Record(staked, win);
             Release();
             ShowWin(win);
 
@@ -572,11 +619,12 @@ namespace FlappyTemplate
         /// <summary>What the last round won, between the balance and the bet. Nothing clears it.</summary>
         public void ShowWin(decimal win)
         {
+            winFrom = shownWin;
+            winStart = Application.isPlaying && Skin.Classic && win > 0m && win != shownWin
+                ? Time.unscaledTime : -1f;
             shownWin = System.Math.Max(0m, win);
             string value = shownWin > 0m || (Skin.Classic && Bet.Ready) ? Bet.Format(shownWin) : string.Empty;
             winBlock?.Show(Skin.Classic ? SlotClassic.Figure(value) : value);
-            if (Skin.Classic)
-                dirty = true;
         }
 
         private void Release()
@@ -632,7 +680,7 @@ namespace FlappyTemplate
         /// cannot: there is no auto here, a round is being played, or there is no stake.</summary>
         public bool StartAuto()
         {
-            if (!allowAuto || Auto.Running || inRound || !Bet.Ready || Bet.Amount <= 0m || !Application.isPlaying)
+            if (gameModal || !allowAuto || Auto.Running || inRound || !Bet.Ready || Bet.Amount <= 0m || !Application.isPlaying)
                 return false;
 
             // Auto bets the balance: free spins are skipped for it, and are there on the badge when it has stopped.
@@ -874,7 +922,7 @@ namespace FlappyTemplate
                 return;
 
             bool playing = FreeSpins.Playing;
-            playBlock.Show(playing, Auto.Running);
+            playBlock.Show(playing, Auto.Running, Skin.Classic && inRound && !Auto.Running);
             freeBadge.Show(FreeSpins.Left);
             betBlock.ShowFree(playing ? FreeSpins.Amount.ToString("0.############", CultureInfo.InvariantCulture) : null);
 
@@ -1002,7 +1050,7 @@ namespace FlappyTemplate
             mark.transform.SetAsLastSibling();
 
             // In the editor a page drawn for a phone is a phone's page, the same as for the navbar's hotkeys button.
-            mark.Hidden = !showHotkeyMarks || (Application.isEditor && Phone);
+            mark.Hidden = !showHotkeyMarks || (Skin.Classic && !ownMarks.Contains(mark)) || (Application.isEditor && Phone);
             mark.Refresh();
         }
 
@@ -1021,6 +1069,8 @@ namespace FlappyTemplate
         void OnEnable()
         {
             EnsureBuilt();
+            if (classicMenu == null && Application.isPlaying)
+                classicMenu = new SlotClassicMenu(this);
             PlaceOutcomes();
 
             Bet.OnChanged -= HandleBet;
@@ -1040,6 +1090,7 @@ namespace FlappyTemplate
 
         void OnDisable()
         {
+            classicMenu?.Close();
             Bet.OnChanged -= HandleBet;
             Translator.OnLocaleChanged -= Relabel;
 
@@ -1055,6 +1106,7 @@ namespace FlappyTemplate
             tracker.Clear();
 
             // A layout put away in the middle of a round is not in one when it comes back.
+            gameModal = false;
             inRound = false;
             answered = false;
             accepted = false;
@@ -1149,6 +1201,8 @@ namespace FlappyTemplate
             Auto.Options = autoOptions;
             autoWindow = new SlotAutoWindow();
             autoWindow.Build(self, Auto, () => StartAuto());
+            autoWindow.Stake = () => Bet.Total;
+            autoWindow.Format = value => SlotClassic.Figure(Bet.Format(value));
             betWindow = new SlotBetWindow();
             betWindow.Build(self, Bet, steppers, AskAllIn);
             dialog = new SlotDialog();
@@ -1182,6 +1236,8 @@ namespace FlappyTemplate
             if (navbar == null)
                 navbar = UiNavbar.Create(navZone, "Navbar", ENavbarFlow.Vertical);
 
+            if (classicMenu == null && Application.isPlaying)
+                classicMenu = new SlotClassicMenu(this);
             built = true;
             dirty = true;
 
@@ -1268,6 +1324,7 @@ namespace FlappyTemplate
 
             if (Auto.Running)
                 RunAuto();
+            classicMenu?.Update();
 
             if (MenuOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 MenuOpen = false;
@@ -1280,11 +1337,16 @@ namespace FlappyTemplate
                 menuRing.Update(MenuRows);
             }
 
-            // The arrows answer the question while it is up, and nothing else answers to a key at all.
+            SyncKeys();
+        }
+
+        private void SyncKeys()
+        {
+            bool allowKeys = !Asking;
             foreach (var key in keys)
             {
-                if (key != null && key.Enabled == Asking)
-                    key.Enabled = !Asking;
+                if (key != null)
+                    key.Enabled = allowKeys;
             }
         }
 
@@ -1321,6 +1383,16 @@ namespace FlappyTemplate
 
             Arrange();
             Enable();
+
+            // Only the displayed digits change while counting up.
+            if (winStart >= 0f)
+            {
+                float t = Mathf.Clamp01((Time.unscaledTime - winStart) / .42f);
+                decimal amount = t >= 1f ? shownWin : winFrom + (shownWin - winFrom) * (decimal)t;
+                winBlock.Count(SlotClassic.Figure(Bet.Format(amount)));
+                if (t >= 1f)
+                    winStart = -1f;
+            }
         }
 
         private void Arrange()
@@ -1376,7 +1448,7 @@ namespace FlappyTemplate
             navbar.WithoutHotkeys = Application.isEditor && Phone;
 
             if (Skin.Classic)
-                Classic(size, wanted);
+                Classic(size, wanted, pixels);
             else if (Shape == ESlotShape.Stack)
                 Stack(size, wanted, topHeight);
             else
@@ -1401,20 +1473,28 @@ namespace FlappyTemplate
             labels.Clear();
         }
 
-        private static ESlotShape Choose(Vector2 page)
+        private ESlotShape Choose(Vector2 page)
         {
+            // In a narrow, nearly square view the single row leaves too little
+            // space for a high-precision stake between its two buttons.
+            if (Skin.Classic && page.x < 520f && page.x < page.y * 1.4f)
+                return ESlotShape.Stack;
+
             if (page.x < page.y)
                 return page.x >= WideUpright ? ESlotShape.Row : ESlotShape.Stack;
 
             return page.y < ShortScreen ? ESlotShape.Side : ESlotShape.Row;
         }
 
-        // Classic has one amount column per figure. Spend spare width on longer figures
-        // before asking TMP to fit them. The keys keep their tap areas.
-        private void Classic(Vector2 size, float wanted)
+        // The viewport determines the columns. TextMeshPro fits each amount inside
+        // its own column so changing a value never shifts a key or a popover anchor.
+        private void Classic(Vector2 size, float wanted, float pixels)
         {
             bool stack = Shape == ESlotShape.Stack;
-            float scale = Mathf.Min(wanted, Mathf.Min(size.x / (stack ? 320f : 560f),
+            // Same responsive type scale as the preview, in page pixels rather than physical pixels.
+            float em = stack ? Mathf.Clamp(size.x * pixels * .038f, 12f, 17f)
+                : Mathf.Clamp(Mathf.Min(size.x * .0212f, size.y * .024f) * pixels, 12f, 19f);
+            float scale = Mathf.Min(em / ((stack ? 15f : 17f) * pixels), Mathf.Min(size.x / (stack ? 320f : 560f),
                 size.y * (stack ? 0.30f / 150f : 0.20f / 100f)));
             float available = size.x / scale - 16f;
             float height = stack ? 150f : 100f;
@@ -1426,28 +1506,26 @@ namespace FlappyTemplate
                 left = (size.x - width * scale) * .5f;
                 float line = y + 10f * scale;
                 float column = width / 3f;
-                float keys = line + 76f * scale;
+                float keys = line + 56f * scale;
                 // Leave a clear gap even when all three amounts fill their columns.
                 const float gap = 10f;
                 Zone(balanceZone, left, line, (column - gap) * scale, 42f * scale);
                 Zone(winZone, left + (column * 2f + gap) * scale, line, (column - gap) * scale, 42f * scale);
-                Zone(betZone, left, line, width * scale, 132f * scale);
+                Zone(betZone, left, line, width * scale, 112f * scale);
                 Zone(menuZone, left + (width * .10f - 22f) * scale, keys, 44f * scale, 44f * scale);
                 Zone(autoZone, left + (width * .90f - 22f) * scale, keys - 3f * scale, 44f * scale, 50f * scale);
-                Zone(playZone, (size.x - 68f * scale) * .5f, keys - 12f * scale, 68f * scale, 68f * scale);
+                Zone(playZone, (size.x - 64f * scale) * .5f, keys - 10f * scale, 64f * scale, 64f * scale);
             }
             else
             {
-                float menu = 48f, auto = allowAuto ? 62f : 0f, play = 78f;
+                float menu = 48f, auto = allowAuto ? 74f : 0f, play = 82f;
                 float fixedWidth = menu + auto + play + 104f + 48f;
-                float balanceWidth = Mathf.Max(146f, balanceBlock.PreferredWidth);
-                float winWidth = Mathf.Max(134f, winBlock.PreferredWidth);
-                float betWidth = Mathf.Max(90f, betBlock.PreferredWidth);
-                float natural = balanceWidth + winWidth + betWidth;
-                float width = Mathf.Min(available, fixedWidth + natural);
-                float fit = (width - fixedWidth) / natural;
+                const float balanceWidth = 192f, winWidth = 176f, betWidth = 156f;
+                const float columns = balanceWidth + winWidth + betWidth;
+                float width = Mathf.Min(available, fixedWidth + columns);
+                float fit = (width - fixedWidth) / columns;
                 left = (size.x - width * scale) * .5f;
-                float row = y + 20f * scale;
+                float row = y + 16f * scale;
                 float x = left;
                 void Next(RectTransform zone, float wide)
                 {
@@ -1459,19 +1537,22 @@ namespace FlappyTemplate
                 Next(winZone, winWidth * fit);
                 Next(betZone, 104f + betWidth * fit);
                 Zone(autoZone, x, row, 50f * scale, 54f * scale);
-                Zone(playZone, x + auto * scale, y + 8f * scale, play * scale, play * scale);
+                Zone(playZone, x + auto * scale, y + 2f * scale, play * scale, play * scale);
             }
 
             Zone(stage, 0f, 0f, size.x, y);
             Zone(bottomBar.rectTransform, 0f, size.y - height * 1.48f * scale, size.x, height * 1.48f * scale);
             balanceBlock.Stacked = winBlock.Stacked = stack;
             Blocks(scale);
-            Menu(wanted, left, y - 10f * scale, 0f);
             float center = menuZone.anchoredPosition.x + menuZone.sizeDelta.x * .5f;
-            float tip = Mathf.Clamp(center - left, 20f * scale, navZone.sizeDelta.x - 20f * scale);
-            SlotClassic.Pointer(navZone, tip - navZone.sizeDelta.x * .5f, scale);
-            betWindow.Popover.Anchor(betBlock.Open, y, scale);
-            autoWindow.Popover.Anchor(autoBlock.Button, y, scale);
+            float unit = 1f / pixels;
+            float top = y - 14f * unit;
+            if (classicMenu != null)
+                classicMenu.Place(navZone, center, size, top, unit);
+            else
+                Menu(Mathf.Min(wanted, 1.2f / pixels), left, top, 0f);
+            betWindow.Popover.Anchor(betBlock.Open, top, unit);
+            autoWindow.Popover.Anchor(autoBlock.Button, top, unit);
         }
 
         private void Row(Vector2 size, float wanted, float top)
@@ -1594,19 +1675,31 @@ namespace FlappyTemplate
                 return;
 
             Show(menuShade, menuOpen);
+            bool opening = menuOpen && !navZone.gameObject.activeSelf;
             Show(navZone, menuOpen);
+            if (classicMenu != null)
+                classicMenu.Show(menuOpen, Skin.Classic);
+            if (opening && Application.isPlaying)
+                SlotClassic.Menu(navZone, Skin.Classic);
 
             // Only its lines, on the bar it is in.
             var face = UiSlotParts.Bare(Skin.BottomBar.Ink, 12f);
             UiSlotParts.Dress(menuButton, face, Skin);
             float span = ((RectTransform)menuButton.transform).sizeDelta.x;
+            if (Skin.Classic)
+            {
+                SlotClassicIcon.Draw(menuButton, SlotClassicIcon.Kind.Menu,
+                    span * .625f, menuOpen ? UiSlotSkin.Accent : face.Ink);
+                return;
+            }
+            SlotClassicIcon.Hide(menuButton);
             UiSlotParts.Glyph(menuButton.transform, menuOpen ? ESlotGlyph.Cross : ESlotGlyph.Menu, span * 0.42f, face.Ink, menuOpen ? Skin.Close : Skin.Menu);
         }
 
         private void MenuRows(List<Selectable> into)
         {
             if (navbar != null)
-                into.AddRange(navbar.GetComponentsInChildren<Button>());
+                into.AddRange(navZone.GetComponentsInChildren<Button>());
         }
 
         private static void Show(RectTransform rect, bool on)
@@ -1763,10 +1856,11 @@ namespace FlappyTemplate
             style.LabelSize = 15f;
             style.LabelGap = 2f;
             style.LabelColor = dressed.NavBar.Ink;
-            style.LabelFont = dressed.Font;
+            style.LabelFont = dressed.Classic ? SlotClassic.Body : dressed.Font ?? TMP_Settings.defaultFontAsset;
             style.Waves = dressed.Waves;
             style.WaveSpread = 8f;
             navbar.Style = style;
+            SlotClassicShadow.Set(navbar.GetComponent<RoundedBox>(), dressed.Classic);
         }
 
         // A skin edited in the inspector repaints every page wearing it.
@@ -1786,6 +1880,11 @@ namespace FlappyTemplate
 
         private void PaintLater()
         {
+            if (Application.isPlaying && Skin.Classic)
+            {
+                Paint();
+                return;
+            }
 #if UNITY_EDITOR
             // Raised from the skin's OnValidate, where nothing may be made.
             UnityEditor.EditorApplication.delayCall -= PaintWatched;
@@ -1818,20 +1917,27 @@ namespace FlappyTemplate
         private void Enable()
         {
             bool auto = Auto.Running;
-            bool open = (!inRound && !auto) || !Application.isPlaying;
+            bool open = (!inRound && !auto && !gameModal) || !Application.isPlaying;
             bool free = FreeSpins.Playing;
 
+            if (Application.isPlaying)
+                menuButton.interactable = !gameModal;
             // What a free spin is played at is not the player's to change.
             betBlock.Enable(open && !free);
-            UiSlotParts.Enable(playBlock.Button, auto || (open && Playable && (Bet.Ready || free)), Skin);
+            bool busy = Skin.Classic && inRound && !auto;
+            UiSlotParts.Enable(playBlock.Button, auto || (open && Playable && (Bet.Ready || free)), Skin, busy);
             UiSlotParts.Enable(freeBadge.Button, open, Skin);
             UiSlotParts.Enable(autoBlock.Button, auto || (open && Playable && Bet.Ready), Skin);
-            playBlock.Show(free, auto);
+            playBlock.Show(free, auto, busy);
             autoBlock.Show(auto);
             Show(autoZone, allowAuto);
 
-            // How many are to come, over whatever the game says there: it is Stop it is written on.
-            string caption = auto ? (Auto.Left >= 0 ? Auto.Left.ToString(CultureInfo.InvariantCulture) : string.Empty) : playCaption;
+            // Classic keeps the active icon centered. A custom skin retains its own countdown.
+            string caption = playCaption;
+            if (auto)
+                caption = !Skin.Classic && Auto.Left >= 0 ? Auto.Left.ToString(CultureInfo.InvariantCulture) : string.Empty;
+            else if (busy)
+                caption = string.Empty;
             if (caption == null)
                 caption = !free && Bet.Ready && Bet.Count > 1 ? Bet.Count.ToString(CultureInfo.InvariantCulture) + " × " + Bet.Text : string.Empty;
 
@@ -1903,8 +2009,8 @@ namespace FlappyTemplate
             if (bindHotkeys)
             {
                 BindOwn(KeyCode.Space, "slot.play", playBlock.Button);
-                BindOwn(KeyCode.DownArrow, "slot.key_level_down", betBlock.Down);
                 BindOwn(KeyCode.UpArrow, "slot.key_level_up", betBlock.Up);
+                BindOwn(KeyCode.DownArrow, "slot.key_level_down", betBlock.Down);
                 BindOwn(KeyCode.B, "slot.bet_amount", betBlock.Open);
                 if (allowAuto)
                     BindOwn(KeyCode.W, "slot.auto", autoBlock.Button);
@@ -1925,6 +2031,7 @@ namespace FlappyTemplate
             foreach (var own in ownKeys)
                 BindKey(own.Key, own.Label, own.Button);
 
+            SyncKeys();
             dirty = true;
         }
 
@@ -2134,7 +2241,7 @@ namespace FlappyTemplate
                 ShowBalance();
         }
 
-        private void ShowBalance()
+        internal void ShowBalance()
         {
             if (!built || inRound || balanceWaiting)
                 return;
@@ -2142,12 +2249,14 @@ namespace FlappyTemplate
             string text = balance.ToString(CultureInfo.InvariantCulture);
             if (Bet.Ready)
                 text = Bet.Format(balance);
-            if (Skin.Classic)
-                text = SlotClassic.Figure(text);
+            DisplayBalance(text);
+        }
 
-            balanceBlock.Show(string.IsNullOrEmpty(currency) ? string.Empty : text, currency, currencyImage);
+        private void DisplayBalance(string text)
+        {
             if (Skin.Classic)
-                dirty = true;
+                text = classicMenu != null && !classicMenu.BalanceVisible ? "••••••" : SlotClassic.Figure(text);
+            balanceBlock?.Show(string.IsNullOrEmpty(currency) ? string.Empty : text, currency, currencyImage);
         }
 
         private void HandleHistory(HistoryDto value)

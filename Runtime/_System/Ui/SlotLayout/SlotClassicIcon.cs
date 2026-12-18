@@ -3,14 +3,28 @@ using UnityEngine.UI;
 
 namespace FlappyTemplate
 {
-    // Vector icons in the same 48-unit square at every canvas scale.
+    // One shared atlas for the Classic keys. Each cell has room for the soft shadow
+    // outside the key, so the hit area and the visible diameter stay independent.
     [AddComponentMenu("")]
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class SlotClassicIcon : MaskableGraphic
     {
-        internal enum Kind { Spin, Auto, Less, More }
+        internal enum Kind { Spin, Auto, Less, More, Menu, Close, Plate, Stop, Play }
+
+        private static bool HasPlate(Kind shape) => shape == Kind.Spin || shape == Kind.Stop || shape == Kind.Play;
 
         [SerializeField] private Kind kind;
+        private static Texture2D atlas;
+
+        public override Texture mainTexture
+        {
+            get
+            {
+                if (atlas == null)
+                    atlas = Resources.Load<Texture2D>("SlotClassic/ClassicKeys");
+                return atlas;
+            }
+        }
 
         internal static void Draw(Button key, Kind shape, float span, Color ink, float offset = 0f)
         {
@@ -21,9 +35,11 @@ namespace FlappyTemplate
             icon.raycastTarget = false;
             icon.color = ink;
             icon.kind = shape;
-            icon.SetVerticesDirty();
             rect.gameObject.SetActive(true);
+            if (HasPlate(shape) && rect.GetSiblingIndex() != 0)
+                rect.SetAsFirstSibling();
             UiWindowParts.Pin(rect, Vector2.one * 0.5f, Vector2.one * span, new Vector2(0f, offset));
+            icon.SetVerticesDirty();
             Hide(key, "Glyph");
             Hide(key, "Picture");
         }
@@ -39,58 +55,30 @@ namespace FlappyTemplate
         {
             mesh.Clear();
             var rect = rectTransform.rect;
-            float unit = Mathf.Min(rect.width, rect.height) / 48f;
-            void Vertex(Vector2 point) => mesh.AddVert(rect.center + point * unit, color, Vector2.zero);
-            void Triangle(Vector2 a, Vector2 b, Vector2 c)
+            if (HasPlate(kind))
             {
-                int i = mesh.currentVertCount;
-                Vertex(a);
-                Vertex(b);
-                Vertex(c);
-                mesh.AddTriangle(i, i + 1, i + 2);
+                var parent = (RectTransform)transform.parent;
+                Quad(mesh, Kind.Plate, rect.center - rectTransform.anchoredPosition, parent.rect.width);
             }
-            void Arc(float start, float sweep, float radius, float thickness)
-            {
-                int steps = Mathf.CeilToInt(sweep / 6f);
-                for (int j = 0; j <= steps; j++)
-                {
-                    float angle = (start + sweep * j / steps) * Mathf.Deg2Rad;
-                    var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                    int i = mesh.currentVertCount;
-                    Vertex(direction * radius);
-                    Vertex(direction * (radius - thickness));
-                    if (j == 0)
-                        continue;
-                    mesh.AddTriangle(i - 2, i - 1, i);
-                    mesh.AddTriangle(i, i - 1, i + 1);
-                }
-            }
+            Quad(mesh, kind, rect.center, Mathf.Min(rect.width, rect.height));
+        }
 
-            if (kind == Kind.Spin)
-            {
-                Arc(43, 303, 20.5f, 7f);
-                Triangle(new Vector2(18, 20), new Vector2(18, 3), new Vector2(1, 3));
-            }
-            else if (kind == Kind.Auto)
-            {
-                Arc(40, 128, 20, 4);
-                Arc(220, 128, 20, 4);
-                Triangle(new Vector2(17, 20), new Vector2(17, 7), new Vector2(4, 7));
-                Triangle(new Vector2(-17, -20), new Vector2(-17, -7), new Vector2(-4, -7));
-                Triangle(new Vector2(-5, 9), new Vector2(8, 0), new Vector2(-5, -9));
-            }
-            else
-            {
-                Arc(0, 360, 23, 2.4f);
-                void Stroke(Vector2 end, Vector2 side)
-                {
-                    Triangle(-end + side, end + side, end - side);
-                    Triangle(end - side, -end - side, -end + side);
-                }
-                Stroke(Vector2.right * 11, Vector2.up * 1.8f);
-                if (kind == Kind.More)
-                    Stroke(Vector2.up * 11, Vector2.left * 1.8f);
-            }
+        private void Quad(VertexHelper mesh, Kind cell, Vector2 center, float diameter)
+        {
+            // The two large cells below the small keys keep the spin symbol and rim sharp.
+            bool large = cell == Kind.Spin || cell == Kind.Plate;
+            int slot = cell == Kind.Stop ? 5 : cell == Kind.Play ? 6 : (int)cell - 1;
+            float span = large ? .5f : .25f;
+            float half = diameter * (large ? 128f / 160f : 64f / 88f);
+            float u = large ? (cell == Kind.Spin ? 0f : .5f) : slot % 4 * span;
+            float v = large ? 0f : .75f - slot / 4 * span;
+            int first = mesh.currentVertCount;
+            mesh.AddVert(center + new Vector2(-half, -half), color, new Vector2(u, v));
+            mesh.AddVert(center + new Vector2(-half, half), color, new Vector2(u, v + span));
+            mesh.AddVert(center + new Vector2(half, half), color, new Vector2(u + span, v + span));
+            mesh.AddVert(center + new Vector2(half, -half), color, new Vector2(u + span, v));
+            mesh.AddTriangle(first, first + 1, first + 2);
+            mesh.AddTriangle(first + 2, first + 3, first);
         }
     }
 }

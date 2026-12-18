@@ -106,12 +106,17 @@ namespace FlappyTemplate
         public void Open(Question question)
         {
             Make();
+            UiSlotParts.PressWave(yes, !Classic);
+            UiSlotParts.PressWave(no, !Classic);
+            window.CloseWave = !Classic;
             if (Classic)
             {
                 SlotClassic.Center(window);
-                figure.color = UiSlotSkin.Silver;
-                UiSlotParts.Pill(yes.GetComponent<RoundedBox>(), UiSlotSkin.Silver, 12f);
+                figure.color = UiSlotSkin.Accent;
+                UiSlotParts.Pill(yes.GetComponent<RoundedBox>(), UiSlotSkin.Accent, 12f);
             }
+            else if (window.Entrance != null)
+                SlotClassic.WindowType(window, false);
             asked = question;
             onYes = true;
             openedAt = Time.frameCount;

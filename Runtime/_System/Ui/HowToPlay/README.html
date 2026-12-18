@@ -154,8 +154,9 @@
 </header>
 
 <p>The game's how-to-play slides, shown as a dialog over the game. The slides are written in the admin panel, per game and per language, and their long form can be html. A canvas cannot lay out html, so C# holds the data and <strong>the page draws the dialog</strong>, through a JS bridge.</p>
-<p class="stamp">Describes package 1.0.105. Update this file with the code — and README.md beside it.</p>
+<p class="stamp">Describes package 1.0.132. Update this file with the code — and README.md beside it.</p>
 <p>The navbar's <strong>?</strong> button opens it, with nothing else to wire up. From code it is one line:</p>
+<p>The Classic slot menu applies the selected accent to the WebGL slide viewer and hides its scrollbar. The editor and local practice can show game-supplied text from UiSlotLayout.GameInstructions.</p>
 <pre><code>HowToPlay.Show();</code></pre>
 <div class="warn"><p><strong>Check it in a WebGL build, not in play mode.</strong> There is no page to draw on in the editor, so <code>Show</code> logs how many slides it has and nothing opens. To try it without a server, see <a href="#trying-it">Trying it</a>.</p></div>
 <h2 id="how-the-data-arrives">How the data arrives</h2>
@@ -195,7 +196,7 @@
 <p><strong>The keyboard is taken from the game.</strong> <code>WebGLInput.captureAllKeyboardInput</code> is switched off while the dialog is up, so a space bar pressed while reading does not reach the game. It is switched back on when the dialog closes, and the canvas is given focus again.</p>
 <h2 id="on-the-navbar">On the navbar</h2>
 <p><code>ENavbarButton.HowToPlay</code> is the <strong>?</strong> at the end of the default list. It stays on the bar until the server has said the game has no slides, and then hides itself. It cannot wait for the list before showing, because the list may only come when asked for.</p>
-<div class="warn"><p><strong>Scenes saved before 1.0.105 do not get the button by themselves.</strong> A bar's list is saved in the scene, so add a slot of kind <strong>How To Play</strong> at the end of it, with the caption <code>How to play</code>.</p></div>
+<div class="warn"><p><strong>Scenes saved before 1.0.132 do not get the button by themselves.</strong> A bar's list is saved in the scene, so add a slot of kind <strong>How To Play</strong> at the end of it, with the caption <code>How to play</code>.</p></div>
 <p>See <a href="../Navbar/README.html">Ui Navbar</a>.</p>
 <h2 id="from-code">From code</h2>
 <table>

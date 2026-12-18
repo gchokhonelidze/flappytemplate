@@ -2,6 +2,8 @@
 
 [← All documentation](../../../)
 
+Classic menu labels and autoplay controls use the same translation rows as the existing windows. Rebuild the three static fallback atlases after changing any translated text.
+
 Every word the player reads, in the language `MainState.Locale` names. One call:
 
 ```csharp
@@ -16,7 +18,7 @@ The package's own windows — **Statistics**, **Bet info**, **Fairness** and any
 through this, so they follow the locale with nothing wired up. See [Strings from a scene](#scene) for how, and
 why an existing scene translates without being opened.
 
-*Describes package 1.0.121. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.132. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser.*
 
 ---

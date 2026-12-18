@@ -148,7 +148,18 @@ namespace FlappyTemplate
         public List<SlotNavIcon> NavIcons = new List<SlotNavIcon>();
 
         internal bool Classic => this == fallback;
-        internal static readonly Color Silver = Hex(0xe1e4eb);
+        internal static Color Accent { get; private set; } = Hex(0xe1e4eb);
+        internal static void SetAccent(Color color)
+        {
+            Accent = color;
+            if (fallback == null) return;
+            fallback.Play = new SlotFace(Hex(0x202126), color, 48f, 3f, color);
+            fallback.FreeSpin = fallback.Stop = fallback.Play;
+            fallback.AutoOn = UiSlotParts.Bare(color, 24f);
+            fallback.Win = fallback.NavBar.Ink = color;
+            fallback.NavActive = Color.Lerp(Popover, color, .14f);
+            fallback.Apply();
+        }
         internal static readonly Color Popover = Hex(0x191a1e);
         internal static readonly Color Raised = Hex(0x2f3036);
 
@@ -161,15 +172,20 @@ namespace FlappyTemplate
                 {
                     fallback = CreateInstance<UiSlotSkin>();
                     fallback.name = "Classic";
+                    fallback.Waves = false;
+                    fallback.DisabledAlpha = .4f;
                     fallback.hideFlags = HideFlags.HideAndDontSave;
+                    fallback.Font = Resources.Load<TMP_FontAsset>("SlotClassic/DMSans-ExtraBold");
                     fallback.BottomBar = UiSlotParts.Bare(Color.white, 0f);
-                    fallback.Play = new SlotFace(Hex(0x202126), Silver, 48f, 3f, Silver);
-                    fallback.FreeSpin = new SlotFace(Hex(0x202126), Silver, 48f, 2f, Silver);
-                    fallback.Stop = new SlotFace(Hex(0x202126), Silver, 48f, 3f, Silver);
-                    fallback.AutoOn = UiSlotParts.Bare(Silver, 24f);
-                    fallback.NavBar = new SlotFace(Popover, Silver, 18f);
-                    fallback.NavActive = Color.Lerp(Popover, Silver, 0.14f);
-                    fallback.Win = Silver;
+                    fallback.Panel.Ink = Color.white;
+                    fallback.Currency = Hex(0xc0c2c8);
+                    fallback.Play = new SlotFace(Hex(0x202126), Accent, 48f, 3f, Accent);
+                    fallback.FreeSpin = new SlotFace(Hex(0x202126), Accent, 48f, 2f, Accent);
+                    fallback.Stop = new SlotFace(Hex(0x202126), Accent, 48f, 3f, Accent);
+                    fallback.AutoOn = UiSlotParts.Bare(Accent, 24f);
+                    fallback.NavBar = new SlotFace(Popover, Accent, 18f);
+                    fallback.NavActive = Color.Lerp(Popover, Accent, 0.14f);
+                    fallback.Win = Accent;
                     fallback.Caption = Hex(0xe4e3e1);
                     fallback.Balance = Color.white;
                 }

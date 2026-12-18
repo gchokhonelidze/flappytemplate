@@ -1,4 +1,5 @@
 using System.Globalization;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,81 @@ namespace FlappyTemplate
     {
         private const float ValueSize = 23f;
         private const float CaptionSize = 12f;
+        private static TMP_FontAsset body;
+
+        public static TMP_FontAsset Body
+        {
+            get
+            {
+                if (body == null)
+                    body = Resources.Load<TMP_FontAsset>("SlotClassic/DMSans-SemiBold");
+                return body;
+            }
+        }
+
+        // CSS ease-out (0,0,.58,1), measured in page pixels, independent of the canvas scale.
+        private static float EaseOut(float time, float duration, float overshoot, float period)
+        {
+            float x = Mathf.Clamp01(time / duration);
+            if (x == 0f || x == 1f) return x;
+            float t = Mathf.Sqrt(x);
+            for (int i = 0; i < 4; i++)
+                t -= (t * t * (1.74f - .74f * t) - x) / (t * (3.48f - 2.22f * t));
+            return t * t * (3f - 2f * t);
+        }
+
+        private static Tween Rise(RectTransform rect, CanvasGroup group, float duration)
+        {
+            var canvas = rect.GetComponentInParent<Canvas>();
+            var root = canvas != null ? canvas.rootCanvas : null;
+            float scale = root != null ? root.scaleFactor * Mathf.Abs(rect.parent.lossyScale.y / root.transform.lossyScale.y) : 1f;
+            float travel = 12f * UiWindowScreen.PixelRatio / Mathf.Max(.01f, scale);
+            Vector2 rest = rect.anchoredPosition;
+            Vector2 last = rest;
+            void Frame(float t)
+            {
+                if (rect.anchoredPosition != last)
+                    rest = rect.anchoredPosition;
+                last = rest + Vector2.down * (travel * (1f - t));
+                rect.anchoredPosition = last;
+                group.alpha = t;
+            }
+            Frame(0f);
+            return DOTween.To(() => 0f, Frame, 1f, duration).SetEase(EaseOut)
+                .OnKill(() => { if (rect != null && group != null) Frame(1f); });
+        }
+
+        private static Tween Pop(RectTransform rect, CanvasGroup group) => Rise(rect, group, .13f);
+        private static Tween Modal(RectTransform rect, CanvasGroup group) => Rise(rect, group, .18f);
+
+        public static void Menu(RectTransform zone, bool classic)
+        {
+            DOTween.Kill(zone);
+            foreach (var button in zone.GetComponentsInChildren<Button>(true))
+                SlotClassicButton.Set(button, classic, true);
+            if (classic)
+                Pop(zone, UiSlotParts.Need<CanvasGroup>(zone.gameObject)).SetUpdate(true).SetTarget(zone)
+                    .SetLink(zone.gameObject, LinkBehaviour.KillOnDisable);
+        }
+
+        // Only replace the default face. A game's own fonts in custom dialog content stay intact.
+        public static void WindowType(UiWindow window, bool classic, bool centered = false)
+        {
+            if (Application.isPlaying)
+            {
+                window.Entrance = !classic ? null : centered ? Modal : Pop;
+                foreach (var button in window.GetComponentsInChildren<Button>(true))
+                    SlotClassicButton.Set(button, classic);
+            }
+            var original = TMP_Settings.defaultFontAsset;
+            var from = classic ? original : Body;
+            var to = classic ? Body : original;
+            foreach (var label in window.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (label.font == from)
+                    label.font = to;
+            }
+        }
 
         // Group the display only. Bet.Text and the strings sent to the server stay untouched.
         public static string Figure(string text)
@@ -43,34 +119,81 @@ namespace FlappyTemplate
             if (oldRule != null && oldRule.gameObject.activeSelf)
                 oldRule.gameObject.SetActive(false);
 
-            // Same four stops as the Classic preview, from the bottom edge upward.
-            UiSlotParts.Pill(box, new Color32(6, 6, 9, 255), 0f);
+            // CSS blends this dark overlay in sRGB. Match the light transmitted by
+            // the four stops on a linear canvas, sampling halfway up the long fade too.
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            GradientAlphaKey Stop(float opacity, float position) => new GradientAlphaKey(
+                linear ? 1f - Mathf.GammaToLinearSpace(1f - opacity) : opacity, position);
+            UiSlotParts.Pill(box, linear ? new Color32(14, 14, 18, 255) : new Color32(6, 6, 9, 255), 0f);
             // RoundedBox softens the solid fill outside the gradient, leaving a line at its transparent end.
             box.EdgeSoftness = 0f;
             var gradient = new Gradient();
             gradient.SetKeys(
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(.644f, 0f), new GradientAlphaKey(.56f, .54f),
-                    new GradientAlphaKey(.476f, .63f), new GradientAlphaKey(0f, 1f) });
+                new[] { Stop(.644f, 0f), Stop(.56f, .54f), Stop(.476f, .63f), Stop(.238f, .815f), Stop(0f, 1f) });
             box.FillGradient = gradient;
             box.FillGradientAngle = 90f;
             box.FillGradientMode = EFillGradient.Linear;
         }
 
-        public static float Measure(TextMeshProUGUI label) =>
-            UiSlotParts.Wide(label, ValueSize) + 10f;
+        internal static readonly Color Surface = new Color32(32,33,38,255);
+        internal static readonly Color Paper = new Color32(240,241,243,255);
+        internal static readonly Color Muted = new Color32(175,177,186,255);
+        internal static readonly Color Tile = new Color32(53,54,61,255);
+        private static Texture2D symbols;
+
+        internal static RawImage Symbol(Transform parent, string name, int slot, Color color,
+            float x, float y, float side)
+        {
+            if (symbols == null) symbols = Resources.Load<Texture2D>("SlotClassic/ClassicMenu");
+            var rect = UiWindowParts.Rect(parent, name);
+            UiSlotParts.Need<CanvasRenderer>(rect.gameObject);
+            var image = UiSlotParts.Need<RawImage>(rect.gameObject);
+            image.raycastTarget = false;
+            image.texture = symbols;
+            image.uvRect = new Rect(slot % 4 * .25f, .75f - slot / 4 * .25f, .25f, .25f);
+            image.color = color;
+            UiSlotParts.Place(rect, x, y, side, side);
+            return image;
+        }
+
+        internal static void Header(UiWindow window, bool floating)
+        {
+            float inset = floating ? 14f : 24f;
+            float close = floating ? 28f : 34f;
+            window.CaptionHeight = floating ? 46f : 76f;
+            window.SetContentPadding(inset, 0f, inset, inset);
+            UiSlotParts.Pill(window.Caption, Color.clear, 0f);
+            var title = window.TitleText;
+            UiWindowParts.Stretch(title.rectTransform, inset, 0f, close + inset + 8f, 0f);
+            title.alignment = TextAlignmentOptions.Left;
+            title.fontSizeMax = title.fontSize = floating ? 17f : 22f;
+            title.color = Paper;
+            title.font = Body;
+            title.fontStyle = FontStyles.Bold;
+            var key = window.CloseBox;
+            UiWindowParts.Pin(key.rectTransform, Vector2.one, Vector2.one * close, new Vector2(-inset, -(window.CaptionHeight - close) / 2f));
+            UiSlotParts.Pill(key, floating ? UiSlotSkin.Raised : Tile, close / 2f);
+            var cross = key.transform.Find("Cross");
+            if (cross != null) cross.gameObject.SetActive(false);
+            Symbol(key.transform, "Dismiss", 0, Paper, (close - 19f) / 2f, (close - 19f) / 2f, 19f);
+        }
 
         public static void Center(UiWindow window)
         {
+            WindowType(window, true, true);
             window.Center();
+            window.CloseWave = false;
             window.Draggable = false;
             window.ShowScrollbar = false;
             window.Panel.SetCornerRadius(24f);
+            SlotClassicShadow.Set(window.Panel, true);
             window.Caption.SetBorderSize(0f);
-            var accent = UiSlotSkin.Silver;
+            var accent = UiSlotSkin.Accent;
             if (window.TryGetComponent<SoundWindow>(out var sound))
             {
                 var style = sound.Style;
+                style.Waves = false;
                 style.SwitchOnFill = style.FillColor = accent;
                 style.FillOffColor = new Color(accent.r, accent.g, accent.b, .25f);
                 sound.Style = style;
@@ -95,6 +218,7 @@ namespace FlappyTemplate
             float valueSize, TextAlignmentOptions alignment)
         {
             caption.fontStyle = FontStyles.Bold;
+            caption.characterSpacing = value.characterSpacing = 0f;
             caption.alignment = value.alignment = alignment;
             caption.fontSizeMax = 11f;
             value.fontSizeMax = valueSize;
@@ -111,10 +235,13 @@ namespace FlappyTemplate
         public static void Amount(TextMeshProUGUI caption, TextMeshProUGUI value, TextMeshProUGUI code,
             float width, float height, TextAlignmentOptions align)
         {
-            float line = Mathf.Min(27f, height * .64f);
-            float cap = Mathf.Min(16f, height - line);
+            bool compact = height < 48f;
+            float line = compact ? 25f : 30f;
+            float cap = 17f;
             float y = (height - line - cap) * .5f;
             caption.fontStyle |= FontStyles.UpperCase;
+            caption.characterSpacing = 7.5f;
+            value.characterSpacing = -1.5f;
             float suffix = code != null && !string.IsNullOrEmpty(code.text)
                 ? Mathf.Min(width * .36f, UiSlotParts.Wide(code, 10f) + 5f) : 0f;
             float title = Mathf.Min(width - suffix, UiSlotParts.Wide(caption, CaptionSize) + 3f);
@@ -131,7 +258,7 @@ namespace FlappyTemplate
                 UiSlotParts.Place(code, x + title, y, suffix, cap);
             }
             value.alignment = align;
-            value.fontSizeMax = ValueSize;
+            value.fontSizeMax = compact ? 19f : ValueSize;
             value.fontSizeMin = 6f;
             value.characterWidthAdjustment = 18f;
             UiSlotParts.Place(value, 0f, y + cap, width, line);
@@ -142,7 +269,7 @@ namespace FlappyTemplate
             var box = button.GetComponent<RoundedBox>();
             UiSlotParts.Pill(box, Color.clear, side * .5f);
             SlotClassicIcon.Draw(button, more ? SlotClassicIcon.Kind.More : SlotClassicIcon.Kind.Less,
-                side * .86f, Color.white);
+                side * (side < 48f ? .90f : .82f), Color.white);
         }
     }
 }

@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.127. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.135. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -15,6 +15,8 @@ content for reading in a browser.*
 > redundant — they are for two different places to be standing.
 
 ## Getting started
+
+See the [slot integration guide for developers and AI sessions](AGENTS.md) for required inputs, round handling and custom game dialogs. Each game owns its Bonus Buy button, offers and confirmation.
 
 1. **Install the package**: Package Manager → **+** → Install package from git URL. It brings the Input System, URP,
    uGUI and Newtonsoft with it.
@@ -54,10 +56,10 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.127 | Leave Skin empty for Classic. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
-| **[Window](Runtime/_System/Ui/Window/)** | 1.0.120 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
+| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.135 | Leave Skin empty for Classic with DM Sans, a player palette and session history. The menu, balance, win, bet, Auto and Play sit on a dark fade. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
+| **[Window](Runtime/_System/Ui/Window/)** | 1.0.130 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
 | **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.127 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
-| **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.105 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
+| **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.132 | The game's how-to-play slides as a dialog over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
 | **[Ui History](Runtime/_System/Ui/History/)** | 1.0.127 | The strip of recent bets, as a row of chips over the game or a column down the side. It feeds itself from the socket, animates each arrival, drops or scrolls the oldest, and opens the bet info dialog on whichever chip is clicked. |
 | **[Selectable Text](Runtime/_System/Ui/SelectableText/)** | 1.0.93 | A label the player can select and copy from, and not type into — one component on any TextMeshPro label. Drag, double-click, Ctrl+C, a copy icon; a long press on a phone. Copies through the page in a browser, so it works in an iframe and on Safari. |
 | **[Cursor](Runtime/_System/Ui/Cursor/)** | 1.0.93 | The hand over anything clickable, which UGUI never shows on its own. Works out the cursor from what is under the mouse — a Button, a text field, a disabled control — and sets it as CSS on the page's canvas. Nothing to add to a scene; a hint per object covers the rest. |
@@ -92,7 +94,7 @@ server has already given.
 | | Describes | What it is |
 | --- | --- | --- |
 | **[Sound](Runtime/_System/Audio/)** | 1.0.94 | Playing a clip with the player's own switches and volumes already applied — one line, no manager in the scene, no mixer. A named bank fills itself from the inspector, music is one clip faded rather than cut, and the four settings behind it are the same ones the web front keeps. |
-| **[Translations](Runtime/_System/Translations/)** | 1.0.121 | Every word the player reads, in the language `MainState.Locale` names. No file to load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the package draws goes through it, and a wording of your own survives. |
+| **[Translations](Runtime/_System/Translations/)** | 1.0.132 | Every word the player reads, in the language `MainState.Locale` names. No file to load and no initialisation step — the strings are dictionaries compiled into the package. Every caption the package draws goes through it, and a wording of your own survives. |
 
 ## Which are current
 
@@ -101,11 +103,12 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| 1.0.127 | Slot Layout, Ui Navbar, Ui History, Ui Grid |
-| 1.0.121 | Translations |
-| 1.0.120 | Window, Ripple |
+| 1.0.135 | Slot Layout |
+| 1.0.132 | How to play, Translations |
+| 1.0.130 | Window |
+| 1.0.127 | Ui Navbar, Ui History, Ui Grid |
+| 1.0.120 | Ripple |
 | 1.0.115 | Hotkeys |
-| 1.0.105 | How to play |
 | 1.0.98 | Toast |
 | 1.0.94 | Sound |
 | 1.0.93 | Cursor, Selectable Text |

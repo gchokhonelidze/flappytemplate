@@ -98,6 +98,7 @@ var HowToPlayLib = {
 				".hero{display:block;margin:0 auto 12px;border-radius:12px}" +
 				".content{margin-top:12px}" +
 				".plain{white-space:pre-wrap}" +
+				(HowToPlayModal.accent ? "html,body{background:#202126;color:#c1c3ca;scrollbar-width:none}::-webkit-scrollbar{display:none}h3,strong,a{color:" + HowToPlayModal.accent + "}body{font-family:'DM Sans',system-ui,sans-serif}" : "") +
 				"</style></head><body>" + body + "</body></html>"
 			);
 		},
@@ -128,7 +129,12 @@ var HowToPlayLib = {
 				".htp .htp-dot.on{background:#90e49a}" +
 				".htp .htp-more{flex:none;align-self:center;padding:6px 4px;white-space:nowrap}" +
 				".htp .htp-more:disabled{opacity:.5;cursor:default}" +
-				".htp[dir=rtl] .htp-flip{transform:scaleX(-1)}";
+				".htp[dir=rtl] .htp-flip{transform:scaleX(-1)}" +
+				"dialog.htp.classic{width:min(690px,100% - 24px);height:min(680px,100dvh - 26px);background:#202126;color:#f0f1f3;border-radius:24px;padding:21px clamp(16px,4vw,24px);font-family:'DM Sans',system-ui,sans-serif;scrollbar-width:none}" +
+				"dialog.htp.classic::backdrop{background:#08090f91;backdrop-filter:blur(5px)}" +
+				".htp.classic h2{font-size:22px;letter-spacing:-.035em}.htp.classic .htp-icon{background:#35363d;width:34px;height:34px;border-radius:50%}" +
+				".htp.classic .htp-frame{background:#202126}.htp.classic .htp-dot.on{background:var(--accent)}.htp.classic button:focus-visible{outline-color:var(--accent)}" +
+				".htp.classic button{transition:filter .16s,scale .12s}.htp.classic button:enabled:hover{filter:brightness(1.2)}.htp.classic button:enabled:active{scale:.94}";
 			document.head.appendChild(style);
 		},
 
@@ -325,6 +331,9 @@ var HowToPlayLib = {
 		HowToPlayModal.waiting = {};
 
 		var dialog = HowToPlayModal.dialog;
+		HowToPlayModal.accent = /^#[0-9a-f]{6}$/i.test(data["ClassicAccent"]) ? data["ClassicAccent"] : "";
+		dialog.classList.toggle("classic", !!HowToPlayModal.accent);
+		dialog.style.setProperty("--accent", HowToPlayModal.accent);
 		dialog.dir = HowToPlayModal.rtl ? "rtl" : "ltr";
 		HowToPlayModal.heading.textContent = HowToPlayModal.labels["Title"] || "";
 		HowToPlayModal.closeButton.setAttribute("aria-label", HowToPlayModal.labels["Close"] || "");

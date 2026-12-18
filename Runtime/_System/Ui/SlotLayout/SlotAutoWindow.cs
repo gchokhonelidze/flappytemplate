@@ -70,6 +70,10 @@ namespace FlappyTemplate
         private readonly SlotWindowLook.Choice advanced = new SlotWindowLook.Choice();
         private readonly List<SlotWindowLook.Choice> rounds = new List<SlotWindowLook.Choice>();
         private TextMeshProUGUI roundsCaption;
+        public Func<decimal> Stake;
+        public Func<decimal, string> Format;
+        private RoundedBox modes;
+        private TextMeshProUGUI totalCaption, total;
 
         private RectTransform root;
         private UiWindow window;
@@ -108,6 +112,11 @@ namespace FlappyTemplate
 
             var content = window.Content;
             keyRing = new SlotKeyRing(content, 3f);
+            modes = UiWindowParts.Box(content, "Mode rail");
+            modes.raycastTarget = false;
+            modes.transform.SetAsFirstSibling();
+            totalCaption = SlotWindowLook.Label(content, "Total caption", 14, TextAlignmentOptions.Left, SlotClassic.Muted);
+            total = SlotWindowLook.Label(content, "Total", 16, TextAlignmentOptions.Right, UiSlotSkin.Accent, true);
             simple.Build(content, "Simple", () => Mode(false));
             advanced.Build(content, "Advanced", () => Mode(true));
             roundsCaption = SlotWindowLook.Label(content, "Rounds Caption", SlotWindowLook.CaptionSize, TextAlignmentOptions.Left, SlotWindowLook.CaptionColor);
@@ -124,8 +133,8 @@ namespace FlappyTemplate
 
             limits.Clear();
             AddLimit("Balance Under", "slot.balance_under", false, false, o => o.BalanceUnder, () => auto.BalanceUnder, v => auto.BalanceUnder = v);
-            AddLimit("Balance Over", "slot.balance_over", true, false, o => o.BalanceOver, () => auto.BalanceOver, v => auto.BalanceOver = v);
-            AddLimit("Bet Over", "slot.bet_over", true, false, o => o.BetOver, () => auto.BetOver, v => auto.BetOver = v);
+            AddLimit("Balance Over", "slot.balance_over", !Popover.Enabled, false, o => o.BalanceOver, () => auto.BalanceOver, v => auto.BalanceOver = v);
+            AddLimit("Bet Over", "slot.bet_over", !Popover.Enabled, false, o => o.BetOver, () => auto.BetOver, v => auto.BetOver = v);
             AddLimit("Number Of Bets", "slot.bets", true, true, o => o.NumberOfBets, () => auto.NumberOfBets, v => auto.NumberOfBets = Whole(v));
 
             start = SlotWindowLook.Button(content, "Start", true, out startText);
@@ -225,7 +234,7 @@ namespace FlappyTemplate
                 decimal value = read();
                 return value > 0m ? SlotWindowLook.Text(value) : string.Empty;
             };
-            limit.Field.Write = write;
+            limit.Field.Write = v => { write(v); if (Popover.Enabled) UpdateStart(); };
             limits.Add(limit);
         }
 
@@ -237,6 +246,7 @@ namespace FlappyTemplate
         {
             Make();
             Popover.Prepare(window);
+            window.Title = Popover.Enabled && Translator.Locale == ELocale.en_US ? "Autoplay" : "slot.auto";
             SlotWindowLook.Start(start, startText, Popover.Enabled);
             openedAt = Time.frameCount;
             keyRing.Hide();
@@ -323,6 +333,8 @@ namespace FlappyTemplate
         private void Arrange()
         {
             Supply();
+            if (Popover.Enabled) Popover.AutoWidth(auto.IsSimple);
+            SlotClassic.WindowType(window, Popover.Enabled);
             SlotWindowLook.Fit(window, Place(SlotWindowLook.Inner(window)));
 
             // Scrolling or not is only known now, and it is told in the width.
@@ -339,8 +351,13 @@ namespace FlappyTemplate
             float y = 0f;
             bool plain = auto.IsSimple;
             bool both = auto.Options.HasSimple && auto.Options.HasAdvanced;
+            SlotWindowLook.Show(modes, Popover.Enabled && both);
+            SlotWindowLook.Show(totalCaption, Popover.Enabled && plain);
+            SlotWindowLook.Show(total, Popover.Enabled && plain);
             SlotWindowLook.Show(simple.Button, both);
             SlotWindowLook.Show(advanced.Button, both);
+            if (Popover.Enabled)
+                return ClassicBody(inner, both, plain);
             if (both)
             {
                 float each = (inner - Gap) * 0.5f;
@@ -363,6 +380,102 @@ namespace FlappyTemplate
 
             UiSlotParts.Place(start, 0f, y, inner, SlotWindowLook.ButtonHeight);
             return y + SlotWindowLook.ButtonHeight;
+        }
+
+        private float ClassicBody(float w, bool both, bool plain)
+        {
+            var opts = auto.Options;
+            float y = 0;
+            if (both)
+            {
+                UiSlotParts.Pill(modes, new Color32(14,15,18,255), 12f);
+                UiSlotParts.Place(modes, 0, 0, w, 40);
+                UiSlotParts.Place(simple.Button, 4, 4, w / 2 - 4, 32);
+                UiSlotParts.Place(advanced.Button, w / 2, 4, w / 2 - 4, 32);
+                y = 40;
+            }
+            SlotWindowLook.Show(roundsCaption, plain);
+            for (int i = 0; i < rounds.Count; i++)
+            {
+                bool on = plain && i < opts.Rounds.Length;
+                SlotWindowLook.Show(rounds[i].Button, on);
+                if (!on) continue;
+                float step = (w + 6) / 4;
+                UiSlotParts.Place(rounds[i].Button, i % 4 * step, y + 38 + i / 4 * 48, step - 6, 42);
+            }
+            if (plain)
+            {
+                roundsCaption.color = SlotClassic.Muted;
+                roundsCaption.fontSizeMax = 13;
+                UiSlotParts.Place(roundsCaption, 0, y + 13, w, 17);
+                y += 32 + Mathf.CeilToInt(opts.Rounds.Length / 4f) * 48;
+                UiSlotParts.Place(totalCaption, 0, y, w / 3, 41);
+                UiSlotParts.Place(total, w / 3, y, 2 * w / 3, 41);
+                y += 41;
+            }
+            else y += 8;
+            bool columns = w >= 550 && opts.OnWin && opts.OnLoss;
+            float cardWidth = columns ? (w - 10) / 2 : w;
+            int cardIndex = 0;
+            foreach (var section in sections)
+            {
+                bool visible = !plain && opts.Rules && (section.Rule == auto.Win ? opts.OnWin : opts.OnLoss);
+                SlotWindowLook.Show(section.Plate, visible);
+                if (!visible) continue;
+                float inner = cardWidth - 20;
+                UiSlotParts.Pill(section.Plate, new Color32(16,17,21,255), 12);
+                section.Caption.fontSizeMax = 14;
+                UiSlotParts.Place(section.Caption, 10, 10, inner * .45f, 24);
+                SlotWindowLook.Show(section.Stop.Button, opts.Stop);
+                section.Stop.Place(10 + inner * .45f, 10, inner * .55f, 24, true);
+                float at = 42;
+                SlotWindowLook.Show(section.Percent.Well, opts.Changes);
+                Segments(10, at, inner - 86, section.Changes, i => opts.Changes && auto.Shown((ESlotAutoChange)i), i => i == 0 ? 1.6f : 1, 32);
+                if (opts.Changes)
+                {
+                    section.Percent.Place(cardWidth - 88, at, 78, 32, true);
+                    at += 40;
+                }
+                SlotWindowLook.Show(section.Count.Well, opts.Every);
+                Segments(10, at, inner - 86, new[] {section.Every, section.Streak}, i => opts.Every && (i == 0 || opts.Streak), i => 1, 32);
+                if (opts.Every)
+                {
+                    section.Count.Place(cardWidth - 88, at, 78, 32, true);
+                    at += 40;
+                }
+                UiSlotParts.Place(section.Plate, columns ? cardIndex * (cardWidth + 10) : 0, y, cardWidth, at + 2);
+                if (!columns || cardIndex > 0) y += at + 12;
+                cardIndex++;
+            }
+            int n = plain ? 0 : opts.Limits;
+            SlotWindowLook.Show(limitHolder, n != 0);
+            if (n > 0)
+            {
+                SlotWindowLook.Show(stopIf.Button, n > 1);
+                stopIf.Place(0, 2, w, 24, true);
+                int i = 0;
+                float top = n > 1 ? 34 : 0;
+                int across = Math.Min(w >= 550 ? 4 : 2, n);
+                float cell = (w + 8) / across;
+                foreach (var limit in limits)
+                {
+                    bool on = limit.Shown(opts);
+                    SlotWindowLook.Show(limit.Caption, on);
+                    SlotWindowLook.Show(limit.Field.Well, on);
+                    if (!on) continue;
+                    float x = i % across * cell, yy = top + i / across * 60;
+                    limit.Caption.fontSizeMax = 13;
+                    limit.Caption.color = SlotClassic.Muted;
+                    UiSlotParts.Place(limit.Caption, x, yy, cell - 8, 16);
+                    limit.Field.Place(x, yy + 20, cell - 8, 32, true);
+                    i++;
+                }
+                float height = top + ((n + across - 1) / across) * 60 - 8;
+                UiSlotParts.Place(limitHolder, 0, y, w, height);
+                y += height + 12;
+            }
+            UiSlotParts.Place(start, 0, y, w, 42);
+            return y + 42;
         }
 
         private float PlaceSection(Section section, float y, float width)
@@ -403,7 +516,7 @@ namespace FlappyTemplate
             return height;
         }
 
-        private static void Segments(float x, float y, float width, SlotWindowLook.Choice[] choices, Func<int, bool> shown, Func<int, float> weight)
+        private static void Segments(float x, float y, float width, SlotWindowLook.Choice[] choices, Func<int, bool> shown, Func<int, float> weight, float height = 0)
         {
             const float between = 4f;
             float shares = 0f;
@@ -425,7 +538,7 @@ namespace FlappyTemplate
                 if (!shown(i))
                     continue;
 
-                UiSlotParts.Place(choices[i].Button, x, y, share * weight(i), SlotWindowLook.ControlHeight);
+                UiSlotParts.Place(choices[i].Button, x, y, share * weight(i), height > 0 ? height : SlotWindowLook.ControlHeight);
                 x += share * weight(i) + between;
             }
         }
@@ -533,11 +646,26 @@ namespace FlappyTemplate
                 limit.Caption.text = Translator.T(limit.Key);
         }
 
+        private void UpdateStart()
+        {
+            int count = auto.IsSimple ? auto.Rounds : auto.Limited && auto.Options.NumberOfBets ? auto.NumberOfBets : 0;
+            startText.text = count > 0 ? Translator.Format("slot.start_spins", count) :
+                Translator.Locale == ELocale.en_US ? "Start autoplay" : Translator.T("slot.auto_start");
+        }
+
         private void Refresh()
         {
             var options = auto.Options;
-            simple.Paint(auto.IsSimple, Popover.Enabled);
-            advanced.Paint(!auto.IsSimple, Popover.Enabled);
+            simple.Paint(auto.IsSimple, Popover.Enabled, true);
+            advanced.Paint(!auto.IsSimple, Popover.Enabled, true);
+            if (Popover.Enabled)
+            {
+                roundsCaption.text = Translator.Locale == ELocale.en_US ? "Number of spins" : Translator.T("slot.rounds");
+                totalCaption.text = Translator.Label("Total bet");
+                total.color = UiSlotSkin.Accent;
+                total.text = Format(Stake() * auto.Rounds);
+                UpdateStart();
+            }
             for (int i = 0; i < rounds.Count && options.HasSimple && i < options.Rounds.Length; i++)
             {
                 rounds[i].Text.text = options.Rounds[i].ToString(CultureInfo.InvariantCulture);
@@ -549,8 +677,8 @@ namespace FlappyTemplate
                 var rule = section.Rule;
                 var change = auto.ChangeOf(rule);
                 section.Caption.color = rule == auto.Win
-                    ? (Popover.Enabled ? UiSlotSkin.Silver : SlotWindowLook.Positive)
-                    : SlotWindowLook.Negative;
+                    ? (Popover.Enabled ? UiSlotSkin.Accent : SlotWindowLook.Positive)
+                    : Popover.Enabled ? new Color32(255,152,154,255) : SlotWindowLook.Negative;
 
                 section.Stop.Show(rule.Stop, Popover.Enabled);
 

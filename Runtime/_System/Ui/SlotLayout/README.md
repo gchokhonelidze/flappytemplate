@@ -11,6 +11,7 @@ layout.OnPlay.AddListener(amount =>
     Emitter.Inst.OnBet(new[] { new BetDto { Id = "default", Amount = amount } }, null);
 });
 
+// Optional, only for games that accept platform grants.
 layout.OnFreeSpin.AddListener(() =>
 {
     layout.BeginRound();
@@ -28,12 +29,14 @@ Demo**. It plays with no token and no connection.
 
 Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.127. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.135. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
 
 ## The arrangements
 
-Classic uses round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade starts fully transparent at the top without a visible edge and reaches 64.4% opacity at the bottom. Classic hides the top strip and any old divider saved with the scene. The spin, Auto and level icons add their own CanvasRenderer when needed. The stage fills the space above the controls. On wide screens the amount columns grow to accommodate longer values. On upright phones they share a row. TextMeshPro reduces the type size when space runs out.
+Classic opens Settings, Statistics, Game history, Fairness, Hotkeys, Sound and How to play. Settings remembers the accent, balance visibility and hint preference locally. Use GameInstructions for the native rules page and refresh game hints from ShowGameHints when OnGameHintsChanged fires. SlotClassicMenu.cs records completed paid spins for this layout and shows the latest 50 in history. Server fairness tools remain accessible from Fairness.
+
+Classic starts with round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade starts fully transparent and matches the preview’s 64.4% opacity at the bottom. In Linear projects the alpha values account for linear blending. Classic hides the top strip and any old divider saved with the scene. Play shows thin circular arrows at rest. A separate atlas holds menu icons. Amounts and captions use DM Sans ExtraBold with a black outline. Classic buttons scale to 94% in 120 ms while pressed and brighten by 20% on hover over 160 ms. There is no ripple. During a manual round Play shows a stationary outlined triangle. During autoplay it shows a centered outlined square with no countdown. The win display counts up over 420 ms. Menu and popovers rise 12 page pixels and fade in over 130 ms. Centered dialogs take 180 ms. Selection and keyboard focus stay visible. Classic keeps shortcuts active without displaying badges on its controls. The menu and popovers use DM Sans SemiBold. Both fonts ship in the package under the SIL Open Font License. The stage fills the space above the controls. Balance, Win and Bet have reserved columns sized to the viewport. On upright phones and narrow, nearly square screens they share a row above the controls. Classic also uses Stack below 520 page pixels wide when the width is less than 1.4 times the height. TextMeshPro fits each amount within its column so a changing digit count never moves the buttons or popover anchors.
 
 ```
 Wide or landscape
@@ -77,8 +80,7 @@ wide screen's height, or a third of an upright phone's: past that everything in 
 and a word to a row; a press on a row, anywhere else, its button again, or Escape closes it, and so does a window. `MenuOpen`
 is the same from code. A button of the game's own in the navbar is a row like the rest.
 
-**Hotkeys are not shown on a touch screen**: the navbar leaves its button out there, in every game and not only in this
-layout — see [Hotkeys](../Hotkeys/). In the editor a phone-shaped Game view counts as a phone.
+Classic keeps the shortcut list available on touch screens. The standard [navbar](../Navbar/) hides its hotkeys row on touch screens.
 
 ## Skins
 
@@ -157,6 +159,16 @@ round.** A box it comes to is ready to be typed in, its number selected, and Tab
 typed. A press of the mouse puts the ring away. With no ring, Enter is Start in the auto window and closes the bet window;
 Escape closes either, and the menu, whether hotkeys are on or not.
 
+## Game-owned dialogs
+
+Each game owns its Bonus Buy button, shop, prices, confirmation and feature playback. The package supplies no purchase UI. The separate Offer Free Spins setting handles casino grants. Turn it off unless the game implements OnFreeSpin.
+
+Put a custom dialog and its input-blocking backdrop on a sibling layer above the layout. Show it only when `layout.TryBeginGameModal()` succeeds. This requires an active layout between rounds with the menu and dialogs closed. It stops Auto, blocks layout shortcuts and bar buttons, and sets `layout.Asking`. The game still handles its own shortcuts and focus.
+
+Call `layout.EndGameModal()` on every dismissal, including cancellation and teardown. It preserves Playable and leaves Auto stopped. On confirmation, validate the latest offer and submit through the game’s own server contract. Call `layout.BeginRound(cost)` at submission and dismiss the modal in the same action. Pass the full price as a decimal in currency units. A price of 50.00 uses `50m`, even when the base stake is 1.00.
+
+The cost changes the pending balance and the stake recorded by Classic. It leaves the selected bet unchanged. Neither overload sends a request. Apply the server balance and call `EndRound(totalReturn)` once after all feature spins finish. A rejected request uses `CancelRound()`. Cancelling before submission only closes the dialog.
+
 ## The round
 
 A server answers a bet with the outcome, the win and the balance with the win in it, all at once and long before a reel
@@ -164,6 +176,7 @@ has stopped. So:
 
 | Call | What it does |
 | --- | --- |
+| `BeginRound(cost)` | Uses an explicit total cost for the pending balance and Classic statistics. |
 | `BeginRound()` | Nothing can be pressed, the stake comes off the balance, and what the server sends waits. |
 | `EndRound(win)` | The outcomes, the balance and the win are shown, and Play is back. |
 | `CancelRound()` | Everything goes back to what the server last said. |
@@ -233,7 +246,7 @@ own coin from the next message on.
 **Auto**, beside Play, opens a window with two modes. **Simple** is how many rounds, and nothing else. **Advanced** is what to
 do after a loss and after a win, and when to stop. **Start auto** raises `OnPlay` once a round, the way a press on Play does,
 and the next time when the game has called `EndRound`. A game does nothing for it. While it runs the bet waits, Play is
-**Stop** with the number of rounds to come under it, and Space presses that. Stopping lets the round in progress end.
+**Stop**, and Space presses that. Stopping lets the round in progress end.
 
 ```
              Auto            x                      Auto               x
@@ -323,7 +336,7 @@ Hotkeys**.
 | M | The menu |
 | F | Asks about the free spins. Not bound with **Offer Free Spins** off |
 
-**The buttons have marks**, a small key cap on its top right corner, which lights when its key is hit. A key
+**Assigned skins can show key marks**, a small key cap on its top right corner, which lights when its key is hit. A key
 whose button cannot be pressed just then does nothing and does not light. The marks are there while the player has hotkeys
 switched on and never on a touch screen; **Show Hotkey Marks** off leaves them out altogether.
 
@@ -366,13 +379,14 @@ without this page it is [`UiHotkeyMark.On`](../Hotkeys/) that does the same.
 | `OnBetChanged` | The stake changed. Carries **one** stake. |
 | `SetBalance(dto)` | For a game with **Follow State** off. The limits go to `Bet`, the outcomes to `History`. |
 | `BeginRound`, `EndRound`, `CancelRound`, `InRound` | The round. |
+| `TryBeginGameModal()`, `EndGameModal()` | Reserve and release input for a game dialog. |
 | `OnRoundResumed` | The page was opened in the middle of a round. |
 | `ShowWin(win)` | The last win, between the balance and the bet, without ending a round. |
 | `Playable` | Off while the game has a reason of its own to wait. |
 | `OnFreeSpin` | Play was pressed and a free spin is to be spent. |
 | `FreeSpins` | How many are left, at what stake, until when, and what they have won. |
 | `PlayFreeSpins` | Whether Play spends them. |
-| `PlayCaption` | The line under the triangle. Null leaves it to the layout. While auto is running it is the bets to come. |
+| `PlayCaption` | The line under the triangle. Null leaves it to the layout. Classic hides the caption during manual rounds and autoplay. |
 | `AllowAuto`, `AutoOptions` | Whether there is an Auto, and what its window shows. |
 | `Auto` | What the player has chosen; `Running`, `Made` and `Left`. |
 | `StartAuto()`, `StopAuto()` | The same as the window's Start and the page's Stop. |
@@ -393,7 +407,7 @@ without this page it is [`UiHotkeyMark.On`](../Hotkeys/) that does the same.
 - **There is no turbo control yet.**
 - **The free spins of a game's own** — three scatters — are the game's business, not this: they are part of a bet.
 - **A skin's sprite without borders is stretched whole.** Set them in the Sprite Editor.
-- The wave of a button's [ripple](../Ripple/) is drawn just outside it; *Waves* on the skin takes it off.
+- On assigned skins the wave of a button's [ripple](../Ripple/) is drawn just outside it; *Waves* on the skin takes it off.
 
 ## Files
 
@@ -405,7 +419,8 @@ without this page it is [`UiHotkeyMark.On`](../Hotkeys/) that does the same.
 | `SlotBet.cs` | The stake and its rules. Draws nothing. |
 | `SlotBlocks.cs` | The balance, the win, the bet, Play, Auto and the free spins' badge. |
 | `SlotClassic.cs` | Classic colours, amounts, fade and centered dialogs. |
-| `SlotClassicIcon.cs` | Vector spin, Auto and bet icons. |
+| `SlotClassicShadow.cs` | Soft shadow and edge around Classic menus and windows. |
+| `SlotClassicIcon.cs` | Classic key artwork and static play states. SlotClassicButton.cs handles pointer feedback. |
 | `SlotPopover.cs` | Bet and Auto placement, scaling and scrolling. |
 | `SlotBetWindow.cs` | The bet window. |
 | `SlotKeyRing.cs` | Tab and Enter in the menu and the windows. |

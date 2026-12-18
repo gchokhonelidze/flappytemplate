@@ -30,7 +30,7 @@ hairline round it, white text, quiet captions, faint white washes for cards and 
 A window made before that was the look keeps the look it was made with until it is
 [restyled](#restyling-a-window-that-already-exists).
 
-*Describes package 1.0.120. Update this file with the code — and **README.html** beside it, which is the same
+*Describes package 1.0.130. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the windows drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Window**, and **Statistics Window**, **Bet Info Window**, **Game
@@ -123,7 +123,7 @@ pixels, read off the canvas. Anywhere else, one is a device pixel.
 | Close On Backdrop Click | |
 | Always On Top | On by default. Gives the window a canvas of its own with Override Sorting, which is what lifts it clear of the game — see below. |
 | Sorting Order / Layer | The floor the open windows are stacked up from, rather than the number any one of them ends up at. The backdrop takes one less than its own window. Leave the layer empty for the parent canvas's own. |
-| Transition | `None`, `Fade`, `Scale`, `ScaleFade`, `SlideUp/Down/Left/Right`. Slides are named for the way the window travels as it opens. |
+| Transition | `None`, `Fade`, `Scale`, `ScaleFade`, `SlideUp/Down/Left/Right`. Slides are named for the way the window travels as it opens. The Classic slot layout supplies its own short rise and fade at runtime. |
 | Open / Close Duration, Easing | |
 | Open Scale | What a window grows from, and shrinks back to. |
 | Unscaled Time | On by default, so a window still opens over a paused game. |

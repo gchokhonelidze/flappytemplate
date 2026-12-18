@@ -249,6 +249,7 @@ namespace FlappyTemplate
         private void Arrange()
         {
             Supply();
+            SlotClassic.WindowType(window, Popover.Enabled);
             SlotWindowLook.Fit(window, Place(SlotWindowLook.Inner(window)));
 
             float inner = SlotWindowLook.Inner(window);
@@ -260,12 +261,15 @@ namespace FlappyTemplate
         {
             placedFor = inner;
             float control = SlotWindowLook.ButtonHeight;
-            float row = SlotWindowLook.ControlHeight;
+            float row = Popover.Enabled ? 42f : SlotWindowLook.ControlHeight;
             float y = 0f;
 
             bool quick = QuickPick;
             foreach (var controlButton in new[] { half, twice, min, max, ok })
+            {
+                UiSlotParts.PressWave(controlButton, !Popover.Enabled);
                 SlotWindowLook.Show(controlButton, !quick);
+            }
             SlotWindowLook.Show(field.Well, !quick);
             if (!quick)
             {
@@ -311,6 +315,8 @@ namespace FlappyTemplate
                     continue;
 
                 var step = steps[i];
+                UiSlotParts.PressWave(step.Less, !Popover.Enabled);
+                UiSlotParts.PressWave(step.More, !Popover.Enabled);
                 float value = inner * 0.24f;
                 float right = inner - StepWidth;
                 UiSlotParts.Place(step.Holder, 0f, y, inner, row);
