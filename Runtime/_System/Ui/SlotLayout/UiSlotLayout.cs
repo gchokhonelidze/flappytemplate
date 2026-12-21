@@ -1929,7 +1929,7 @@ namespace FlappyTemplate
             UiSlotParts.Enable(freeBadge.Button, open, Skin);
             UiSlotParts.Enable(autoBlock.Button, auto || (open && Playable && Bet.Ready), Skin);
             playBlock.Show(free, auto, busy);
-            autoBlock.Show(auto);
+            autoBlock.Show(auto, auto && Skin.Classic ? Auto.Left : -1);
             Show(autoZone, allowAuto);
 
             // Classic keeps the active icon centered. A custom skin retains its own countdown.

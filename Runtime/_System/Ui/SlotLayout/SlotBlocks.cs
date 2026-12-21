@@ -427,6 +427,9 @@ namespace FlappyTemplate
     internal class SlotAutoBlock
     {
         private TextMeshProUGUI text;
+        private RoundedBox pill;
+        private TextMeshProUGUI count;
+        private int left = -1;
         private UiSlotSkin skin;
         private Vector2 size;
         private bool running;
@@ -436,6 +439,9 @@ namespace FlappyTemplate
         public void Build(RectTransform root, UnityEngine.Events.UnityAction pressed)
         {
             Button = UiSlotParts.Button(root, "Auto");
+            pill = UiWindowParts.Find<RoundedBox>(Button.transform, "Spins Left");
+            if (pill != null)
+                pill.gameObject.SetActive(false);
             text = UiSlotParts.Label(Button.transform, "Label", 14f, TextAlignmentOptions.Center, true);
             UiWindowParts.Stretch(text.rectTransform, 6f, 2f, 6f, 2f);
             UiSlotParts.On(Button, pressed);
@@ -453,13 +459,20 @@ namespace FlappyTemplate
         {
             skin = dressed;
             // Lettering on the group it is in, until it is running.
+            bool counted = skin.Classic && running && left >= 0;
+            text.gameObject.SetActive(!counted);
+            if (counted)
+                ShowCount();
+            else if (pill != null)
+                pill.gameObject.SetActive(false);
+
             var face = running ? skin.AutoOn : UiSlotParts.Bare(skin.Panel.Ink, 10f);
             UiSlotParts.Dress(Button, face, skin);
             UiSlotParts.Round(Button, size);
             UiSlotParts.Ink(text, skin, face.Ink);
             if (skin.Classic)
             {
-                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Auto, size.x * .65f, face.Ink, 8f);
+                SlotClassicIcon.Draw(Button, SlotClassicIcon.Kind.Auto, size.x * .65f, face.Ink, counted ? 10f : 8f);
                 UiSlotParts.Place(text, 0f, size.y - 16f, size.x, 15f);
                 text.fontStyle |= FontStyles.UpperCase;
                 text.characterSpacing = 6f;
@@ -478,10 +491,40 @@ namespace FlappyTemplate
 
         public void Relabel() => text.text = Translator.T("slot.auto");
 
-        public void Show(bool isRunning)
+        // Use the label's space so the stop square and the button hit areas stay put.
+        private void ShowCount()
         {
-            if (running == isRunning)
+            if (count == null)
+            {
+                pill = UiWindowParts.Box(Button.transform, "Spins Left");
+                pill.raycastTarget = false;
+                count = UiSlotParts.Label(pill.transform, "Count", 13f, TextAlignmentOptions.Center, true);
+                count.fontSizeMin = 5f;
+                UiWindowParts.Stretch(count.rectTransform, 3f, 0f, 3f, 0f);
+            }
+
+            pill.gameObject.SetActive(true);
+            const float width = 42f, height = 19f;
+            UiSlotParts.Place(pill, (size.x - width) * .5f, size.y - height, width, height);
+            UiSlotParts.Pill(pill, skin.Play.Fill, height * .5f);
+            pill.SetBorderSize(1.5f);
+            pill.SetBorderColor(UiSlotSkin.Accent);
+            UiSlotParts.Ink(count, skin, UiSlotSkin.Accent);
+            count.text = left.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public void Show(bool isRunning, int remaining)
+        {
+            if (running == isRunning && left == remaining)
                 return;
+
+            bool digitsOnly = running && isRunning && left >= 0 && remaining >= 0;
+            left = remaining;
+            if (digitsOnly && count != null)
+            {
+                count.text = left.ToString(CultureInfo.InvariantCulture);
+                return;
+            }
 
             running = isRunning;
             if (skin != null)
