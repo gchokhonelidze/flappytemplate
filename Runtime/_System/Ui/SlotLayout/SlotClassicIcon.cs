@@ -32,7 +32,15 @@ namespace FlappyTemplate
             // RequireComponent covers newly added icons. Older saved instances need repair too.
             UiSlotParts.Need<CanvasRenderer>(rect.gameObject);
             var icon = UiSlotParts.Need<SlotClassicIcon>(rect.gameObject);
-            icon.raycastTarget = false;
+            // The menu has a transparent face. Let the visible icon route clicks to its
+            // parent Button even when Unity culls that face. Keep the full area on press.
+            icon.raycastTarget = shape == Kind.Menu;
+            if (icon.raycastTarget)
+            {
+                var area = ((RectTransform)key.transform).rect.size / (1f - SlotClassicButton.PressShrink);
+                var padding = (Vector2.one * span - area) * .5f;
+                icon.raycastPadding = new Vector4(padding.x, padding.y, padding.x, padding.y);
+            }
             icon.color = ink;
             icon.kind = shape;
             rect.gameObject.SetActive(true);

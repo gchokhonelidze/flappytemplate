@@ -12,6 +12,8 @@ namespace FlappyTemplate
     public sealed class SlotClassicButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
         IPointerDownHandler, IPointerUpHandler
     {
+        internal const float PressShrink = .06f;
+
         private Button button;
         private RectTransform rect;
         private Selectable.Transition transition;
@@ -130,7 +132,7 @@ namespace FlappyTemplate
             if (rect.anchoredPosition != lastPosition)
                 restPosition = rect.anchoredPosition;
             press = amount;
-            float shrink = .06f * amount;
+            float shrink = PressShrink * amount;
             rect.localScale = new Vector3(restScale.x * (1f - shrink), restScale.y * (1f - shrink), restScale.z);
             lastPosition = restPosition + Vector2.Scale(rect.rect.center, restScale) * shrink;
             rect.anchoredPosition = lastPosition;

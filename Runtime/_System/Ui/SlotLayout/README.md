@@ -29,7 +29,7 @@ Demo**. It plays with no token and no connection.
 
 Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.135. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.136. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
 
 ## The arrangements
@@ -47,7 +47,7 @@ Balance          Bet             Win
 Menu      (−)   (Play)    (+)   Auto
 ```
 
-Menu, Bet and Auto open above the controls. Pick a level to set the stake and close the popover. Games without levels or with custom steppers keep the full bet editor. Auto retains its simple and advanced modes. The menu opens centered dialogs. Tall panels scroll without a visible scrollbar.
+Menu, Bet and Auto open above the controls. The menu icon accepts taps across the full button area even during the press effect. Pick a level to set the stake and close the popover. Games without levels or with custom steppers keep the full bet editor. Auto retains its simple and advanced modes. The menu opens centered dialogs. Tall panels scroll without a visible scrollbar.
 
 ### Assigned skins
 
