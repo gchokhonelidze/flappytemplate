@@ -29,11 +29,14 @@ namespace FlappyTemplate
         private float width, unit, screenHeight, screenWidth;
         private int page;
         private bool wide;
+        private string menuDestination;
         private bool soundDirty, musicDirty;
         private static Color Ink => UiSlotSkin.Accent;
         private static Color Dark => new Color32(22,23,27,255);
         private static Color Tint => Color.Lerp(Surface, Ink, .14f);
         private string Money(decimal n) => SlotClassic.Figure(owner.Bet.Format(n));
+        public int SpinSpeed { get; private set; }
+        public bool ShowMarkers { get; set; }
         public bool Hints { get; private set; }
         public bool BalanceVisible { get; private set; }
         public bool IsOpen => modal != null && modal.IsOpen;
@@ -41,6 +44,8 @@ namespace FlappyTemplate
         public SlotClassicMenu(UiSlotLayout layout)
         {
             owner = layout;
+            ShowMarkers = PlayerPrefs.GetInt(Pref + "HotkeyMarkers", 0) != 0;
+            SpinSpeed = Mathf.Clamp(PlayerPrefs.GetInt(Pref + "SpinSpeed", 0), 0, 2);
             Hints = PlayerPrefs.GetInt(Pref + "Hints", 1) != 0;
             BalanceVisible = PlayerPrefs.GetInt(Pref + "Balance", 1) != 0;
             accent = Mathf.Clamp(PlayerPrefs.GetInt(Pref + "Color", 11), 0, Colors.Length - 1);
@@ -172,6 +177,7 @@ namespace FlappyTemplate
             Add(7, "how_to_play.title", Find(ENavbarButton.HowToPlay));
             foreach (var b in nav.Buttons)
                 if (b != null && b.Kind == ENavbarButton.Custom) Add(0, b.Label, b);
+            menuDestination = nav.Destination;
             if (nav.CanReturn) Add(12, "navbar.home", Find(ENavbarButton.Home));
             for (int j = i; j < panel.transform.childCount; j++) panel.transform.GetChild(j).gameObject.SetActive(false);
             float height = 16f + row * (wide ? (i + 1) / 2 : i);
@@ -182,6 +188,9 @@ namespace FlappyTemplate
 
         public void Update()
         {
+            // The host can send or withdraw the return address while the menu is open.
+            if (owner.MenuOpen && owner.Skin.Classic && menuDestination != owner.Navbar.Destination)
+                Show(true, true);
             if (!IsOpen) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) modal.Close();
         }
@@ -281,20 +290,39 @@ namespace FlappyTemplate
                 rim.SetBorderSize(2f);
                 Symbol(key.transform, "Check", 9, Dark, dx / 2 - 11, 11, 22);
             }
-            Toggle("Balance", "Show balance", 161, BalanceVisible, value =>
+            var speeds = Box(body, "Spin Speed", Dark, 0, 161, width, 46);
+            string[] labels = { "slot.normal", "slot.turbo", "slot.super_turbo" };
+            float segment = (width - 8f) / labels.Length;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int level = i;
+                bool selected = SpinSpeed == level;
+                var button = Key(speeds.transform, "Speed " + level, 4 + segment * level, 4, segment, 38,
+                    selected ? Tile : Color.clear, () =>
+                    {
+                        if (SpinSpeed == level) return;
+                        SpinSpeed = level;
+                        PlayerPrefs.SetInt(Pref + "SpinSpeed", level);
+                        owner.ApplySpinSpeed();
+                        Render();
+                    });
+                Text(button.transform, "Label", labels[level], 4, 0, segment - 8, 38, 14,
+                    selected ? Ink : Muted, TextAlignmentOptions.Center, selected);
+            }
+            Toggle("Balance", "Show balance", 219, BalanceVisible, value =>
             {
                 BalanceVisible = value;
                 PlayerPrefs.SetInt(Pref + "Balance", value ? 1 : 0);
                 owner.ShowBalance();
             });
-            Toggle("Hints", "Show game hints", 211, Hints, value =>
+            Toggle("Hints", "Show game hints", 269, Hints, value =>
             {
                 Hints = value;
                 PlayerPrefs.SetInt(Pref + "Hints", value ? 1 : 0);
                 owner.RefreshHints();
             });
-            Toggle("Keys", "Enable hotkeys", 261, Hotkeys.Enabled, value => Hotkeys.Enabled = value);
-            return 311;
+            Toggle("Keys", "Enable hotkeys", 319, Hotkeys.Enabled, value => Hotkeys.Enabled = value);
+            return 369;
         }
 
         private void Fact(int i, string label, string value, float y)
@@ -396,7 +424,12 @@ namespace FlappyTemplate
         private float Keys()
         {
             Toggle("Keys", "Enable hotkeys", 0, Hotkeys.Enabled, value => { Hotkeys.Enabled = value; Render(); });
-            float y = 58;
+            Toggle("Markers", "slot.show_hotkey_markers", 50, ShowMarkers, value =>
+            {
+                owner.ShowHotkeyMarks = value;
+                PlayerPrefs.SetInt(Pref + "HotkeyMarkers", value ? 1 : 0);
+            });
+            float y = 108;
             foreach (var key in Hotkeys.Bindings)
             {
                 if (key.Label == "slot.free_spins" && !owner.FreeSpins.Any) continue;

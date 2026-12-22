@@ -185,6 +185,18 @@ namespace FlappyTemplate
             window.Open();
         }
 
+        // The setting buttons are created only when the full bet editor opens.
+        public void MarkSteps(IReadOnlyList<(Hotkey less, Hotkey more)> keys, Action<Button, Hotkey> mark)
+        {
+            if (steps.Count < steppers.Count)
+                Arrange();
+            for (int i = 0; i < keys.Count && i < steps.Count; i++)
+            {
+                mark(steps[i].Less, keys[i].less);
+                mark(steps[i].More, keys[i].more);
+            }
+        }
+
         public void Close()
         {
             keyRing?.Hide();

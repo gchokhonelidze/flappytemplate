@@ -795,6 +795,30 @@ namespace FlappyTemplate
                 fil_PH: "Mga setting", ur_PK: "ترتیبات", fa_IR: "تنظیمات", ms_MY: "Tetapan",
                 ka_GE: "პარამეტრები", hy_AM: "Կարգավորումներ");
 
+            Row("slot.normal",
+                en_US: "Normal", ru_RU: "Обычный", fr_FR: "Normal", bn_BD: "স্বাভাবিক",
+                de_DE: "Normal", es_ES: "Normal", id_ID: "Normal", pt_PT: "Normal",
+                tr_TR: "Normal", vi_VN: "Thường", ar_AE: "عادي", hi_IN: "सामान्य",
+                th_TH: "ปกติ", ja_JP: "通常", ko_KR: "일반", zh_CN: "正常",
+                fil_PH: "Normal", ur_PK: "عام", fa_IR: "عادی", ms_MY: "Biasa",
+                ka_GE: "ჩვეულებრივი", hy_AM: "Սովորական");
+
+            Row("slot.turbo",
+                en_US: "Turbo", ru_RU: "Турбо", fr_FR: "Turbo", bn_BD: "টার্বো",
+                de_DE: "Turbo", es_ES: "Turbo", id_ID: "Turbo", pt_PT: "Turbo",
+                tr_TR: "Turbo", vi_VN: "Turbo", ar_AE: "توربو", hi_IN: "टर्बो",
+                th_TH: "เทอร์โบ", ja_JP: "ターボ", ko_KR: "터보", zh_CN: "快速",
+                fil_PH: "Turbo", ur_PK: "ٹربو", fa_IR: "توربو", ms_MY: "Turbo",
+                ka_GE: "ტურბო", hy_AM: "Տուրբո");
+
+            Row("slot.super_turbo",
+                en_US: "Super Turbo", ru_RU: "Супертурбо", fr_FR: "Super Turbo", bn_BD: "সুপার টার্বো",
+                de_DE: "Super-Turbo", es_ES: "Superturbo", id_ID: "Super Turbo", pt_PT: "Super Turbo",
+                tr_TR: "Süper Turbo", vi_VN: "Siêu Turbo", ar_AE: "سوبر توربو", hi_IN: "सुपर टर्बो",
+                th_TH: "ซูเปอร์เทอร์โบ", ja_JP: "スーパーターボ", ko_KR: "슈퍼 터보", zh_CN: "极速",
+                fil_PH: "Super Turbo", ur_PK: "سپر ٹربو", fa_IR: "سوپر توربو", ms_MY: "Super Turbo",
+                ka_GE: "სუპერ ტურბო", hy_AM: "Սուպեր տուրբո");
+
             Row("slot.accent",
                 en_US: "Accent color", ru_RU: "Цвет акцента", fr_FR: "Couleur d’accent", bn_BD: "প্রধান রঙ",
                 de_DE: "Akzentfarbe", es_ES: "Color de acento", id_ID: "Warna aksen", pt_PT: "Cor de destaque",
@@ -818,6 +842,14 @@ namespace FlappyTemplate
                 th_TH: "แสดงคำแนะนำ", ja_JP: "ヒントを表示", ko_KR: "힌트 표시", zh_CN: "显示提示",
                 fil_PH: "Ipakita ang mga pahiwatig", ur_PK: "اشارے دکھائیں", fa_IR: "نمایش راهنما", ms_MY: "Papar petua",
                 ka_GE: "მინიშნებების ჩვენება", hy_AM: "Ցույց տալ հուշումները");
+
+            Row("slot.show_hotkey_markers",
+                en_US: "Show hotkey markers", ru_RU: "Показывать подсказки клавиш", fr_FR: "Afficher les raccourcis sur les boutons", bn_BD: "হটকি চিহ্ন দেখান",
+                de_DE: "Tastenkürzel anzeigen", es_ES: "Mostrar atajos en los botones", id_ID: "Tampilkan penanda pintasan", pt_PT: "Mostrar atalhos nos botões",
+                tr_TR: "Kısayol işaretlerini göster", vi_VN: "Hiện nhãn phím tắt", ar_AE: "إظهار اختصارات الأزرار", hi_IN: "शॉर्टकट संकेत दिखाएँ",
+                th_TH: "แสดงป้ายปุ่มลัด", ja_JP: "ショートカットキーを表示", ko_KR: "단축키 표시", zh_CN: "显示快捷键标记",
+                fil_PH: "Ipakita ang mga hotkey sa button", ur_PK: "شارٹ کٹ کے نشان دکھائیں", fa_IR: "نمایش نشان کلیدهای میانبر", ms_MY: "Tunjukkan penanda kekunci pintas",
+                ka_GE: "მალსახმობების ჩვენება", hy_AM: "Ցույց տալ ստեղների նշումները");
 
             Row("slot.enable_keys",
                 en_US: "Enable hotkeys", ru_RU: "Горячие клавиши", fr_FR: "Activer les raccourcis", bn_BD: "হটকি চালু করুন",

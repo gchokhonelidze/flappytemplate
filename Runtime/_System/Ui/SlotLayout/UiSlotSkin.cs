@@ -153,9 +153,7 @@ namespace FlappyTemplate
         {
             Accent = color;
             if (fallback == null) return;
-            fallback.Play = new SlotFace(Hex(0x202126), color, 48f, 3f, color);
-            fallback.FreeSpin = fallback.Stop = fallback.Play;
-            fallback.AutoOn = UiSlotParts.Bare(color, 24f);
+            fallback.Play.Ink = fallback.FreeSpin.Ink = fallback.Stop.Ink = color;
             fallback.Win = fallback.NavBar.Ink = color;
             fallback.NavActive = Color.Lerp(Popover, color, .14f);
             fallback.Apply();
@@ -179,10 +177,10 @@ namespace FlappyTemplate
                     fallback.BottomBar = UiSlotParts.Bare(Color.white, 0f);
                     fallback.Panel.Ink = Color.white;
                     fallback.Currency = Hex(0xc0c2c8);
-                    fallback.Play = new SlotFace(Hex(0x202126), Accent, 48f, 3f, Accent);
-                    fallback.FreeSpin = new SlotFace(Hex(0x202126), Accent, 48f, 2f, Accent);
-                    fallback.Stop = new SlotFace(Hex(0x202126), Accent, 48f, 3f, Accent);
-                    fallback.AutoOn = UiSlotParts.Bare(Accent, 24f);
+                    fallback.Play = new SlotFace(Hex(0x202126), Accent, 48f, 3f, Color.white);
+                    fallback.FreeSpin = new SlotFace(Hex(0x202126), Accent, 48f, 2f, Color.white);
+                    fallback.Stop = new SlotFace(Hex(0x202126), Accent, 48f, 3f, Color.white);
+                    fallback.AutoOn = UiSlotParts.Bare(Color.white, 24f);
                     fallback.NavBar = new SlotFace(Popover, Accent, 18f);
                     fallback.NavActive = Color.Lerp(Popover, Accent, 0.14f);
                     fallback.Win = Accent;

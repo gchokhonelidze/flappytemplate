@@ -154,6 +154,7 @@ namespace FlappyTemplate
 
         private readonly List<SlotStepper> steppers = new List<SlotStepper>();
         private readonly List<Hotkey> keys = new List<Hotkey>();
+        private readonly List<(Hotkey less, Hotkey more)> stepKeys = new();
         private readonly List<OwnKey> ownKeys = new List<OwnKey>();
         private readonly List<UiHotkeyMark> marks = new List<UiHotkeyMark>();
         private readonly List<UiHotkeyMark> ownMarks = new List<UiHotkeyMark>();
@@ -251,6 +252,14 @@ namespace FlappyTemplate
         /// <summary>Whether this game should show optional hints. Keep round results and errors visible.</summary>
         public bool ShowGameHints => classicMenu == null || classicMenu.Hints;
         public event System.Action OnGameHintsChanged;
+
+        /// <summary>Classic playback preference. 0 is Normal, 1 is Turbo, 2 is Super Turbo.</summary>
+        public int SpinSpeed => Skin.Classic && classicMenu != null ? classicMenu.SpinSpeed : 0;
+
+        // A game controller mounted on this layout can receive the preference without a
+        // dependency on the game assembly. The game owns reel timing and the Auto delay.
+        internal void ApplySpinSpeed() => SendMessage("SetSpinSpeed", SpinSpeed, SendMessageOptions.DontRequireReceiver);
+
         /// <summary>Game-specific rules for the Classic local and editor How to play dialog.</summary>
         public string GameInstructions { get; set; }
         internal string CoinCode => currency;
@@ -505,11 +514,14 @@ namespace FlappyTemplate
         /// <summary>Whether the buttons say which keys press them.</summary>
         public bool ShowHotkeyMarks
         {
-            get => showHotkeyMarks;
+            get => Skin.Classic && classicMenu != null ? classicMenu.ShowMarkers : showHotkeyMarks;
             set
             {
-                showHotkeyMarks = value;
-                dirty = true;
+                if (Skin.Classic && classicMenu != null)
+                    classicMenu.ShowMarkers = value;
+                else
+                    showHotkeyMarks = value;
+                PaintMarks();
             }
         }
 
@@ -808,6 +820,7 @@ namespace FlappyTemplate
 
             MenuOpen = false;
             betWindow.Open(currency);
+            betWindow.MarkSteps(stepKeys, MarkButton);
             dirty = true;
         }
 
@@ -1026,7 +1039,12 @@ namespace FlappyTemplate
 
             var binding = Hotkeys.Bind(key, label, button);
             keys.Add(binding);
+            MarkButton(button, binding);
+        }
 
+        private void MarkButton(Button button, Hotkey binding)
+        {
+            if (binding == null || !binding.IsBound) return;
             var mark = UiHotkeyMark.On(button);
             if (!marks.Contains(mark))
                 marks.Add(mark);
@@ -1049,8 +1067,21 @@ namespace FlappyTemplate
             mark.Font = Skin.Font;
             mark.transform.SetAsLastSibling();
 
-            // In the editor a page drawn for a phone is a phone's page, the same as for the navbar's hotkeys button.
-            mark.Hidden = !showHotkeyMarks || (Skin.Classic && !ownMarks.Contains(mark)) || (Application.isEditor && Phone);
+            if (Skin.Classic)
+            {
+                mark.Font = SlotClassic.Body;
+                mark.DownFill = mark.DownBorder = UiSlotSkin.Accent;
+                mark.DownTextColor = SlotClassic.Surface;
+            }
+            // The stake button spans its whole column. Keep its cap near the caption
+            // so it can't be mistaken for a second shortcut on the plus button.
+            if (betBlock != null && mark.transform.parent == betBlock.Open.transform)
+            {
+                float width = ((RectTransform)betBlock.Open.transform).rect.width;
+                float inset = Skin.Classic ? Mathf.Max(0f, width * .5f - 47f) : 0f;
+                UiWindowParts.Stretch((RectTransform)mark.transform, 0f, Skin.Classic ? -4f : 0f, inset, 0f);
+            }
+            mark.Hidden = !ShowHotkeyMarks || (!Skin.Classic && Application.isEditor && Phone);
             mark.Refresh();
         }
 
@@ -1065,6 +1096,13 @@ namespace FlappyTemplate
         }
 
         // ------------------------------------------------------------------ waking
+
+        void Start()
+        {
+            // Runtime controllers can mount after the layout has already received OnEnable.
+            if (Application.isPlaying && Skin.Classic)
+                ApplySpinSpeed();
+        }
 
         void OnEnable()
         {
@@ -2015,8 +2053,8 @@ namespace FlappyTemplate
                 if (allowAuto)
                     BindOwn(KeyCode.W, "slot.auto", autoBlock.Button);
                 BindOwn(KeyCode.M, "slot.menu", menuButton);
-                if (offerFreeSpins && !ownKeys.Exists(own => own.Key == KeyCode.F && own.Button != null))
-                    keys.Add(Hotkeys.Bind(KeyCode.F, "slot.free_spins", freeBadge.Button));
+                if (offerFreeSpins)
+                    BindOwn(KeyCode.F, "slot.free_spins", freeBadge.Button);
             }
 
             // What these press is in the bet window, which is not there to be pressed.
@@ -2024,9 +2062,12 @@ namespace FlappyTemplate
             {
                 var setting = stepper;
                 string label = Translator.Label(setting.Label ?? string.Empty);
-                BindSetting(setting.LessKey, label + " -", () => setting.Less, () => setting.CanLess);
-                BindSetting(setting.MoreKey, label + " +", () => setting.More, () => setting.CanMore);
+                stepKeys.Add((
+                    BindSetting(setting.LessKey, label + " -", () => setting.Less, () => setting.CanLess),
+                    BindSetting(setting.MoreKey, label + " +", () => setting.More, () => setting.CanMore)));
             }
+            if (betWindow.IsOpen)
+                betWindow.MarkSteps(stepKeys, MarkButton);
 
             foreach (var own in ownKeys)
                 BindKey(own.Key, own.Label, own.Button);
@@ -2035,17 +2076,19 @@ namespace FlappyTemplate
             dirty = true;
         }
 
-        private void BindSetting(KeyCode key, string label, System.Func<System.Action> action, System.Func<System.Func<bool>> can)
+        private Hotkey BindSetting(KeyCode key, string label, System.Func<System.Action> action, System.Func<System.Func<bool>> can)
         {
             if (key == KeyCode.None || ownKeys.Exists(own => own.Key == key && own.Button != null))
-                return;
+                return null;
 
-            keys.Add(Hotkeys.Bind(key, label, () =>
+            var binding = Hotkeys.Bind(key, label, () =>
             {
                 var may = can();
                 if (!inRound && !Auto.Running && (may == null || may()))
                     action()?.Invoke();
-            }));
+            });
+            keys.Add(binding);
+            return binding;
         }
 
         // The page's, unless the game has put the key to a use of its own.
@@ -2060,6 +2103,7 @@ namespace FlappyTemplate
             foreach (var key in keys)
                 key?.Dispose();
             keys.Clear();
+            stepKeys.Clear();
 
             foreach (var mark in marks)
             {

@@ -89,6 +89,7 @@ namespace FlappyTemplate
 
         private IEnumerator Reels()
         {
+            // The game can use layout.SpinSpeed to choose its own presentation.
             yield return new WaitForSecondsRealtime(1f);
 
             // The reels have stopped: the outcomes, the balance and the win are shown, and Play is back.

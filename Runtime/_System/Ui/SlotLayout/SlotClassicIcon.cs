@@ -80,11 +80,13 @@ namespace FlappyTemplate
             float half = diameter * (large ? 128f / 160f : 64f / 88f);
             float u = large ? (cell == Kind.Spin ? 0f : .5f) : slot % 4 * span;
             float v = large ? 0f : .75f - slot / 4 * span;
+            // The rim and its shadow stay neutral when the player changes the symbol colour.
+            Color32 tint = cell == Kind.Plate ? Color.white : color;
             int first = mesh.currentVertCount;
-            mesh.AddVert(center + new Vector2(-half, -half), color, new Vector2(u, v));
-            mesh.AddVert(center + new Vector2(-half, half), color, new Vector2(u, v + span));
-            mesh.AddVert(center + new Vector2(half, half), color, new Vector2(u + span, v + span));
-            mesh.AddVert(center + new Vector2(half, -half), color, new Vector2(u + span, v));
+            mesh.AddVert(center + new Vector2(-half, -half), tint, new Vector2(u, v));
+            mesh.AddVert(center + new Vector2(-half, half), tint, new Vector2(u, v + span));
+            mesh.AddVert(center + new Vector2(half, half), tint, new Vector2(u + span, v + span));
+            mesh.AddVert(center + new Vector2(half, -half), tint, new Vector2(u + span, v));
             mesh.AddTriangle(first, first + 1, first + 2);
             mesh.AddTriangle(first + 2, first + 3, first);
         }

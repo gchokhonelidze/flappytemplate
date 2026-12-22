@@ -17,6 +17,12 @@ This repository is the Unity package `com.biznetx.flappytemplate`. In a consumin
 | Stake | `OnBetChanged` supplies one stake. `OnPlay(string amount)` supplies the total including `Bet.Count`. Use the supplied total exactly once. Read `Bet.Amount` or `Bet.Total` for numeric calculations. Display labels can be rounded, grouped or hidden. |
 | Game | Set `Playable` from session readiness. Set `GameInstructions` for native rules. Hosted WebGL can use the configured rules viewer. Read `ShowGameHints` at startup and again on `OnGameHintsChanged`. Pair event subscriptions with removal on teardown. |
 
+## Classic controls from 1.0.138
+
+- Home uses the host’s `SystemDto.ReturnUrl` or the explicit `layout.Navbar.ReturnUrl` override. Leave both empty to hide it. The navbar handles navigation.
+- Classic sends `SetSpinSpeed(int level)` to components on the layout GameObject at startup and on selection. A controller can also read `layout.SpinSpeed`. Levels 0, 1 and 2 mean Normal, Turbo and Super Turbo. The layout only stores and reports the selection. Each game defines the behaviour of its levels. Keep server timeouts, results, stake and round submission unchanged.
+- Classic’s Hotkeys dialog has a separate **Show hotkey markers** preference, off by default. Register game buttons through `layout.AddHotkey` or pair `layout.AddHotkeyMark` with an existing binding. These follow the same preference as the built-in controls.
+
 ## One paid round
 
 1. Validate readiness, stake, currency and the absence of an outstanding request. Both Play and Auto raise `OnPlay`. Use the game's actual bet ID, payload and server contract. The layout never sends the bet for you.
