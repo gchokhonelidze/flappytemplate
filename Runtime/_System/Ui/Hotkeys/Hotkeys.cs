@@ -52,6 +52,26 @@ namespace FlappyTemplate
         private static readonly List<Hotkey> pumping = new List<Hotkey>();
 
         private static HotkeyDriver driver;
+        private static int gameplayBlocks;
+        private static readonly HashSet<KeyCode> waitForRelease = new HashSet<KeyCode>();
+
+        // A modal may outlive an entire press, or close while a key is still held.
+        // Don't turn that release or a held Space into a gameplay action.
+        internal static void BlockGameplay(bool block)
+        {
+            if (block)
+            {
+                if (++gameplayBlocks != 1) return;
+                foreach (var key in bound) key.IsDown = false;
+                Changed();
+            }
+            else if (gameplayBlocks > 0 && --gameplayBlocks == 0)
+            {
+                var read = Reader ?? HotkeyInput.Read;
+                foreach (var key in bound)
+                    if (read(key.Key)) waitForRelease.Add(key.Key);
+            }
+        }
 
         // The events object the settings listener is on, rather than a bool: a scene reload makes a new
         // StateManager with a new MainEvents, and a flag would leave this listening to the old one.
@@ -284,6 +304,8 @@ namespace FlappyTemplate
             bound.Clear();
             byKey.Clear();
             pumping.Clear();
+            gameplayBlocks = 0;
+            waitForRelease.Clear();
 
             driver = null;
             watched = null;
@@ -343,7 +365,7 @@ namespace FlappyTemplate
 
         private static void Poll()
         {
-            if (bound.Count == 0)
+            if (bound.Count == 0 || gameplayBlocks > 0)
                 return;
 
             // Asked once for the frame rather than once per binding: both are the same answer, and the typing
@@ -365,6 +387,12 @@ namespace FlappyTemplate
                 if (hotkey == null || !hotkey.IsBound)
                     continue;
 
+                if (gameplayBlocks > 0) break;
+                if (waitForRelease.Count > 0 && waitForRelease.Contains(hotkey.Key))
+                {
+                    if (read(hotkey.Key)) continue;
+                    waitForRelease.Remove(hotkey.Key);
+                }
                 bool down = live && hotkey.Enabled && read(hotkey.Key);
 
                 if (down == hotkey.IsDown)

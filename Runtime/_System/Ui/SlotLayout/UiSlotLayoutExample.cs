@@ -27,6 +27,8 @@ namespace FlappyTemplate
         void Start()
         {
             layout = UiSlotLayout.Create(transform, "Slot Layout", skin);
+            // For illustrated rules, import the Native How to Play sample and attach
+            // NativeHowToPlayExample to the layout GameObject. This text is the fallback.
             layout.GameInstructions = "Choose a stake and press Play. This example uses a coin toss.";
             // Read layout.ShowGameHints again in layout.OnGameHintsChanged when the stage has hints.
 

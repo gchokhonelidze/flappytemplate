@@ -253,8 +253,15 @@ namespace FlappyTemplate
         public bool ShowGameHints => classicMenu == null || classicMenu.Hints;
         public event System.Action OnGameHintsChanged;
 
-        /// <summary>Classic playback preference. 0 is Normal, 1 is Turbo, 2 is Super Turbo.</summary>
-        public int SpinSpeed => Skin.Classic && classicMenu != null ? classicMenu.SpinSpeed : 0;
+        /// <summary>Effective Classic speed, including a Play hold. 0 is Normal, 1 is Turbo, 2 is Super Turbo.</summary>
+        public int SpinSpeed => boostHeld ? 2 : Skin.Classic && classicMenu != null ? classicMenu.SpinSpeed : 0;
+
+        private const double HoldSeconds = .5;
+        private double boostAt;
+        private int? playPointer;
+        private Hotkey playSpace;
+        private bool spaceHeld, boostHeld, pointerStopsAuto;
+        private int consumedClickFrame = -1;
 
         // A game controller mounted on this layout can receive the preference without a
         // dependency on the game assembly. The game owns reel timing and the Auto delay.
@@ -262,6 +269,54 @@ namespace FlappyTemplate
 
         /// <summary>Game-specific rules for the Classic local and editor How to play dialog.</summary>
         public string GameInstructions { get; set; }
+
+        private System.Action<SlotHowToPlayContext> howToPlayContent;
+        private bool readingGuide;
+
+        /// <summary>Optional Classic native guide. Set to null to release it and restore the usual viewer.</summary>
+        public System.Action<SlotHowToPlayContext> HowToPlayContent
+        {
+            get => howToPlayContent;
+            set
+            {
+                if (howToPlayContent == value) return;
+                howToPlayContent = value;
+                // A late response to a previous Classic HTML request must not open over the new guide.
+                if (value != null && Application.isPlaying && Skin.Classic)
+                    HowToPlay.CancelClassic();
+                classicMenu?.ReleaseGuide();
+                ConfigureGuide();
+            }
+        }
+
+        /// <summary>Preferred outer width in page pixels. Classic defaults to 408.</summary>
+        public float HowToPlayWidth { get; set; } = 408f;
+        /// <summary>Preferred outer height, or zero to fit the document.</summary>
+        public float HowToPlayHeight { get; set; }
+        /// <summary>Non-scrolling space below the title. Zero hides the fixed header.</summary>
+        public float HowToPlayHeaderHeight { get; set; }
+
+        /// <summary>Re-layout the existing guide. A closed guide is laid out the next time it opens.</summary>
+        public void RefreshHowToPlay() => classicMenu?.RefreshGuide();
+
+        private void ConfigureGuide()
+        {
+            if (navbar == null) return;
+            navbar.NativeHowToPlay = null;
+            if (howToPlayContent != null && Skin.Classic && classicMenu != null && isActiveAndEnabled)
+                navbar.NativeHowToPlay = classicMenu.OpenGuide;
+        }
+
+        internal void ReadGuide(bool open)
+        {
+            if (readingGuide == open) return;
+            readingGuide = open;
+            Hotkeys.BlockGameplay(open);
+            if (open) CancelPlayHold();
+            SyncKeys();
+            if (built && isActiveAndEnabled) Enable();
+        }
+
         internal string CoinCode => currency;
         internal void RefreshHints() => OnGameHintsChanged?.Invoke();
         [System.NonSerialized] private SlotKeyRing menuRing;
@@ -430,7 +485,7 @@ namespace FlappyTemplate
             get => menuOpen;
             set
             {
-                if (value && gameModal) return;
+                if (value && (gameModal || readingGuide)) return;
                 if (value && Skin.Classic && Auto.Running) StopAuto();
                 menuOpen = value;
                 menuRing?.Hide();
@@ -460,7 +515,7 @@ namespace FlappyTemplate
         }
 
         /// <summary>A layout dialog or a game-owned modal is open. The layout's shortcuts wait.</summary>
-        public bool Asking => gameModal || (dialog != null && dialog.IsOpen) || (autoWindow != null && autoWindow.IsOpen) || (betWindow != null && betWindow.IsOpen) || (classicMenu != null && classicMenu.IsOpen);
+        public bool Asking => gameModal || readingGuide || (dialog != null && dialog.IsOpen) || (autoWindow != null && autoWindow.IsOpen) || (betWindow != null && betWindow.IsOpen) || (classicMenu != null && classicMenu.IsOpen);
 
         /// <summary>Reserve input for the game's own dialog between rounds. The game draws it and its backdrop.
         /// On success call EndGameModal on every dismissal path.</summary>
@@ -692,7 +747,7 @@ namespace FlappyTemplate
         /// cannot: there is no auto here, a round is being played, or there is no stake.</summary>
         public bool StartAuto()
         {
-            if (gameModal || !allowAuto || Auto.Running || inRound || !Bet.Ready || Bet.Amount <= 0m || !Application.isPlaying)
+            if (gameModal || readingGuide || !allowAuto || Auto.Running || inRound || !Bet.Ready || Bet.Amount <= 0m || !Application.isPlaying)
                 return false;
 
             // Auto bets the balance: free spins are skipped for it, and are there on the badge when it has stopped.
@@ -1037,7 +1092,9 @@ namespace FlappyTemplate
             if (key == KeyCode.None || button == null)
                 return;
 
-            var binding = Hotkeys.Bind(key, label, button);
+            var binding = key == KeyCode.Space && button == playBlock.Button
+                ? playSpace = Hotkeys.Bind(key, label, SpaceDown, SpaceUp)
+                : Hotkeys.Bind(key, label, button);
             keys.Add(binding);
             MarkButton(button, binding);
         }
@@ -1129,6 +1186,7 @@ namespace FlappyTemplate
         void OnDisable()
         {
             classicMenu?.Close();
+            if (navbar != null) navbar.NativeHowToPlay = null;
             Bet.OnChanged -= HandleBet;
             Translator.OnLocaleChanged -= Relabel;
 
@@ -1351,6 +1409,9 @@ namespace FlappyTemplate
         {
             if (!built || !Application.isPlaying)
                 return;
+
+            if (playPointer.HasValue || spaceHeld)
+                UpdatePlayHold();
 
             if (toOffer && !inRound && !Asking)
                 OfferFreeSpins();
@@ -1835,6 +1896,7 @@ namespace FlappyTemplate
             autoWindow.Popover.Enabled = betWindow.Popover.Enabled = dressed.Classic;
             dialog.Classic = dressed.Classic;
             navbar.BeforeOpen = dressed.Classic ? SlotClassic.Center : null;
+            ConfigureGuide();
 
             betBlock.Paint(dressed);
             winBlock.Paint(dressed);
@@ -1842,6 +1904,8 @@ namespace FlappyTemplate
             freeBadge.Paint(dressed);
             autoBlock.Paint(dressed);
             playBlock.Paint(dressed);
+            if (Application.isPlaying && dressed.Classic)
+                playBlock.Button.GetComponent<SlotClassicButton>().PlayOwner = this;
             balanceBlock.Paint(dressed);
 
             var line = dressed.BottomBar.Ink;
@@ -1955,11 +2019,11 @@ namespace FlappyTemplate
         private void Enable()
         {
             bool auto = Auto.Running;
-            bool open = (!inRound && !auto && !gameModal) || !Application.isPlaying;
+            bool open = (!inRound && !auto && !gameModal && !readingGuide) || !Application.isPlaying;
             bool free = FreeSpins.Playing;
 
             if (Application.isPlaying)
-                menuButton.interactable = !gameModal;
+                menuButton.interactable = !gameModal && !readingGuide;
             // What a free spin is played at is not the player's to change.
             betBlock.Enable(open && !free);
             bool busy = Skin.Classic && inRound && !auto;
@@ -2007,8 +2071,95 @@ namespace FlappyTemplate
             });
         }
 
+        internal void BeginPlayPointer(int id)
+        {
+            if (!isActiveAndEnabled || playPointer.HasValue || spaceHeld || Asking || MenuOpen || (inRound && !Auto.Running))
+                return;
+            playPointer = id;
+            pointerStopsAuto = Auto.Running;
+            boostAt = Time.unscaledTimeAsDouble + HoldSeconds;
+        }
+
+        internal void ExitPlayPointer(int id)
+        {
+            if (playPointer == id) CancelPlayHold();
+        }
+
+        internal void EndPlayPointer(int id)
+        {
+            // The input module decides to send a click before it dispatches pointer-up.
+            // A hold already played its round, even if the game has finished it by now.
+            if (playPointer != id)
+            {
+                consumedClickFrame = Time.frameCount;
+                return;
+            }
+            UpdatePlayHold();
+            if (boostHeld || !playPointer.HasValue)
+                consumedClickFrame = Time.frameCount;
+            CancelPlayHold();
+        }
+
+        private void SpaceDown()
+        {
+            var button = playBlock.Button;
+            if (playPointer.HasValue || !button.isActiveAndEnabled || !button.IsInteractable()) return;
+            if (Skin.Classic && !Auto.Running && !Asking && !MenuOpen && !inRound && Playable)
+            {
+                spaceHeld = true;
+                boostAt = Time.unscaledTimeAsDouble + HoldSeconds;
+            }
+            // Space already plays on key-down. Crossing the threshold only changes speed.
+            button.onClick.Invoke();
+        }
+
+        private void SpaceUp()
+        {
+            if (!spaceHeld) return;
+            // Key-up can be polled before Update on the frame that crosses the threshold.
+            UpdatePlayHold();
+            CancelPlayHold();
+        }
+
+        private void UpdatePlayHold()
+        {
+            if (!Skin.Classic || Asking || MenuOpen || Auto.Running != pointerStopsAuto ||
+                (spaceHeld && (playSpace == null || !playSpace.IsBound || !playSpace.Enabled || !Hotkeys.Enabled)) ||
+                (playPointer.HasValue && !boostHeld && !pointerStopsAuto &&
+                    (inRound || !Playable || !playBlock.Button.IsInteractable())))
+            {
+                CancelPlayHold();
+                return;
+            }
+            if (pointerStopsAuto || boostHeld || Time.unscaledTimeAsDouble < boostAt) return;
+
+            boostHeld = true;
+            if (classicMenu.SpinSpeed != 2) ApplySpinSpeed();
+            if (playPointer.HasValue) playBlock.Button.onClick.Invoke();
+        }
+
+        internal void CancelPlayHold()
+        {
+            playPointer = null;
+            spaceHeld = pointerStopsAuto = false;
+            if (!boostHeld) return;
+            boostHeld = false;
+            if (classicMenu.SpinSpeed != 2) ApplySpinSpeed();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) CancelPlayHold();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) CancelPlayHold();
+        }
+
         private void Press()
         {
+            if (consumedClickFrame == Time.frameCount || !isActiveAndEnabled) return;
             if (Auto.Running)
             {
                 StopAuto();
@@ -2100,6 +2251,8 @@ namespace FlappyTemplate
 
         private void DropKeys()
         {
+            CancelPlayHold();
+            playSpace = null;
             foreach (var key in keys)
                 key?.Dispose();
             keys.Clear();

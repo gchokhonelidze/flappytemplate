@@ -586,7 +586,13 @@ namespace FlappyTemplate
 
         /// <summary>Opens the how-to-play dialog, asking the server for the slides first if it has not sent
         /// them. There is no second press to close it, since the dialog covers the bar until it is closed.</summary>
-        public void ShowHowToPlay() => HowToPlay.Show();
+        public void ShowHowToPlay()
+        {
+            if (NativeHowToPlay != null) NativeHowToPlay();
+            else HowToPlay.Show();
+        }
+
+        internal System.Action NativeHowToPlay { get; set; }
 
         // Set only by the built-in slot page. Standalone navbars retain their own windows.
         internal System.Action<UiWindow> BeforeOpen { get; set; }
@@ -733,7 +739,7 @@ namespace FlappyTemplate
                 return false;
 
             if (slot.Kind == ENavbarButton.HowToPlay)
-                return !HowToPlay.IsKnownEmpty;
+                return NativeHowToPlay != null || !HowToPlay.IsKnownEmpty;
 
             // A list of keys is no use to a finger.
             if (slot.Kind == ENavbarButton.Hotkeys && (withoutHotkeys || !FlappyTemplate.Hotkeys.Shown))

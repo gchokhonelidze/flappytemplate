@@ -12,7 +12,9 @@ taking the whole page with it rather than the iframe the build is drawn in — a
 no such address. **Statistics**, **Fairness**, **Hotkeys** and **Sound** find their windows in the scene, or
 build them, and light up while the one they opened is on screen.
 
-*Describes package 1.0.127. Update this file with the code — and **README.html** beside it, which is the same
+A Classic slot with HowToPlayContent registered routes its navbar to the native guide. Its How to play entry remains available with an empty server list. Other navbars keep the server slide behavior. See [Native How to Play](../SlotLayout/README.md#native-how-to-play).
+
+*Describes package 1.0.140. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the bar and its glyphs drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Navbar**, or Add Component → UI → Ui Navbar. It belongs on an
@@ -35,7 +37,7 @@ and it sizes itself to whatever is showing in it.
 | Fairness | Opens the [fairness window](../Window/), the same way. |
 | Hotkeys | Opens the [hotkeys window](../Hotkeys/): which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it. **Left out on a touch screen**, where there are no keys to press. |
 | Sound | Opens the [sound window](../Window/): a switch and a volume for the effects, and the same pair for the music. It reads the player's own settings, so there is nothing to hand it either. Drawn with a quaver — see [Sound](../../Audio/). |
-| How to play | The **?** at the end of the row. Opens the [how-to-play dialog](../HowToPlay/), which the page draws over the canvas because its slides are html from the backend. **Hides itself once the server has said the game has no slides.** Create Windows off leaves it firing its event and nothing more. |
+| How to play | The **?** at the end of the row. Opens the [how-to-play dialog](../HowToPlay/), which the page draws over the canvas because its slides are html from the backend. **Without a native guide, an empty server list hides this button.** Create Windows off leaves it firing its event and nothing more. |
 | Custom | Nothing of its own: it fires the slot's event and the bar's. For a button of the game's own. |
 
 Each slot in the **Buttons** list carries its kind, a caption, an optional sprite, an **Enabled** tick and a
@@ -252,7 +254,7 @@ Two things follow from that:
 | | |
 | --- | --- |
 | `OnSystem` | The return address arrives with the rest of the system state, after the scene has loaded rather than with it. This is what puts the Home button on screen at all. A bar enabled before there was a `StateManager` to listen to keeps trying each frame until there is one, and reads the address as soon as it does. |
-| `OnHowToPlay` | An empty list is what takes the **?** off the bar. |
+| `OnHowToPlay` | Without a native guide an empty list takes the **?** off the bar. |
 | A window opening or closing | Neither goes through the socket, so the bar listens to the windows it resolved. This is where the active colour comes from. |
 | `Translator.OnLocaleChanged` | The captions are written through `Translator.Label`, and one that is a word in English may be two in German — so a language change is a re-layout, not a repaint. |
 

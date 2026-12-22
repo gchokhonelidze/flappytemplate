@@ -29,14 +29,106 @@ Demo**. It plays with no token and no connection.
 
 Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.138. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.140. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
+
+## Native How to Play
+
+From 1.0.140, a Classic slot can supply an illustrated guide inside the existing How to play dialog. The same code runs in the Editor and WebGL, with or without a host. The game owns the words, locale, artwork, interactive objects and any tabs. The package owns the window, title, close button, backdrop, clipping, scrolling, input and transitions.
+
+**Install the working example** from Package Manager → FlappyBet Template → Samples → Native How to Play. Attach [NativeHowToPlayExample.cs](../../../../Samples~/Native%20How%20to%20Play/NativeHowToPlayExample.cs) to the existing Classic layout with Skin empty. Open Menu → How to play. The diagrams work without assets. Assign a sprite for your own symbols. Tap Details to change the document height and use the tabs to jump between diagrams.
+
+### Public API
+
+```csharp
+// FlappyTemplate.UiSlotLayout
+public Action<SlotHowToPlayContext> HowToPlayContent { get; set; }
+public float HowToPlayWidth { get; set; }         // 408
+public float HowToPlayHeight { get; set; }        // 0 fits the document
+public float HowToPlayHeaderHeight { get; set; }  // 0 hides the row
+public void RefreshHowToPlay()
+
+// FlappyTemplate.SlotHowToPlayContext
+public RectTransform Content { get; }
+public RectTransform FixedHeader { get; }
+public bool IsOpen { get; }
+public float AvailableWidth { get; }
+public float AvailableHeight { get; }
+public float ScrollOffset { get; }
+public float MaxScrollOffset { get; }
+public void SetContentHeight(float value)
+public float OffsetOf(RectTransform target)
+public void ScrollTo(float offset, bool smooth = true)
+public void ScrollTo(RectTransform target, bool smooth = true)
+public event Action LayoutChanged
+public event Action<float> ScrollChanged
+public event Action Opened
+public event Action Closed
+public event Action Disposed
+```
+
+### Integration
+
+Keep one registration on the existing layout. Register in the game controller’s OnEnable or after creating the layout. Set the size preferences before assigning the builder. This minimal component accepts an existing UI prefab designed with a vertical layout and a preferred height.
+
+```csharp
+using FlappyTemplate;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class GameGuide : MonoBehaviour
+{
+    [SerializeField] private UiSlotLayout layout;
+    [SerializeField] private RectTransform guidePrefab;
+
+    private void OnEnable()
+    {
+        layout.HowToPlayWidth = 780;
+        layout.HowToPlayHeight = 600;
+        layout.HowToPlayHeaderHeight = 0;
+        layout.HowToPlayContent = Build;
+    }
+
+    private void Build(SlotHowToPlayContext page)
+    {
+        var view = Instantiate(guidePrefab, page.Content, false);
+        view.anchorMin = view.anchorMax = view.pivot = new Vector2(0, 1);
+        view.anchoredPosition = Vector2.zero;
+        page.LayoutChanged += () =>
+        {
+            view.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, page.AvailableWidth);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(view);
+            float height = LayoutUtility.GetPreferredHeight(view);
+            view.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            page.SetContentHeight(height);
+        };
+    }
+
+    private void OnDisable()
+    {
+        if (layout && layout.HowToPlayContent == Build)
+            layout.HowToPlayContent = null;
+    }
+}
+```
+
+**Priority.** The registered builder wins over HTML and GameInstructions. Opening it sends no slide request. An empty list leaves the Classic entry available and subsequent slide updates leave the native guide alone. With the builder unset, the original WebGL HTML choice and native GameInstructions fallback apply. For the slot path use the menu or call `layout.Navbar.ShowHowToPlay()` after the first layout pass. The static `HowToPlay.Show()` is the standalone HTML viewer.
+
+**Sizing.** Width and height are preferred outer dimensions in page pixels. The window fits the parent and intersects the screen safe area on screen-space canvases. A world-space canvas uses its layout rect. AvailableWidth and AvailableHeight describe the actual scroll clip in local UI units after caption, border, padding and optional header. Classic hides the scrollbar. The fixed row belongs under FixedHeader and uses its actual rect height, which can shrink on short screens. Leave the preference at zero for no row. The two supplied roots belong to the package. Parent your UI beneath them and lay it out from the top. Report the full scrolling height with SetContentHeight, excluding the header. Call it again after asynchronous or interactive size changes.
+
+**Lifecycle.** Build creates elements once on first use. LayoutChanged runs after building, on reopening, on resize and on RefreshHowToPlay. Reposition existing elements there. Request a refresh after changing translations or data. A closed guide refreshes when next opened. ScrollChanged receives the offset after layout and while scrolling. Opened runs once per presentation after the initial layout. Start animations there and stop them on Closed. The package removes the scroll listener and parks the inactive roots between openings. Replacing or clearing the builder or disabling the layout releases those roots and invokes Disposed. Remove external subscriptions and release game-owned resources there. A disabled layout builds again on its next opening.
+
+**Navigation.** Connect a tab with `tab.onClick.AddListener(() => page.ScrollTo(heading))`. Use `page.ScrollTo(0f, false)` for an instant jump. Offsets increase downward in local units from the content top. OffsetOf takes a descendant of Content. To mark the active section, compare its heading offset with ScrollOffset and handle the last section at MaxScrollOffset. All destinations clamp to the document. The native ScrollRect handles wheel and touch inertia. Manual scrolling interrupts smooth navigation. Resizing keeps the old offset as far as the new document permits.
+
+**Input.** The existing window owns focus, Escape and backdrop dismissal. While open, Asking is true, the package suppresses gameplay shortcuts, and TryBeginGameModal refuses another dialog. Keep independent game input behind Asking and MenuOpen. Leave EndGameModal to the owner of a successful TryBeginGameModal call.
 
 ## The arrangements
 
-Classic opens Settings, Statistics, Game history, Fairness, Hotkeys, Sound and How to play. Home appears last when Navbar.CanReturn accepts the host return URL or the game’s Navbar.ReturnUrl override. Settings remembers the accent, spin speed, balance visibility and hint preference locally. The Play rim and Auto arrows stay white. The inner Play symbol and the countdown pill use the accent. Use GameInstructions for the native rules page and refresh game hints from ShowGameHints when OnGameHintsChanged fires. SlotClassicMenu.cs records completed paid spins for this layout and shows the latest 50 in history. Server fairness tools remain accessible from Fairness.
+Classic opens Settings, Statistics, Game history, Fairness, Hotkeys, Sound and How to play. Home appears last when Navbar.CanReturn accepts the host return URL or the game’s Navbar.ReturnUrl override. Settings shows Spin speed first and outlines the selected mode in the current accent. Below Enable hotkeys, press the color circle to open the palette. Choose a swatch to apply it or press Escape to dismiss the palette. Settings remembers the accent, spin speed, balance visibility and hint preference locally. The Play rim and Auto arrows stay white. The inner Play symbol and the countdown pill use the accent. Use HowToPlayContent for illustrated rules or GameInstructions for the text fallback and refresh game hints from ShowGameHints when OnGameHintsChanged fires. SlotClassicMenu.cs records completed paid spins for this layout and shows the latest 50 in history. Server fairness tools remain accessible from Fairness.
 
-SpinSpeed is 0 for Normal, 1 for Turbo and 2 for Super Turbo. Classic calls SetSpinSpeed(int level) on components on the same GameObject at startup and when the selection changes. A controller added later can read layout.SpinSpeed. Each game decides what the levels mean. The controls leave animation timing and AutoOptions.Delay unchanged. A speed change must never place a bet or restart a round.
+SpinSpeed is 0 for Normal, 1 for Turbo and 2 for Super Turbo. Classic calls SetSpinSpeed(int level) on components on the same GameObject at startup and when the selection changes. A controller added later can read layout.SpinSpeed. Each game decides what the levels mean. The controls leave animation timing and AutoOptions.Delay unchanged. The speed callback must never place a bet or restart a round.
+
+Hold Play with a mouse or touch for 0.5 seconds to select Super Turbo temporarily and play once. A quick tap still plays on release. With the Space shortcut enabled, key-down plays once and the same hold threshold switches speed only. Releasing, leaving the button or losing focus restores the saved speed. The Auto stop button never starts a hold.
 
 Classic starts with round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade starts fully transparent and matches the preview’s 64.4% opacity at the bottom. In Linear projects the alpha values account for linear blending. Classic hides the top strip and any old divider saved with the scene. Play shows thin circular arrows at rest. A separate atlas holds menu icons. Amounts and captions use DM Sans ExtraBold with a black outline. Classic buttons scale to 94% in 120 ms while pressed and brighten by 20% on hover over 160 ms. There is no ripple. During a manual round Play shows a stationary outlined triangle. During autoplay it shows a centered outlined square. For a finite run, a pill under the Auto arrows replaces the Auto label and shows the spins still queued, excluding the current spin. The pill uses the Play fill and the selected accent for its border and digits. Unlimited runs keep the Auto label. The win display counts up over 420 ms. Menu and popovers rise 12 page pixels and fade in over 130 ms. Centered dialogs take 180 ms. Selection and keyboard focus stay visible. Hotkeys can display small key markers on bound controls. Markers start hidden. The menu and popovers use DM Sans SemiBold. Both fonts ship in the package under the SIL Open Font License. The stage fills the space above the controls. Balance, Win and Bet have reserved columns sized to the viewport. On upright phones and narrow, nearly square screens they share a row above the controls. Classic also uses Stack below 520 page pixels wide when the width is less than 1.4 times the height. TextMeshPro fits each amount within its column so a changing digit count never moves the buttons or popover anchors.
 

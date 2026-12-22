@@ -21,7 +21,17 @@ This repository is the Unity package `com.biznetx.flappytemplate`. In a consumin
 
 - Home uses the host’s `SystemDto.ReturnUrl` or the explicit `layout.Navbar.ReturnUrl` override. Leave both empty to hide it. The navbar handles navigation.
 - Classic sends `SetSpinSpeed(int level)` to components on the layout GameObject at startup and on selection. A controller can also read `layout.SpinSpeed`. Levels 0, 1 and 2 mean Normal, Turbo and Super Turbo. The layout only stores and reports the selection. Each game defines the behaviour of its levels. Keep server timeouts, results, stake and round submission unchanged.
+- From 1.0.139, `SpinSpeed` reports the effective level. A 0.5-second hold on Play or its Space shortcut temporarily selects Super Turbo. Release restores the saved preference. Handle both changes during a round and never submit through `SetSpinSpeed`. Use the existing `OnPlay` listener for the one spin.
 - Classic’s Hotkeys dialog has a separate **Show hotkey markers** preference, off by default. Register game buttons through `layout.AddHotkey` or pair `layout.AddHotkeyMark` with an existing binding. These follow the same preference as the built-in controls.
+
+## Native How to Play from 1.0.140
+
+Read [the exact API and lifecycle](Runtime/_System/Ui/SlotLayout/README.md#native-how-to-play) and [the complete example](Samples~/Native%20How%20to%20Play/NativeHowToPlayExample.cs). Use the existing Classic layout and set `layout.HowToPlayContent` to a method accepting `SlotHowToPlayContext`. The menu prioritizes it in hosted WebGL and practice, including when the server has no slides. The static viewer is a separate HTML path. Leave the builder null to keep the existing fallback.
+
+- Set `HowToPlayWidth`, `HowToPlayHeight` and `HowToPlayHeaderHeight` in page pixels. Defaults are 408, fit to content and zero. Use `page.AvailableWidth` and `page.AvailableHeight` for the measured viewport.
+- Create game-owned UI below `page.Content` and optional tabs below `page.FixedHeader` once. In `LayoutChanged`, reflow the same objects and call `SetContentHeight` with the full scrolling height. Use `ScrollTo`, `OffsetOf` and `ScrollChanged` for navigation. Call `layout.RefreshHowToPlay()` after content or language changes.
+- Pair `Opened` and `Closed` for playback. Release external subscriptions in `Disposed`. Clear the builder on teardown only if it is still yours. The layout handles input locking. No game modal reservation, second window, server slide request or extra bet listener is needed.
+- Keep game rules, translations, payout calculations, prefabs, art and animation code in the game. Verify resizing, tab jumps, wheel, touch, Escape, repeated openings, late server events and teardown in a test session.
 
 ## One paid round
 

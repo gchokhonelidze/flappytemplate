@@ -30,7 +30,9 @@ hairline round it, white text, quiet captions, faint white washes for cards and 
 A window made before that was the look keeps the look it was made with until it is
 [restyled](#restyling-a-window-that-already-exists).
 
-*Describes package 1.0.130. Update this file with the code — and **README.html** beside it, which is the same
+Classic native How to Play uses the existing window stack. Escape dismisses the guide only while it is the front window. The header row sits in Viewport and reserves space above ClipArea. See [Native How to Play](../SlotLayout/README.md#native-how-to-play).
+
+*Describes package 1.0.140. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the windows drawn rather than described.*
 
 **GameObject → UI (Canvas) → FlappyBet → Window**, and **Statistics Window**, **Bet Info Window**, **Game

@@ -12,7 +12,9 @@ That is the whole of it. There is no manager to put in the scene, no asset to au
 the window** — the [hotkeys window](../Window/) reads this registry, so a key bound anywhere in the game
 appears in its list, named, with its cap lit on the drawn keyboard. Bind and the feature is finished.
 
-*Describes package 1.0.115. Update this file with the code — and **README.html** beside it, which is the same
+An open Classic native guide pauses registered gameplay hotkeys without changing the player’s keyboard setting. Keys held through dismissal must be released before they fire again. See [Native How to Play](../SlotLayout/README.md#native-how-to-play).
+
+*Describes package 1.0.140. Update this file with the code — and **README.html** beside it, which is the same
 content laid out for a browser, with the keyboard and the caps drawn rather than described.*
 
 The one thing worth knowing before anything else: **hotkeys are off until the player switches them on.** The

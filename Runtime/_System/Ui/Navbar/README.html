@@ -263,7 +263,8 @@
   be told: Home leaves for the address the server sent, taking the whole page with it rather than the iframe
   the build is drawn in, and hides itself while there is no such address; Statistics, Fairness, Hotkeys and Sound
   find their windows in the scene, or build them, and light up while the one they opened is on screen.</p>
-  <p class="stamp">Describes package 1.0.127. Update this file with the code — and README.md beside it.</p>
+  <p class="stamp">Describes package 1.0.140. Update this file with the code — and README.md beside it.</p>
+<p>A Classic slot with HowToPlayContent registered routes its navbar to the native guide. Its How to play entry remains available with an empty server list. Other navbars keep the server slide behavior. See <a href="../SlotLayout/README.html#native-how-to-play">Native How to Play</a>.</p>
   <p><strong>GameObject → UI (Canvas) → FlappyBet → Navbar</strong>, or Add Component → UI → Ui Navbar.</p>
 </header>
 
@@ -307,7 +308,7 @@ corner, and it sizes itself to whatever is showing in it.</p>
     <tr><td>Fairness</td><td>Opens the fairness window, the same way.</td></tr>
     <tr><td>Hotkeys</td><td>Opens the hotkeys window: which keys are bound to what, and the switch that turns them on. It reads the hotkey registry, so there is nothing to hand it. <strong>Left out on a touch screen</strong>, where there are no keys to press.</td></tr>
     <tr><td>Sound</td><td>Opens the <a href="../Window/README.html">sound window</a>: a switch and a volume for the effects, and the same pair for the music. It reads the player's own settings, so there is nothing to hand it either.</td></tr>
-    <tr><td>How to play</td><td>The <strong>?</strong> at the end of the row. Opens the <a href="../HowToPlay/README.html">how-to-play dialog</a>, which the page draws over the canvas because its slides are html from the backend. <strong>Hides itself once the server has said the game has no slides.</strong> Create Windows off leaves it firing its event and nothing more.</td></tr>
+    <tr><td>How to play</td><td>The <strong>?</strong> at the end of the row. Opens the <a href="../HowToPlay/README.html">how-to-play dialog</a>, which the page draws over the canvas because its slides are html from the backend. <strong>Without a native guide, an empty server list hides this button.</strong> Create Windows off leaves it firing its event and nothing more.</td></tr>
     <tr><td>Custom</td><td>Nothing of its own: it fires the slot's event and the bar's. For a button of the game's own.</td></tr>
   </tbody>
 </table>
@@ -620,7 +621,7 @@ button named one thing and a dialog named another read as two features.</p>
     <tr><td><code>Press(kind)</code></td><td>Does whatever the kind says, and fires the events. For driving the bar from a key.</td></tr>
     <tr><td><code>GoHome()</code></td><td>Leaves for the return address. False means there was nowhere to go.</td></tr>
     <tr><td><code>ShowStatistics()</code><br><code>ShowFairness()</code><br><code>ShowHotkeys()</code><br><code>ShowSound()</code></td><td>Open the window, or close it again.</td></tr>
-    <tr><td><code>ShowHowToPlay()</code></td><td>Opens the how-to-play dialog, asking the server for the slides first if it has not sent them.</td></tr>
+    <tr><td><code>ShowHowToPlay()</code></td><td>Opens the registered Classic native guide or requests the server slides when needed.</td></tr>
     <tr><td><code>Statistics</code><br><code>Fairness</code><br><code>Hotkeys</code><br><code>Sound</code></td><td>The windows themselves — found or built on the first read.</td></tr>
     <tr><td><code>Destination</code><br><code>CanReturn</code></td><td>Where Home would go, and whether it would go anywhere.</td></tr>
     <tr><td><code>DockHost()</code></td><td>The rect the dock corner is measured on: the parent, or the nearest sized thing above it.</td></tr>

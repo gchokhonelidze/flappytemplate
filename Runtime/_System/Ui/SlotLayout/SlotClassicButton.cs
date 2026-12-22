@@ -14,6 +14,8 @@ namespace FlappyTemplate
     {
         internal const float PressShrink = .06f;
 
+        internal UiSlotLayout PlayOwner { get; set; }
+
         private Button button;
         private RectTransform rect;
         private Selectable.Transition transition;
@@ -51,6 +53,7 @@ namespace FlappyTemplate
 
         public void OnPointerExit(PointerEventData e)
         {
+            if (PlayOwner != null) PlayOwner.ExitPlayPointer(e.pointerId);
             inside = false;
             Animate();
         }
@@ -59,6 +62,7 @@ namespace FlappyTemplate
         {
             if (e.button != PointerEventData.InputButton.Left || !button.IsInteractable())
                 return;
+            if (PlayOwner != null) PlayOwner.BeginPlayPointer(e.pointerId);
             inside = down = true;
             Animate();
         }
@@ -67,6 +71,7 @@ namespace FlappyTemplate
         {
             if (e.button != PointerEventData.InputButton.Left)
                 return;
+            if (PlayOwner != null) PlayOwner.EndPlayPointer(e.pointerId);
             down = false;
             Animate();
         }
@@ -164,6 +169,7 @@ namespace FlappyTemplate
 
         private void OnDisable()
         {
+            if (PlayOwner != null) PlayOwner.CancelPlayHold();
             if (motion != null) StopCoroutine(motion);
             motion = null;
             inside = down = false;

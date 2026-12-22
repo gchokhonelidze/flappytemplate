@@ -897,6 +897,8 @@ namespace FlappyTemplate
         /// <summary>True from the moment Open is called to the moment the closing animation has finished.</summary>
         public bool IsOpen { get; private set; }
 
+        internal bool IsFront => stack.Count > 0 && stack[stack.Count - 1] == this;
+
         /// <summary>Whether the parts exist yet. False on a window built by the builder and not yet woken.</summary>
         public bool IsBuilt => built;
 

@@ -70,6 +70,12 @@ namespace FlappyTemplate
 
         private static string? classicAccent;
 
+        internal static void CancelClassic()
+        {
+            if (classicAccent != null && (openOnAnswer || IsOpen))
+                Close();
+        }
+
         private static void ShowWithAccent(string? accent)
         {
             classicAccent = accent;

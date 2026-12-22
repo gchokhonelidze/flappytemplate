@@ -154,7 +154,8 @@
 </header>
 
 <p>The game's how-to-play slides, shown as a dialog over the game. The slides are written in the admin panel, per game and per language, and their long form can be html. A canvas cannot lay out html, so C# holds the data and <strong>the page draws the dialog</strong>, through a JS bridge.</p>
-<p class="stamp">Describes package 1.0.132. Update this file with the code — and README.md beside it.</p>
+<p class="stamp">Describes package 1.0.140. Update this file with the code — and README.md beside it.</p>
+<p>For a native Classic guide register UiSlotLayout.HowToPlayContent. It takes priority over slides and GameInstructions in practice and hosted games, including WebGL. The standalone viewer described below still handles HTML. See <a href="../SlotLayout/README.html#native-how-to-play">Native How to Play</a>.</p>
 <p>The navbar's <strong>?</strong> button opens it, with nothing else to wire up. From code it is one line:</p>
 <p>The Classic slot menu applies the selected accent to the WebGL slide viewer and hides its scrollbar. The editor and local practice can show game-supplied text from UiSlotLayout.GameInstructions.</p>
 <pre><code>HowToPlay.Show();</code></pre>

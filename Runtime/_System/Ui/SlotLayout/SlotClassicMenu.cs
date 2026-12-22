@@ -25,7 +25,9 @@ namespace FlappyTemplate
         private bool winsOnly;
         private RoundedBox panel;
         private UiWindow modal;
+        private SlotHowToPlayContext guide;
         private RectTransform body;
+        private GameObject palette;
         private float width, unit, screenHeight, screenWidth;
         private int page;
         private bool wide;
@@ -112,7 +114,9 @@ namespace FlappyTemplate
             float left = Mathf.Clamp(center - w * unit / 2f, 10f * unit, size.x - (w + 10f) * unit);
             UiSlotParts.Place(zone, left, 0f, w * unit, top);
             SlotClassic.Pointer(zone, center - left - w * unit / 2f, unit);
-            if (IsOpen && !Mathf.Approximately(modal.Rect.rect.width, Mathf.Min(408f,screenWidth - 24f)))
+            if (guide != null && guide.IsOpen)
+                guide.Resize(unit);
+            else if (IsOpen && !Mathf.Approximately(modal.Rect.rect.width, Mathf.Min(408f,screenWidth - 24f)))
                 Render();
             else if (IsOpen)
             {
@@ -192,19 +196,72 @@ namespace FlappyTemplate
             if (owner.MenuOpen && owner.Skin.Classic && menuDestination != owner.Navbar.Destination)
                 Show(true, true);
             if (!IsOpen) return;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) modal.Close();
+            if (guide != null && guide.IsOpen)
+            {
+                guide.Update(unit);
+                if (!modal.IsFront) return;
+            }
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (palette != null && palette.activeSelf) palette.SetActive(false);
+                else modal.Close();
+            }
         }
 
         public void Close()
         {
             if (IsOpen) modal.CloseInstant();
+            ReleaseGuide();
             Flush();
+        }
+
+        internal void OpenGuide()
+        {
+            if (!owner.isActiveAndEnabled || owner.Asking || unit <= 0f) return;
+            owner.MenuOpen = false;
+            owner.StopAuto();
+            Open(7);
+        }
+
+        internal void RefreshGuide() => guide?.Resize(unit, refresh: true);
+
+        private void HideGuide()
+        {
+            if (guide == null || !guide.IsOpen) return;
+            try
+            {
+                var events = EventSystem.current;
+                if (events != null && events.currentSelectedGameObject != null &&
+                    events.currentSelectedGameObject.transform.IsChildOf(modal.transform))
+                    events.SetSelectedGameObject(null);
+                guide.Hide();
+            }
+            finally { owner.ReadGuide(false); }
+        }
+
+        internal void ReleaseGuide()
+        {
+            var old = guide;
+            if (old == null) return;
+            try
+            {
+                if (old.IsOpen && modal != null) modal.CloseInstant();
+                HideGuide();
+            }
+            finally
+            {
+                guide = null;
+                old.Release();
+            }
         }
 
         private void Open(int view)
         {
+            if (guide != null && guide.IsOpen) return;
+            bool native = view == 7 && owner.HowToPlayContent != null;
+            if (native && (owner.Asking || !owner.isActiveAndEnabled)) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            if (view == 7 && !HowToPlay.IsKnownEmpty && (string.IsNullOrEmpty(owner.GameInstructions) || StateManager.Inst?.MainState?.SystemState?.GameId != null))
+            if (!native && view == 7 && !HowToPlay.IsKnownEmpty && (string.IsNullOrEmpty(owner.GameInstructions) || StateManager.Inst?.MainState?.SystemState?.GameId != null))
             {
                 HowToPlay.ShowClassic(Ink);
                 return;
@@ -215,10 +272,26 @@ namespace FlappyTemplate
                 modal = UiWindowBuilder.Create(owner.transform, "Classic Dialog").Size(408f, 300f)
                     .Backdrop(new Color32(8,9,15,145)).Done();
                 modal.OnClosed.AddListener(Flush);
+                modal.OnClosed.AddListener(HideGuide);
             }
             page = view;
             winsOnly = false;
             Render();
+            if (native)
+            {
+                guide ??= new SlotHowToPlayContext(owner, modal);
+                owner.ReadGuide(true);
+                try
+                {
+                    guide.Show(unit);
+                }
+                catch (Exception error)
+                {
+                    Debug.LogException(error, owner);
+                    ReleaseGuide();
+                }
+                return;
+            }
             modal.ScrollToTop();
             modal.Open();
         }
@@ -244,10 +317,13 @@ namespace FlappyTemplate
             UiWindowParts.Stretch(modal.TitleText.rectTransform, pad, 0f, pad + 42f, 0f);
             modal.CloseBox.rectTransform.anchoredPosition = new Vector2(-pad, -21f);
             width = w - pad * 2f;
-            body = UiWindowParts.Rect(modal.Content, "Page");
+            palette = null;
+            body = null;
             string[] titles = { "", "Settings", "statistics.title", "game_history.title", "fairness.title",
                 "hotkeys.title", "sound.title", "how_to_play.title" };
             modal.Title = Translator.Label(titles[page]);
+            if (page == 7 && owner.HowToPlayContent != null) return;
+            body = UiWindowParts.Rect(modal.Content, "Page");
             float h = page switch
             {
                 1 => Settings(), 2 => Statistics(), 3 => History(), 4 => Fairness(),
@@ -269,28 +345,8 @@ namespace FlappyTemplate
 
         private float Settings()
         {
-            Text(body, "Accent", "Accent color", 0, 4, width * .6f, 20, 15, Paper);
-            Text(body, "Color", Names[accent], width * .6f, 4, width * .4f, 20, 14, Ink, TextAlignmentOptions.Right, true);
-            var tray = Box(body, "Palette", Dark, 0, 36, width, 113);
-            float dx = (width - 8) / 6f;
-            for (int i = 0; i < Colors.Length; i++)
-            {
-                int index = i;
-                var key = Key(tray.transform, Names[i], 4 + dx * (i % 6), 10 + 49 * (i / 6), dx, 44, Color.clear, () =>
-                {
-                    accent = index;
-                    PlayerPrefs.SetInt(Pref + "Color", index);
-                    UiSlotSkin.SetAccent(Swatch(index));
-                    Render();
-                });
-                Box(key.transform, "Dot", Swatch(i), dx / 2 - 15, 7, 30, 30, 15);
-                if (i != accent) continue;
-                var rim = Box(key.transform, "Rim", Color.clear, dx / 2 - 20, 2, 40, 40, 20);
-                rim.SetBorderColor(Ink);
-                rim.SetBorderSize(2f);
-                Symbol(key.transform, "Check", 9, Dark, dx / 2 - 11, 11, 22);
-            }
-            var speeds = Box(body, "Spin Speed", Dark, 0, 161, width, 46);
+            Text(body, "Speed Title", "slot.spin_speed", 0, 4, width, 20, 15, Paper);
+            var speeds = Box(body, "Spin Speed", Dark, 0, 36, width, 46);
             string[] labels = { "slot.normal", "slot.turbo", "slot.super_turbo" };
             float segment = (width - 8f) / labels.Length;
             for (int i = 0; i < labels.Length; i++)
@@ -306,23 +362,77 @@ namespace FlappyTemplate
                         owner.ApplySpinSpeed();
                         Render();
                     });
+                if (selected)
+                {
+                    var border = button.GetComponent<RoundedBox>();
+                    border.SetBorderColor(Ink);
+                    border.SetBorderSize(1.5f);
+                }
                 Text(button.transform, "Label", labels[level], 4, 0, segment - 8, 38, 14,
                     selected ? Ink : Muted, TextAlignmentOptions.Center, selected);
             }
-            Toggle("Balance", "Show balance", 219, BalanceVisible, value =>
+            Toggle("Balance", "Show balance", 94, BalanceVisible, value =>
             {
                 BalanceVisible = value;
                 PlayerPrefs.SetInt(Pref + "Balance", value ? 1 : 0);
                 owner.ShowBalance();
             });
-            Toggle("Hints", "Show game hints", 269, Hints, value =>
+            Toggle("Hints", "Show game hints", 144, Hints, value =>
             {
                 Hints = value;
                 PlayerPrefs.SetInt(Pref + "Hints", value ? 1 : 0);
                 owner.RefreshHints();
             });
-            Toggle("Keys", "Enable hotkeys", 319, Hotkeys.Enabled, value => Hotkeys.Enabled = value);
-            return 369;
+            Toggle("Keys", "Enable hotkeys", 194, Hotkeys.Enabled, value => Hotkeys.Enabled = value);
+            Text(body, "Accent", "slot.accent", 0, 244, width - 48, 50, 15, Paper);
+            var color = Key(body, "Accent Color", width - 44, 247, 44, 44, Color.clear, ShowPalette);
+            Box(color.transform, "Dot", Ink, 7, 7, 30, 30, 15);
+            return 294;
+        }
+
+        private void ShowPalette()
+        {
+            if (modal.IsScrolling)
+            {
+                modal.Scroller.StopMovement();
+                modal.Scroller.verticalNormalizedPosition = 0f;
+            }
+            if (palette != null)
+            {
+                palette.SetActive(true);
+                return;
+            }
+
+            // Keep the palette above its swatch without resizing or scrolling the dialog.
+            var layer = UiWindowParts.Rect(body, "Color Picker");
+            UiWindowParts.Stretch(layer, 0, 0, 0, 0);
+            palette = layer.gameObject;
+            var dismiss = Button(layer, "Dismiss");
+            UiWindowParts.Stretch((RectTransform)dismiss.transform, 0, 0, 0, 0);
+            Pill(dismiss.GetComponent<RoundedBox>(), new Color(0, 0, 0, .12f), 12);
+            On(dismiss, () => layer.gameObject.SetActive(false));
+
+            var tray = Box(layer, "Palette", Dark, 0, 92, width, 146);
+            tray.raycastTarget = true;
+            SlotClassicShadow.Set(tray, true);
+            float dx = (width - 8) / 6f;
+            for (int i = 0; i < Colors.Length; i++)
+            {
+                int index = i;
+                var key = Key(tray.transform, Names[i], 4 + dx * (i % 6), 21 + 60 * (i / 6), dx, 44, Color.clear, () =>
+                {
+                    accent = index;
+                    PlayerPrefs.SetInt(Pref + "Color", index);
+                    UiSlotSkin.SetAccent(Swatch(index));
+                    Render();
+                });
+                Box(key.transform, "Dot", Swatch(i), dx / 2 - 15, 7, 30, 30, 15);
+                if (i != accent) continue;
+                var rim = Box(key.transform, "Rim", Color.clear, dx / 2 - 20, 2, 40, 40, 20);
+                rim.SetBorderColor(Ink);
+                rim.SetBorderSize(2f);
+                Symbol(key.transform, "Check", 9, Dark, dx / 2 - 11, 11, 22);
+            }
         }
 
         private void Fact(int i, string label, string value, float y)

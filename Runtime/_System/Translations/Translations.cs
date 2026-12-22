@@ -795,6 +795,14 @@ namespace FlappyTemplate
                 fil_PH: "Mga setting", ur_PK: "ترتیبات", fa_IR: "تنظیمات", ms_MY: "Tetapan",
                 ka_GE: "პარამეტრები", hy_AM: "Կարգավորումներ");
 
+            Row("slot.spin_speed",
+                en_US: "Spin speed", ru_RU: "Скорость вращения", fr_FR: "Vitesse de rotation", bn_BD: "স্পিনের গতি",
+                de_DE: "Drehgeschwindigkeit", es_ES: "Velocidad de giro", id_ID: "Kecepatan putaran", pt_PT: "Velocidade de rotação",
+                tr_TR: "Dönüş hızı", vi_VN: "Tốc độ quay", ar_AE: "سرعة الدوران", hi_IN: "स्पिन की गति",
+                th_TH: "ความเร็วในการหมุน", ja_JP: "スピン速度", ko_KR: "회전 속도", zh_CN: "旋转速度",
+                fil_PH: "Bilis ng ikot", ur_PK: "اسپن کی رفتار", fa_IR: "سرعت چرخش", ms_MY: "Kelajuan putaran",
+                ka_GE: "ტრიალის სიჩქარე", hy_AM: "Պտույտի արագություն");
+
             Row("slot.normal",
                 en_US: "Normal", ru_RU: "Обычный", fr_FR: "Normal", bn_BD: "স্বাভাবিক",
                 de_DE: "Normal", es_ES: "Normal", id_ID: "Normal", pt_PT: "Normal",
