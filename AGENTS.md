@@ -21,7 +21,7 @@ This repository is the Unity package `com.biznetx.flappytemplate`. In a consumin
 
 - Home uses the host’s `SystemDto.ReturnUrl` or the explicit `layout.Navbar.ReturnUrl` override. Leave both empty to hide it. The navbar handles navigation.
 - Classic sends `SetSpinSpeed(int level)` to components on the layout GameObject at startup and on selection. A controller can also read `layout.SpinSpeed`. Levels 0, 1 and 2 mean Normal, Turbo and Super Turbo. The layout only stores and reports the selection. Each game defines the behaviour of its levels. Keep server timeouts, results, stake and round submission unchanged.
-- From 1.0.139, `SpinSpeed` reports the effective level. A 0.5-second hold on Play or its Space shortcut temporarily selects Super Turbo. Release restores the saved preference. Handle both changes during a round and never submit through `SetSpinSpeed`. Use the existing `OnPlay` listener for the one spin.
+- From 1.0.139, `SpinSpeed` reports the effective level. A 0.5-second hold on Play or its Space shortcut temporarily selects Super Turbo. Release restores the saved preference. Handle both changes during a round and never submit through `SetSpinSpeed`. From 1.0.141 a continued hold repeats at the same stake after each `EndRound`. Use the existing `OnPlay` or `OnFreeSpin` listener once per round. Keep the round open through all features. A game must never add its own hold timer or resubmit on release. Call `CancelRound()` for a confirmed rejection.
 - Classic’s Hotkeys dialog has a separate **Show hotkey markers** preference, off by default. Register game buttons through `layout.AddHotkey` or pair `layout.AddHotkeyMark` with an existing binding. These follow the same preference as the built-in controls.
 
 ## Native How to Play from 1.0.140

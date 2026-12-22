@@ -29,7 +29,7 @@ Demo**. It plays with no token and no connection.
 
 Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.140. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.141. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
 
 ## Native How to Play
@@ -128,7 +128,9 @@ Classic opens Settings, Statistics, Game history, Fairness, Hotkeys, Sound and H
 
 SpinSpeed is 0 for Normal, 1 for Turbo and 2 for Super Turbo. Classic calls SetSpinSpeed(int level) on components on the same GameObject at startup and when the selection changes. A controller added later can read layout.SpinSpeed. Each game decides what the levels mean. The controls leave animation timing and AutoOptions.Delay unchanged. The speed callback must never place a bet or restart a round.
 
-Hold Play with a mouse or touch for 0.5 seconds to select Super Turbo temporarily and play once. A quick tap still plays on release. With the Space shortcut enabled, key-down plays once and the same hold threshold switches speed only. Releasing, leaving the button or losing focus restores the saved speed. The Auto stop button never starts a hold.
+Hold Play with a mouse or touch for 0.5 seconds to start a spin in temporary Super Turbo. Space, when enabled, starts a spin on key-down and enters Super Turbo after the same hold. Quick presses play once. While held, each settled round can start another at the same stake. Release or move off Play to stop further bets and restore the saved speed. The current round finishes normally. Auto keeps its own options and its stop button never starts a hold.
+
+The game handles one OnPlay or OnFreeSpin per round. The layout waits for BeginRound and EndRound before repeating. Call EndRound only after all cascades and features finish. A rejected request must call CancelRound. Missing acknowledgement never triggers a retry. Losing focus, opening a dialog, changing stake or currency, insufficient known funds, and errors stop repetition. A free-spin hold cannot start paid play.
 
 Classic starts with round keys and a Silver accent (#E1E4EB) over a transparent black fade. The fade starts fully transparent and matches the preview’s 64.4% opacity at the bottom. In Linear projects the alpha values account for linear blending. Classic hides the top strip and any old divider saved with the scene. Play shows thin circular arrows at rest. A separate atlas holds menu icons. Amounts and captions use DM Sans ExtraBold with a black outline. Classic buttons scale to 94% in 120 ms while pressed and brighten by 20% on hover over 160 ms. There is no ripple. During a manual round Play shows a stationary outlined triangle. During autoplay it shows a centered outlined square. For a finite run, a pill under the Auto arrows replaces the Auto label and shows the spins still queued, excluding the current spin. The pill uses the Play fill and the selected accent for its border and digits. Unlimited runs keep the Auto label. The win display counts up over 420 ms. Menu and popovers rise 12 page pixels and fade in over 130 ms. Centered dialogs take 180 ms. Selection and keyboard focus stay visible. Hotkeys can display small key markers on bound controls. Markers start hidden. The menu and popovers use DM Sans SemiBold. Both fonts ship in the package under the SIL Open Font License. The stage fills the space above the controls. Balance, Win and Bet have reserved columns sized to the viewport. On upright phones and narrow, nearly square screens they share a row above the controls. Classic also uses Stack below 520 page pixels wide when the width is less than 1.4 times the height. TextMeshPro fits each amount within its column so a changing digit count never moves the buttons or popover anchors.
 

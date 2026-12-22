@@ -263,6 +263,14 @@ namespace FlappyTemplate
         private bool spaceHeld, boostHeld, pointerStopsAuto;
         private int consumedClickFrame = -1;
 
+        // A hold only continues a round that this press requested and the game settled.
+        private enum HeldRound { None, Requested, Playing, Settled }
+        private HeldRound heldRound;
+        private int settledFrame;
+        private decimal heldStake;
+        private bool heldFree, waitForSpaceRelease;
+        private string heldGrant;
+
         // A game controller mounted on this layout can receive the preference without a
         // dependency on the game assembly. The game owns reel timing and the Auto delay.
         internal void ApplySpinSpeed() => SendMessage("SetSpinSpeed", SpinSpeed, SendMessageOptions.DontRequireReceiver);
@@ -486,6 +494,7 @@ namespace FlappyTemplate
             set
             {
                 if (value && (gameModal || readingGuide)) return;
+                if (value) CancelPlayHold();
                 if (value && Skin.Classic && Auto.Running) StopAuto();
                 menuOpen = value;
                 menuRing?.Hide();
@@ -525,6 +534,7 @@ namespace FlappyTemplate
                 return false;
 
             gameModal = true;
+            CancelPlayHold();
             StopAuto();
             SyncKeys();
             Enable();
@@ -638,6 +648,10 @@ namespace FlappyTemplate
             freeRound = FreeSpins.Playing;
             autoAsked = false;
             staked = cost;
+            if (heldRound == HeldRound.Requested && heldFree == freeRound && (freeRound || cost == heldStake))
+                heldRound = HeldRound.Playing;
+            else if (spaceHeld || playPointer.HasValue)
+                CancelPlayHold();
             dialog?.Close();
             autoWindow?.Close();
             betWindow?.Close();
@@ -653,6 +667,11 @@ namespace FlappyTemplate
         public void EndRound(decimal win = 0m)
         {
             bool free = freeRound;
+            if (inRound && heldRound == HeldRound.Playing)
+            {
+                heldRound = HeldRound.Settled;
+                settledFrame = Time.frameCount;
+            }
             bool won = Won(win);
             if (Skin.Classic && inRound && !free && classicMenu != null)
                 classicMenu.Record(staked, win);
@@ -674,6 +693,7 @@ namespace FlappyTemplate
         /// when the server answers a bet with an error.</summary>
         public void CancelRound()
         {
+            CancelPlayHold();
             bool free = freeRound;
             Release();
             EndAuto(ESlotAutoStop.Error);
@@ -750,6 +770,7 @@ namespace FlappyTemplate
             if (gameModal || readingGuide || !allowAuto || Auto.Running || inRound || !Bet.Ready || Bet.Amount <= 0m || !Application.isPlaying)
                 return false;
 
+            CancelPlayHold();
             // Auto bets the balance: free spins are skipped for it, and are there on the badge when it has stopped.
             FreeSpins.Playing = false;
 
@@ -1410,9 +1431,6 @@ namespace FlappyTemplate
             if (!built || !Application.isPlaying)
                 return;
 
-            if (playPointer.HasValue || spaceHeld)
-                UpdatePlayHold();
-
             if (toOffer && !inRound && !Asking)
                 OfferFreeSpins();
 
@@ -1478,6 +1496,17 @@ namespace FlappyTemplate
                 Listen(true);
                 if (heard != null)
                     Fill();
+            }
+
+            // Process releases from the EventSystem and the hotkey driver before deciding
+            // whether to request another round. Never re-enter OnPlay inside EndRound.
+            if (waitForSpaceRelease && !(Hotkeys.Reader ?? HotkeyInput.Read)(KeyCode.Space))
+                waitForSpaceRelease = false;
+            if (playPointer.HasValue || spaceHeld)
+            {
+                UpdatePlayHold();
+                if (boostHeld && heldRound == HeldRound.Settled && settledFrame != Time.frameCount)
+                    RepeatHeldPlay();
             }
 
             Arrange();
@@ -2077,7 +2106,15 @@ namespace FlappyTemplate
                 return;
             playPointer = id;
             pointerStopsAuto = Auto.Running;
+            BeginPlayHold();
+        }
+
+        private void BeginPlayHold()
+        {
             boostAt = Time.unscaledTimeAsDouble + HoldSeconds;
+            heldStake = Bet.Total;
+            heldFree = FreeSpins.Playing;
+            heldGrant = heldFree ? FreeSpins.Id : null;
         }
 
         internal void ExitPlayPointer(int id)
@@ -2103,13 +2140,13 @@ namespace FlappyTemplate
         private void SpaceDown()
         {
             var button = playBlock.Button;
-            if (playPointer.HasValue || !button.isActiveAndEnabled || !button.IsInteractable()) return;
+            if (waitForSpaceRelease || playPointer.HasValue || !button.isActiveAndEnabled || !button.IsInteractable()) return;
             if (Skin.Classic && !Auto.Running && !Asking && !MenuOpen && !inRound && Playable)
             {
                 spaceHeld = true;
-                boostAt = Time.unscaledTimeAsDouble + HoldSeconds;
+                BeginPlayHold();
             }
-            // Space already plays on key-down. Crossing the threshold only changes speed.
+            // Space plays immediately. A repeat must wait for both the threshold and settlement.
             button.onClick.Invoke();
         }
 
@@ -2124,6 +2161,8 @@ namespace FlappyTemplate
         private void UpdatePlayHold()
         {
             if (!Skin.Classic || Asking || MenuOpen || Auto.Running != pointerStopsAuto ||
+                (!pointerStopsAuto && (toOffer || heldFree != FreeSpins.Playing ||
+                    (heldFree ? heldGrant != FreeSpins.Id : heldStake != Bet.Total))) ||
                 (spaceHeld && (playSpace == null || !playSpace.IsBound || !playSpace.Enabled || !Hotkeys.Enabled)) ||
                 (playPointer.HasValue && !boostHeld && !pointerStopsAuto &&
                     (inRound || !Playable || !playBlock.Button.IsInteractable())))
@@ -2138,8 +2177,22 @@ namespace FlappyTemplate
             if (playPointer.HasValue) playBlock.Button.onClick.Invoke();
         }
 
+        private void RepeatHeldPlay()
+        {
+            if (!Playable || inRound || !playBlock.Button.isActiveAndEnabled ||
+                (!heldFree && (!Bet.Ready || heldStake <= 0m || KnownBalance < heldStake)))
+            {
+                CancelPlayHold();
+                return;
+            }
+            Press();
+        }
+
         internal void CancelPlayHold()
         {
+            if (spaceHeld) waitForSpaceRelease = true;
+            heldRound = HeldRound.None;
+            heldGrant = null;
             playPointer = null;
             spaceHeld = pointerStopsAuto = false;
             if (!boostHeld) return;
@@ -2168,6 +2221,12 @@ namespace FlappyTemplate
 
             if (inRound || Asking || !Playable)
                 return;
+
+            if (spaceHeld || boostHeld)
+            {
+                if (heldRound == HeldRound.Requested || heldRound == HeldRound.Playing) return;
+                heldRound = HeldRound.Requested;
+            }
 
             if (FreeSpins.Playing)
                 OnFreeSpin.Invoke();
@@ -2394,6 +2453,7 @@ namespace FlappyTemplate
                     return;
                 }
 
+                CancelPlayHold();
                 // Nobody here began it, so it is one from before the page was opened. Its stake is off the balance already.
                 inRound = true;
                 accepted = true;
@@ -2423,6 +2483,7 @@ namespace FlappyTemplate
             // Its limits and its stake were the last coin's as well.
             if (changed)
             {
+                CancelPlayHold();
                 EndAuto(ESlotAutoStop.Asked, false);
                 restoreBet = false;
             }
@@ -2484,6 +2545,7 @@ namespace FlappyTemplate
         // of the round's own that was not allowed, say - and the round goes on.
         private void HandleError(ErrorDto error)
         {
+            CancelPlayHold();
             // Whatever it was, the player is the one to go on after it.
             bool funds = error != null && error.Message == "insufficient_funds";
             EndAuto(funds ? ESlotAutoStop.InsufficientFunds : ESlotAutoStop.Error);
