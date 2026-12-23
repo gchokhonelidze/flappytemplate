@@ -60,7 +60,9 @@ namespace FlappyTemplate
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (e.button != PointerEventData.InputButton.Left || !button.IsInteractable())
+            if (e.button != PointerEventData.InputButton.Left || !button.isActiveAndEnabled)
+                return;
+            if ((PlayOwner != null && PlayOwner.TrySkipSpin()) || !button.IsInteractable())
                 return;
             if (PlayOwner != null) PlayOwner.BeginPlayPointer(e.pointerId);
             inside = down = true;

@@ -137,6 +137,19 @@ namespace FlappyTemplate
         [Tooltip("Play was pressed. Carries the whole stake as a BET sends it.")]
         public UnityEvent<string> OnPlay = new UnityEvent<string>();
 
+        /// <summary>Whether this game opts into immediate Classic Play and tap-to-skip. Off by default.</summary>
+        public bool PlayOnPointerDown { get; private set; }
+
+        /// <summary>Start on pointer-down and send SkipSpin to this GameObject on a fresh press during
+        /// a manual round. Changing the option cancels the hold without interrupting the round.</summary>
+        [UnityEngine.Scripting.Preserve]
+        public void SetPlayOnPointerDown(bool enabled)
+        {
+            if (PlayOnPointerDown == enabled) return;
+            CancelPlayHold();
+            PlayOnPointerDown = enabled;
+        }
+
         [Tooltip("Play was pressed while the player's free spins are being played. The game sends FREESPIN where it would send a BET.")]
         public UnityEvent OnFreeSpin = new UnityEvent();
 
@@ -2131,13 +2144,40 @@ namespace FlappyTemplate
             });
         }
 
+        private bool ImmediatePlay => PlayOnPointerDown && Skin.Classic;
+        private bool PressedPlay => ImmediatePlay && playPointer.HasValue && !pointerStopsAuto;
+
+        // The triangle is deliberately non-interactable. Consume this press even if SkipSpin
+        // settles the round synchronously. Its release has no matching hold and cannot play.
+        internal bool TrySkipSpin()
+        {
+            if (!ImmediatePlay || !inRound || Auto.Running) return false;
+            if (isActiveAndEnabled && !Asking && !MenuOpen && !playPointer.HasValue && !spaceHeld)
+                gameObject.SendMessage("SkipSpin", SendMessageOptions.DontRequireReceiver);
+            return true;
+        }
+
+        private bool AcceptPlayDown()
+        {
+            if (!ImmediatePlay) return true;
+            if (!isActiveAndEnabled || Asking || MenuOpen) return false;
+            if (!Auto.Running && (!Playable || toOffer || (!FreeSpins.Playing &&
+                (!Bet.Ready || Bet.Total <= 0m || KnownBalance < Bet.Total)))) return false;
+
+            // A second tap can start in the same frame as the previous up/click pair.
+            consumedClickFrame = -1;
+            return true;
+        }
+
         internal void BeginPlayPointer(int id)
         {
             if (!isActiveAndEnabled || playPointer.HasValue || spaceHeld || Asking || MenuOpen || (inRound && !Auto.Running))
                 return;
+            if (!AcceptPlayDown()) return;
             playPointer = id;
             pointerStopsAuto = Auto.Running;
             BeginPlayHold();
+            if (PressedPlay) playBlock.Button.onClick.Invoke();
         }
 
         private void BeginPlayHold()
@@ -2156,14 +2196,14 @@ namespace FlappyTemplate
         internal void EndPlayPointer(int id)
         {
             // The input module decides to send a click before it dispatches pointer-up.
-            // A hold already played its round, even if the game has finished it by now.
+            // Holds, immediate presses and skips have already acted, even after settlement.
             if (playPointer != id)
             {
                 consumedClickFrame = Time.frameCount;
                 return;
             }
             UpdatePlayHold();
-            if (boostHeld || !playPointer.HasValue)
+            if (boostHeld || PressedPlay || !playPointer.HasValue)
                 consumedClickFrame = Time.frameCount;
             CancelPlayHold();
         }
@@ -2171,7 +2211,8 @@ namespace FlappyTemplate
         private void SpaceDown()
         {
             var button = playBlock.Button;
-            if (waitForSpaceRelease || playPointer.HasValue || !button.isActiveAndEnabled || !button.IsInteractable()) return;
+            if (waitForSpaceRelease || playPointer.HasValue || !button.isActiveAndEnabled) return;
+            if (TrySkipSpin() || !button.IsInteractable() || !AcceptPlayDown()) return;
             if (Skin.Classic && !Auto.Running && !Asking && !MenuOpen && !inRound && Playable)
             {
                 spaceHeld = true;
@@ -2195,7 +2236,7 @@ namespace FlappyTemplate
                 (!pointerStopsAuto && (toOffer || heldFree != FreeSpins.Playing ||
                     (heldFree ? heldGrant != FreeSpins.Id : heldStake != Bet.Total))) ||
                 (spaceHeld && (playSpace == null || !playSpace.IsBound || !playSpace.Enabled || !Hotkeys.Enabled)) ||
-                (playPointer.HasValue && !boostHeld && !pointerStopsAuto &&
+                (playPointer.HasValue && !PressedPlay && !boostHeld && !pointerStopsAuto &&
                     (inRound || !Playable || !playBlock.Button.IsInteractable())))
             {
                 CancelPlayHold();
@@ -2205,7 +2246,7 @@ namespace FlappyTemplate
 
             boostHeld = true;
             if (classicMenu.SpinSpeed != 2) ApplySpinSpeed();
-            if (playPointer.HasValue) playBlock.Button.onClick.Invoke();
+            if (playPointer.HasValue && !PressedPlay) playBlock.Button.onClick.Invoke();
         }
 
         private void RepeatHeldPlay()
@@ -2253,7 +2294,7 @@ namespace FlappyTemplate
             if (inRound || Asking || !Playable)
                 return;
 
-            if (spaceHeld || boostHeld)
+            if (spaceHeld || boostHeld || PressedPlay)
             {
                 if (heldRound == HeldRound.Requested || heldRound == HeldRound.Playing) return;
                 heldRound = HeldRound.Requested;

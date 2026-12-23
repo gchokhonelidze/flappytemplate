@@ -51,6 +51,9 @@ namespace FlappyTemplate
             }
 
             layout.OnPlay.AddListener(Play);
+            // Optional for Classic. A SkipSpin() receiver on layout.gameObject can fast-forward
+            // the current animation. Keep all round submission in the existing Play listener.
+            // layout.SetPlayOnPointerDown(true);
         }
 
         // Optional. Pass a panel owned by the game, with a raycast-blocking backdrop above the bar.

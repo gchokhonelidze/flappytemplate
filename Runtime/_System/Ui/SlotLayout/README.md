@@ -29,7 +29,7 @@ Demo**. It plays with no token and no connection.
 
 Put the game in `Stage` and the backdrop in `Background`.
 
-*Describes package 1.0.143. Update this file with the code — and **README.html** beside it, which is the same content
+*Describes package 1.0.144. Update this file with the code — and **README.html** beside it, which is the same content
 laid out for a browser, with the arrangements drawn.*
 
 ## Native How to Play
@@ -128,7 +128,11 @@ Classic opens Settings, Statistics, Game history, Fairness, Hotkeys, Sound and H
 
 SpinSpeed is 0 for Normal, 1 for Turbo and 2 for Super Turbo. Classic calls SetSpinSpeed(int level) on components on the same GameObject at startup and when the selection changes. A controller added later can read layout.SpinSpeed. Each game decides what the levels mean. The controls leave animation timing and AutoOptions.Delay unchanged. The speed callback must never place a bet or restart a round.
 
-Hold Play with a mouse or touch for 0.5 seconds to start a spin in temporary Super Turbo. Space, when enabled, starts a spin on key-down and enters Super Turbo after the same hold. Quick presses play once. While held, each settled round can start another at the same stake. Release or move off Play to stop further bets and restore the saved speed. The current round finishes normally. Auto keeps its own options and its stop button never starts a hold.
+By default, a quick mouse or touch tap plays on release. Holding Play for 0.5 seconds starts the first spin in temporary Super Turbo. Space starts on key-down when hotkeys are enabled.
+
+For immediate Classic Play, call layout.SetPlayOnPointerDown(true) once when attaching the game controller. The option defaults to false on each layout. A primary press now starts one spin immediately. A fresh press on the triangle or a fresh Space key-down during a manual spin sends SkipSpin() to components on the layout GameObject. The game may accelerate the current animation. The handler must never place a bet or queue another round. Releasing either press cannot play again, even after settlement. Call layout.SetPlayOnPointerDown(false) to restore the default. Changing the option cancels any hold.
+
+For immediate Play and Space, holding for 0.5 seconds activates temporary Super Turbo without resubmitting the first spin. A continued hold repeats at the same stake only after settlement. Release or drag off Play to stop repetition and restore the saved speed. The current round finishes normally. The Auto square only stops Auto.
 
 The game handles one OnPlay or OnFreeSpin per round. The layout waits for BeginRound and EndRound before repeating. Call EndRound only after all cascades and features finish. A rejected request must call CancelRound. Missing acknowledgement never triggers a retry. Losing focus, opening a dialog, changing stake or currency, insufficient known funds, and errors stop repetition. A free-spin hold cannot start paid play.
 
