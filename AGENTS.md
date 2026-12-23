@@ -51,3 +51,5 @@ The game owns its entry button, offer list, prices, confirmation, network reques
 ## Verify
 
 Use practice data or a test session. Check desktop and portrait, changing digit counts, manual spin, Auto and stop. Check that Space, bet keys and clicks cannot pass through a game modal, dismissal restores controls, and a custom charge records one correct cost and return. After a package change wait for Unity to finish importing assets **and** reloading scripts before testing in Play Mode. Keep credentials, local paths and game assets out of the public package.
+
+For Classic menu changes, test a WebGL player built from a saved scene with the inactive Navigation transform scaled to zero. Open the menu on desktop and in portrait. Check that the rows are visible, Settings opens by pointer or touch, and the menu reopens after dismissal. Checking only `MenuOpen` misses an invisible panel.

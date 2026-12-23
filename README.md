@@ -4,7 +4,7 @@ Every readme in the package, in one place. Each row below opens a component's do
 twin sits beside every one of them in the same folder, with the same content laid out for a browser and the
 component **drawn** rather than described.
 
-*Package 1.0.141. Update this file when a readme is added or removed — and the versions in
+*Package 1.0.142. Update this file when a readme is added or removed — and the versions in
 [Which are current](#which-are-current) when one is brought up to date. **README.html** beside it is the same
 content for reading in a browser.*
 
@@ -56,7 +56,7 @@ The furniture drawn over the game: dialogs, the bar that opens them, the strip o
 
 | | Describes | What it is |
 | --- | --- | --- |
-| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.141 | Leave Skin empty for Classic with DM Sans, a player palette and session history. The menu, balance, win, bet, Auto and Play sit on a dark fade. A pill under Auto shows the remaining spins for finite runs. Games interpret Normal, Turbo and Super Turbo. Hold Play or its Space shortcut for half a second to repeat at the same stake in Super Turbo. Release stops further spins. Hotkeys can show optional key markers. Home appears last when a return address is available. A game can supply native How to Play UI with fixed tabs and scrolling. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
+| **[Slot Layout](Runtime/_System/Ui/SlotLayout/)** | 1.0.142 | Leave Skin empty for Classic with DM Sans, a player palette and session history. The menu, balance, win, bet, Auto and Play sit on a dark fade. A pill under Auto shows the remaining spins for finite runs. Games interpret Normal, Turbo and Super Turbo. Hold Play or its Space shortcut for half a second to repeat at the same stake in Super Turbo. Release stops further spins. Hotkeys can show optional key markers. Home appears last when a return address is available. A game can supply native How to Play UI with fixed tabs and scrolling. On upright phones Play sits in the middle below the amounts. Assigned skins keep their existing layouts. |
 | **[Window](Runtime/_System/Ui/Window/)** | 1.0.140 | A dialog that is one component rather than a prefab: panel, caption, close button, drag, an animated opening, and a body that scrolls when the content outgrows the screen. Born in a flat charcoal with one green accent; Restyle Windows brings one made before that over. The seven windows built on it — Statistics, Bet info, Bet info sheet, Game history, Fairness, Hotkeys and Sound — are documented here too. |
 | **[Ui Navbar](Runtime/_System/Ui/Navbar/)** | 1.0.140 | The row of buttons over the game: home, statistics, fairness, hotkeys, sound, how to play, and whatever the game adds beside them. Home leaves for the address the server sent — taking the whole page, not the iframe — and hides itself while there is none. The rest find their windows, or build them. |
 | **[How to play](Runtime/_System/Ui/HowToPlay/)** | 1.0.140 | Classic supports game-owned native guides. The standalone viewer shows server slides over the canvas, opened from the navbar's **?**. The page draws it through a JS bridge, because the slides are html from the backend, and each slide runs in a sandbox with scripts off. |
@@ -103,7 +103,7 @@ distrust first if something on them does not match the code.
 
 | Describes | Pages |
 | --- | --- |
-| 1.0.141 | Slot Layout |
+| 1.0.142 | Slot Layout |
 | 1.0.140 | Window, Ui Navbar, How to play, Hotkeys |
 | 1.0.132 | Translations |
 | 1.0.127 | Ui History, Ui Grid |

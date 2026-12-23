@@ -1676,7 +1676,12 @@ namespace FlappyTemplate
             float unit = 1f / pixels;
             float top = y - 14f * unit;
             if (classicMenu != null)
+            {
+                // Older scenes can serialize a zero scale on the inactive Navigation zone.
+                // Only the panel inside it should scale to fit the available height.
+                Scale(navZone, 1f);
                 classicMenu.Place(navZone, center, size, top, unit);
+            }
             else
                 Menu(Mathf.Min(wanted, 1.2f / pixels), left, top, 0f);
             betWindow.Popover.Anchor(betBlock.Open, top, unit);
