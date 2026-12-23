@@ -25,6 +25,9 @@ namespace FlappyTemplate
 
         private readonly SlotCoin coin = new SlotCoin();
         public bool Stacked { get; set; }
+        /// <summary>The font size of a Classic amount, which its layout works out for all three together.</summary>
+        public float Figure { get; set; } = SlotClassic.WideFigure;
+        public float Span => SlotClassic.Span(amount, amount.text);
         private TextMeshProUGUI caption;
         private TextMeshProUGUI amount;
         private TextMeshProUGUI code;
@@ -79,7 +82,7 @@ namespace FlappyTemplate
 
             if (skin.Classic)
             {
-                SlotClassic.Amount(caption, amount, code, size.x, size.y,
+                SlotClassic.Amount(caption, amount, code, size.x, size.y, Figure,
                     Stacked ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
                 return;
             }
@@ -102,9 +105,14 @@ namespace FlappyTemplate
     internal class SlotWinBlock
     {
         public bool Stacked { get; set; }
+        /// <summary>The font size of a Classic amount, which its layout works out for all three together.</summary>
+        public float Figure { get; set; } = SlotClassic.WideFigure;
+        public float Span => SlotClassic.Span(value, total);
         private const float ValueSize = 22f;
         private const float OneLine = 34f;
 
+        // What was won, which the value is still counting up to for a moment.
+        private string total;
         private TextMeshProUGUI caption;
         private TextMeshProUGUI value;
         private UiSlotSkin skin;
@@ -130,7 +138,7 @@ namespace FlappyTemplate
             if (skin != null && skin.Classic)
             {
                 caption.gameObject.SetActive(true);
-                SlotClassic.Amount(caption, value, null, size.x, size.y,
+                SlotClassic.Amount(caption, value, null, size.x, size.y, Figure,
                     Stacked ? TextAlignmentOptions.Right : TextAlignmentOptions.Center);
                 return;
             }
@@ -161,6 +169,7 @@ namespace FlappyTemplate
 
         public void Show(string text)
         {
+            total = text;
             if (value.text == text)
                 return;
 
@@ -195,6 +204,13 @@ namespace FlappyTemplate
 
         public Button Open { get; private set; }
 
+        /// <summary>The font size of a Classic amount, which its layout works out for all three together.</summary>
+        public float Figure { get; set; } = SlotClassic.WideFigure;
+        public float Span => SlotClassic.Span(amount, amount.text);
+
+        /// <summary>The room for the Classic stake over Play on an upright phone.</summary>
+        public float Middle { get; set; }
+
         public void Build(RectTransform root, SlotBet rules, UnityEngine.Events.UnityAction opened)
         {
             bet = rules;
@@ -219,9 +235,9 @@ namespace FlappyTemplate
             {
                 // In portrait the two keys flank Play, one line below the amount.
                 bool stacked = height > 80f;
-                float side = stacked ? 44f : 48f;
+                float side = stacked ? 44f : 40f;
                 float y = stacked ? height - 56f : (height - side) * .5f;
-                float wide = stacked ? width / 3f : width - side * 2f - 8f;
+                float wide = stacked ? Middle : width - side * 2f - 8f;
                 UiSlotParts.Place(Open, (width - wide) * .5f, 0f, wide, stacked ? 42f : height);
                 UiSlotParts.Place(Down, stacked ? width * .30f - side * .5f : 0f, y, side, side);
                 UiSlotParts.Place(Up, stacked ? width * .70f - side * .5f : width - side, y, side, side);
@@ -247,7 +263,7 @@ namespace FlappyTemplate
             if (skin != null && skin.Classic)
             {
                 var stakeSize = ((RectTransform)Open.transform).sizeDelta;
-                SlotClassic.Amount(caption, amount, code, stakeSize.x, stakeSize.y, TextAlignmentOptions.Center);
+                SlotClassic.Amount(caption, amount, code, stakeSize.x, stakeSize.y, Figure, TextAlignmentOptions.Center);
                 return;
             }
             float room = size.x - KeyWidth - Pad - 6f;

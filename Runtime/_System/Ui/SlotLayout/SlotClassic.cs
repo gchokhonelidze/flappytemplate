@@ -8,7 +8,8 @@ namespace FlappyTemplate
 {
     internal static class SlotClassic
     {
-        private const float ValueSize = 23f;
+        /// <summary>The largest an amount is written, on a wide screen and on an upright phone.</summary>
+        public const float WideFigure = 19f, PhoneFigure = 17f;
         private const float CaptionSize = 12f;
         private static TMP_FontAsset body;
 
@@ -231,12 +232,30 @@ namespace FlappyTemplate
             }
         }
 
+        // How wide an amount is at a font size of 1. Every digit counts as a 9, so that only the number of digits
+        // changes it and the amounts keep their size from one round to the next.
+        public static float Span(TextMeshProUGUI value, string written)
+        {
+            var text = (written ?? string.Empty).ToCharArray();
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (char.IsDigit(text[i]))
+                    text[i] = '9';
+            }
+            value.characterSpacing = -1.5f;
+            value.enableAutoSizing = false;
+            value.fontSize = 100f;
+            float wide = value.GetPreferredValues(new string(text), Mathf.Infinity, Mathf.Infinity).x;
+            value.enableAutoSizing = true;
+            return wide * .01f;
+        }
+
         // Put the currency on the caption line. A long amount gets the full width of its column.
         public static void Amount(TextMeshProUGUI caption, TextMeshProUGUI value, TextMeshProUGUI code,
-            float width, float height, TextAlignmentOptions align)
+            float width, float height, float figure, TextAlignmentOptions align)
         {
             bool compact = height < 48f;
-            float line = compact ? 25f : 30f;
+            float line = compact ? 25f : 27f;
             float cap = 17f;
             float y = (height - line - cap) * .5f;
             caption.fontStyle |= FontStyles.UpperCase;
@@ -258,9 +277,10 @@ namespace FlappyTemplate
                 UiSlotParts.Place(code, x + title, y, suffix, cap);
             }
             value.alignment = align;
-            value.fontSizeMax = compact ? 19f : ValueSize;
+            // Smaller digits read better than condensed ones.
+            value.fontSizeMax = figure;
             value.fontSizeMin = 6f;
-            value.characterWidthAdjustment = 18f;
+            value.characterWidthAdjustment = 0f;
             UiSlotParts.Place(value, 0f, y + cap, width, line);
         }
 

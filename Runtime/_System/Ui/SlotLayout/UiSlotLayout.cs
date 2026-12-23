@@ -221,6 +221,10 @@ namespace FlappyTemplate
         [System.NonSerialized]
         private Vector3 measured;
 
+        // How wide Classic's balance, bet and win were at a font size of 1 when they were last arranged.
+        [System.NonSerialized]
+        private Vector3 spans;
+
         private float navLength;
         private string playCaption;
         private string shownCaption;
@@ -712,6 +716,16 @@ namespace FlappyTemplate
             shownWin = System.Math.Max(0m, win);
             string value = shownWin > 0m || (Skin.Classic && Bet.Ready) ? Bet.Format(shownWin) : string.Empty;
             winBlock?.Show(Skin.Classic ? SlotClassic.Figure(value) : value);
+            Refit();
+        }
+
+        private Vector3 Spans => new Vector3(balanceBlock.Span, betBlock.Span, winBlock.Span);
+
+        // Classic's amounts share one size, which follows the number of digits in them.
+        private void Refit()
+        {
+            if (built && Skin.Classic && Spans != spans)
+                dirty = true;
         }
 
         private void Release()
@@ -1014,6 +1028,7 @@ namespace FlappyTemplate
             playBlock.Show(playing, Auto.Running, Skin.Classic && inRound && !Auto.Running);
             freeBadge.Show(FreeSpins.Left);
             betBlock.ShowFree(playing ? FreeSpins.Amount.ToString("0.############", CultureInfo.InvariantCulture) : null);
+            Refit();
 
             // The code beside the amount is the spin's own, which is not always the balance's.
             bool own = !playing || string.Equals(FreeSpins.Currency, currency, System.StringComparison.OrdinalIgnoreCase);
@@ -1614,31 +1629,37 @@ namespace FlappyTemplate
             return page.y < ShortScreen ? ESlotShape.Side : ESlotShape.Row;
         }
 
-        // The viewport determines the columns. TextMeshPro fits each amount inside
-        // its own column so changing a value never shifts a key or a popover anchor.
+        // The viewport places the keys, so changing a value never shifts one of them or a popover anchor.
+        // Amounts too long for their room are all written smaller. They are never condensed.
         private void Classic(Vector2 size, float wanted, float pixels)
         {
             bool stack = Shape == ESlotShape.Stack;
             // Same responsive type scale as the preview, in page pixels rather than physical pixels.
             float em = stack ? Mathf.Clamp(size.x * pixels * .038f, 12f, 17f)
-                : Mathf.Clamp(Mathf.Min(size.x * .0212f, size.y * .024f) * pixels, 12f, 19f);
+                : Mathf.Clamp(Mathf.Min(size.x * .0212f, size.y * .024f) * pixels, 13.5f, 19f);
+            float height = stack ? 132f : 96f;
             float scale = Mathf.Min(em / ((stack ? 15f : 17f) * pixels), Mathf.Min(size.x / (stack ? 320f : 560f),
-                size.y * (stack ? 0.30f / 150f : 0.20f / 100f)));
-            float available = size.x / scale - 16f;
-            float height = stack ? 150f : 100f;
+                size.y * (stack ? 0.30f : 0.20f) / height));
+            // An upright phone keeps the outer amounts well clear of the screen's edges.
+            float available = size.x / scale - (stack ? 44f : 16f);
             float y = size.y - height * scale;
-            float left;
+            float left, figure;
+            spans = Spans;
             if (stack)
             {
                 float width = Mathf.Min(available, 500f);
                 left = (size.x - width * scale) * .5f;
                 float line = y + 10f * scale;
-                float column = width / 3f;
                 float keys = line + 56f * scale;
-                // Leave a clear gap even when all three amounts fill their columns.
-                const float gap = 10f;
-                Zone(balanceZone, left, line, (column - gap) * scale, 42f * scale);
-                Zone(winZone, left + (column * 2f + gap) * scale, line, (column - gap) * scale, 42f * scale);
+                // The stake stays over Play with what it needs, and the outer two get the rest. At least
+                // 10 is left between two amounts.
+                float bet = Mathf.Max(spans.y, 80f / SlotClassic.PhoneFigure);
+                figure = Mathf.Min(SlotClassic.PhoneFigure, (width * .5f - 10f) / (bet * .5f + Mathf.Max(spans.x, spans.z)));
+                float middle = bet * figure + 4f;
+                float outer = (width - middle) * .5f - 6f;
+                betBlock.Middle = middle;
+                Zone(balanceZone, left, line, outer * scale, 42f * scale);
+                Zone(winZone, left + (width - outer) * scale, line, outer * scale, 42f * scale);
                 Zone(betZone, left, line, width * scale, 112f * scale);
                 Zone(menuZone, left + (width * .10f - 22f) * scale, keys, 44f * scale, 44f * scale);
                 Zone(autoZone, left + (width * .90f - 22f) * scale, keys - 3f * scale, 44f * scale, 50f * scale);
@@ -1646,31 +1667,36 @@ namespace FlappyTemplate
             }
             else
             {
-                float menu = 48f, auto = allowAuto ? 74f : 0f, play = 82f;
-                float fixedWidth = menu + auto + play + 104f + 48f;
-                const float balanceWidth = 192f, winWidth = 176f, betWidth = 156f;
+                // Each column holds an amount with eight decimals at full size, and little more, to keep the bar short.
+                const float menu = 44f, steps = 88f, play = 76f;
+                const float balanceWidth = 140f, winWidth = 122f, betWidth = 118f;
                 const float columns = balanceWidth + winWidth + betWidth;
+                float auto = allowAuto ? 56f : 0f;
+                float fixedWidth = menu + 6f + 16f + 14f + steps + 6f + auto + play;
                 float width = Mathf.Min(available, fixedWidth + columns);
                 float fit = (width - fixedWidth) / columns;
+                figure = Mathf.Min(SlotClassic.WideFigure, Mathf.Min((balanceWidth * fit - 2f) / spans.x,
+                    Mathf.Min((winWidth * fit - 2f) / spans.z, (betWidth * fit - 2f) / spans.y)));
                 left = (size.x - width * scale) * .5f;
-                float row = y + 16f * scale;
+                float row = y + 15f * scale;
                 float x = left;
-                void Next(RectTransform zone, float wide)
+                void Next(RectTransform zone, float wide, float gap)
                 {
                     Zone(zone, x, row, wide * scale, 54f * scale);
-                    x += (wide + 12f) * scale;
+                    x += (wide + gap) * scale;
                 }
-                Next(menuZone, menu);
-                Next(balanceZone, balanceWidth * fit);
-                Next(winZone, winWidth * fit);
-                Next(betZone, 104f + betWidth * fit);
+                Next(menuZone, menu, 6f);
+                Next(balanceZone, balanceWidth * fit, 16f);
+                Next(winZone, winWidth * fit, 14f);
+                Next(betZone, steps + betWidth * fit, 6f);
                 Zone(autoZone, x, row, 50f * scale, 54f * scale);
-                Zone(playZone, x + auto * scale, y + 2f * scale, play * scale, play * scale);
+                Zone(playZone, x + auto * scale, y + 4f * scale, play * scale, play * scale);
             }
 
             Zone(stage, 0f, 0f, size.x, y);
             Zone(bottomBar.rectTransform, 0f, size.y - height * 1.48f * scale, size.x, height * 1.48f * scale);
             balanceBlock.Stacked = winBlock.Stacked = stack;
+            balanceBlock.Figure = winBlock.Figure = betBlock.Figure = figure;
             Blocks(scale);
             float center = menuZone.anchoredPosition.x + menuZone.sizeDelta.x * .5f;
             float unit = 1f / pixels;
@@ -2520,6 +2546,7 @@ namespace FlappyTemplate
             if (Skin.Classic)
                 text = classicMenu != null && !classicMenu.BalanceVisible ? "••••••" : SlotClassic.Figure(text);
             balanceBlock?.Show(string.IsNullOrEmpty(currency) ? string.Empty : text, currency, currencyImage);
+            Refit();
         }
 
         private void HandleHistory(HistoryDto value)
